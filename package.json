@@ -1,0 +1,7 @@
+{
+  "name": "cloister-horizon",
+  "private": true,
+  "scripts": {
+    "dev": "set -a && . ./.env && set +a && shopify theme dev --store \"$store\" --theme \"$theme\" --store-password \"$store_password\""
+  }
+}
