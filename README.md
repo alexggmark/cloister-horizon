@@ -62,6 +62,17 @@ The product page uses one template. Product-specific content (highlights, size c
 care guides, featured reviews) comes from metafields and metaobjects. A setup guide listing every
 definition will be added here before launch.
 
+### Filters
+
+Collection and search filters are Shopify's own, set up in the **Search & Discovery** app. The
+theme shows each one in its own way:
+
+- option filters such as Size show as pills;
+- colour filters with swatches show as swatches;
+- price shows as a from/to range;
+- availability shows as an "In stock only" switch;
+- everything else shows as checkboxes with counts.
+
 ### Sample content (development stores only)
 
 `npm run setup:content` (`tools/setup-content.js`) fills the store in `.env.public` with the

@@ -1,0 +1,45 @@
+{% doc %}
+  "Showing 12 of 24", a progress bar and a link to the next page, which load-more.js turns into
+  "load more" (the cards are appended in place).
+
+  @param {object} paginate
+{% enddoc %}
+
+{%- liquid
+  assign shown = paginate.current_offset | plus: paginate.page_size | at_most: paginate.items
+  assign percent = shown | times: 100 | divided_by: paginate.items
+-%}
+
+<div class='pagination-progress' ref='progress'>
+  <p class='pagination-progress__text'>
+    {{- 'collections.pagination.showing' | t: shown: shown, total: paginate.items -}}
+  </p>
+  <div class='pagination-progress__bar' style='--progress: {{ percent }}%;' aria-hidden='true'></div>
+  {%- if paginate.next -%}
+    <a class='button-secondary' href='{{ paginate.next.url }}' on:click='/load'>
+      {{- 'collections.pagination.load_more' | t -}}
+    </a>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .pagination-progress {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    align-items: center;
+    padding: var(--gap-2xl) var(--content-inset);
+  }
+
+  .pagination-progress__text {
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground-muted);
+  }
+
+  .pagination-progress__bar {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(var(--color-foreground), var(--color-foreground)) 0 0 / var(--progress) 100% no-repeat
+      var(--color-border);
+  }
+{% endstylesheet %}

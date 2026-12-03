@@ -1,0 +1,56 @@
+{% doc %}
+  A removable chip per active filter value. Each is a link to the results without it.
+
+  @param {object[]} filters
+{% enddoc %}
+
+<ul class='active-facets list-unstyled'>
+  {%- for filter in filters -%}
+    {%- if filter.type == 'price_range' -%}
+      {%- if filter.min_value.value != null or filter.max_value.value != null -%}
+        {%- liquid
+          assign min = filter.min_value.value | default: 0 | money
+          if filter.max_value.value != null
+            assign max = filter.max_value.value | money
+            assign label = 'collections.facets.price_range' | t: min: min, max: max
+          else
+            assign label = 'collections.facets.price_from_value' | t: min: min
+          endif
+        -%}
+        <li>
+          {% render 'active-facet-chip', label: label, url: filter.url_to_remove %}
+        </li>
+      {%- endif -%}
+    {%- else -%}
+      {%- for value in filter.active_values -%}
+        {%- liquid
+          if filter.param_name == 'filter.v.availability'
+            assign label = 'collections.facets.in_stock' | t
+            if value.value != '1'
+              assign label = value.label
+            endif
+          elsif filter.param_name contains 'filter.v.option.' and filter.presentation != 'swatch'
+            assign label = filter.label | append: ' ' | append: value.label
+          else
+            assign label = value.label
+          endif
+        -%}
+        <li>
+          {% render 'active-facet-chip', label: label, url: value.url_to_remove %}
+        </li>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+</ul>
+
+{% stylesheet %}
+  .active-facets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+  }
+
+  .active-facets:empty {
+    display: none;
+  }
+{% endstylesheet %}

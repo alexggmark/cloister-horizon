@@ -1,0 +1,162 @@
+{%- liquid
+  assign form_id = 'FacetsForm-' | append: section.id
+  assign dialog_id = 'Facets-' | append: section.id
+  assign terms = search.terms | escape
+  assign clear_url = routes.search_url | append: '?q=' | append: terms | append: '&type=product'
+  if search.sort_by != blank and search.sort_by != search.default_sort_by
+    assign clear_url = clear_url | append: '&sort_by=' | append: search.sort_by
+  endif
+  assign sort_by = search.sort_by | default: search.default_sort_by
+-%}
+
+<script src='{{ 'facets.js' | asset_url }}' type='module' fetchpriority='low'></script>
+<script src='{{ 'load-more.js' | asset_url }}' type='module' fetchpriority='low'></script>
+
+{% capture header %}
+  <div class='search-results__header'>
+    <h1 class='h2'>{{ 'search.title' | t }}</h1>
+    <form class='search-results__form' action='{{ routes.search_url }}' method='get' role='search'>
+      <input type='hidden' name='type' value='product'>
+      <label class='visually-hidden' for='SearchTerms-{{ section.id }}'>{{ 'search.label' | t }}</label>
+      <input
+        id='SearchTerms-{{ section.id }}'
+        class='field__input'
+        type='search'
+        name='q'
+        value='{{ terms }}'
+        placeholder='{{ 'search.placeholder' | t }}'
+      >
+      <button class='button overline' type='submit'>{{ 'actions.search' | t }}</button>
+    </form>
+  </div>
+{% endcapture %}
+{% render 'section', section: section, children: header %}
+
+{%- if search.performed -%}
+  {% paginate search.results by section.settings.products_per_page %}
+    <facets-component
+      class='search-results'
+      data-section-id='{{ section.id }}'
+      data-default-sort='{{ search.default_sort_by }}'
+    >
+      {% capture toolbar %}
+        {% render 'facets-toolbar',
+          filters: search.filters,
+          sort_options: search.sort_options,
+          sort_by: sort_by,
+          count: search.results_count,
+          form_id: form_id,
+          dialog_id: dialog_id,
+          clear_url: clear_url
+        %}
+      {% endcapture %}
+      {% render 'section', section: section, children: toolbar %}
+
+      {% capture body %}
+        <div class='facets-layout grid-ruled'>
+          <div class='facets-layout__sidebar'>
+            {% render 'facets',
+              filters: search.filters,
+              action: routes.search_url,
+              form_id: form_id,
+              dialog_id: dialog_id,
+              count: search.results_count,
+              clear_url: clear_url,
+              terms: search.terms
+            %}
+          </div>
+
+          <load-more-component
+            class='facets-layout__results'
+            data-section-id='{{ section.id }}'
+            data-facets-region='results'
+          >
+            {%- if search.results_count > 0 -%}
+              <ul class='facets-layout__grid grid-ruled list-unstyled' ref='grid'>
+                {%- for result in search.results -%}
+                  <li style='view-transition-name: result-{{ result.id }};'>
+                    {%- if result.object_type == 'product' -%}
+                      {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: result %}
+                    {%- else -%}
+                      <a class='search-results__link' href='{{ result.url }}'>
+                        <span class='overline text-muted'>{{ result.object_type }}</span>
+                        <span class='hover-underline'>{{ result.title }}</span>
+                      </a>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+              {% render 'pagination-progress', paginate: paginate %}
+            {%- else -%}
+              <div class='facets-layout__empty'>
+                <p>{{ 'search.no_results' | t: terms: search.terms }}</p>
+              </div>
+            {%- endif -%}
+            <p class='visually-hidden' role='status' ref='status'></p>
+          </load-more-component>
+        </div>
+      {% endcapture %}
+      {% render 'section', section: section, children: body %}
+
+      <p class='visually-hidden' role='status' ref='status'></p>
+    </facets-component>
+  {% endpaginate %}
+{%- endif -%}
+
+{% stylesheet %}
+  .search-results__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    padding: var(--section-padding-sm) var(--content-inset);
+  }
+
+  .search-results__form {
+    display: flex;
+    gap: var(--gap-xs);
+    max-width: 640px;
+  }
+
+  .search-results__form .field__input {
+    flex: 1;
+  }
+
+  .search-results__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    height: 100%;
+    padding: var(--content-inset);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.search_results",
+  "tag": "section",
+  "class": "search-results-section",
+  "blocks": [{ "type": "_product-card" }],
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "t:settings.products_per_page",
+      "min": 6,
+      "max": 48,
+      "step": 3,
+      "default": 12
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    }
+  ]
+}
+{% endschema %}

@@ -1,6 +1,6 @@
 {
   "sections": {
-    "main": { "type": "main-search", "settings": {} }
+    "main": { "type": "search-results", "settings": {} }
   },
   "order": ["main"]
 }

@@ -148,6 +148,17 @@
     z-index: var(--layer-raised);
     background-color: color-mix(in srgb, var(--color-background) 85%, transparent);
     backdrop-filter: blur(12px);
+    view-transition-name: site-header;
+  }
+
+  /* View transitions (collection filtering) draw above the page; this keeps the bar above the cards */
+  ::view-transition-group(site-header) {
+    z-index: 1;
+  }
+
+  ::view-transition-old(site-header),
+  ::view-transition-new(site-header) {
+    animation: none;
   }
 
   .header__nav {

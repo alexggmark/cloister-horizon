@@ -1,6 +1,23 @@
 {
   "sections": {
+    "breadcrumbs": { "type": "breadcrumbs", "settings": {} },
+    "hero": {
+      "type": "collection-hero",
+      "blocks": {
+        "badge": { "type": "badge", "settings": { "label": "Collection" } },
+        "heading": {
+          "type": "heading",
+          "settings": { "heading": "{{ closest.collection.title }}", "size": "h2", "tag": "h1" }
+        },
+        "text": {
+          "type": "text",
+          "settings": { "text": "{{ closest.collection.description }}", "style": "lead" }
+        }
+      },
+      "block_order": ["badge", "heading", "text"],
+      "settings": {}
+    },
     "main": { "type": "main-collection", "settings": {} }
   },
-  "order": ["main"]
+  "order": ["breadcrumbs", "hero", "main"]
 }

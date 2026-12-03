@@ -1,0 +1,362 @@
+{% doc %}
+  One storefront filter: checkboxes, option pills, swatches, a price range, or the in-stock switch.
+
+  @param {object} filter
+  @param {boolean} [open] - Starts expanded (it always is while a value is active).
+{% enddoc %}
+
+{%- liquid
+  assign group_id = 'Facet-' | append: filter.param_name | handleize
+  assign style = 'list'
+  if filter.param_name == 'filter.v.availability'
+    assign style = 'switch'
+  elsif filter.type == 'price_range'
+    assign style = 'price'
+  elsif filter.presentation == 'swatch'
+    assign style = 'swatches'
+  elsif filter.param_name contains 'filter.v.option.'
+    assign style = 'pills'
+  endif
+
+  assign is_open = open
+  if filter.active_values.size > 0 or filter.min_value.value != null or filter.max_value.value != null
+    assign is_open = true
+  endif
+-%}
+
+{%- case style -%}
+  {%- when 'switch' -%}
+    {%- for value in filter.values -%}
+      {%- if value.value == '1' -%}
+        <label class='switch facet-group facet-group--switch'>
+          <span>{{ 'collections.facets.in_stock_only' | t }}</span>
+          <input
+            id='{{ group_id }}'
+            class='visually-hidden'
+            type='checkbox'
+            role='switch'
+            name='{{ value.param_name }}'
+            value='{{ value.value }}'
+            {% if value.active %}
+              checked
+            {% elsif value.count == 0 %}
+              disabled
+            {% endif %}
+          >
+          <span class='switch__track' aria-hidden='true'></span>
+        </label>
+      {%- endif -%}
+    {%- endfor -%}
+
+  {%- when 'price' -%}
+    {%- liquid
+      assign symbol = cart.currency.symbol
+      assign max = filter.range_max | money_without_currency | remove: ','
+      if filter.min_value.value != null
+        assign min_value = filter.min_value.value | money_without_currency | remove: ','
+      endif
+      if filter.max_value.value != null
+        assign max_value = filter.max_value.value | money_without_currency | remove: ','
+      endif
+    -%}
+    <details
+      class='accordion__row facet-group'
+      {% if is_open %}
+        open
+      {% endif %}
+    >
+      <summary class='accordion__summary'>{{ filter.label }}</summary>
+      <div class='accordion__content'>
+        <div class='facet-price'>
+          <label class='field facet-price__field'>
+            <span class='visually-hidden'>{{ 'collections.facets.price_from' | t }}</span>
+            <span class='facet-price__symbol' aria-hidden='true'>{{ symbol }}</span>
+            <input
+              id='{{ group_id }}-min'
+              class='field__input'
+              type='number'
+              inputmode='decimal'
+              name='{{ filter.min_value.param_name }}'
+              value='{{ min_value }}'
+              placeholder='0'
+              min='0'
+              max='{{ max }}'
+            >
+          </label>
+          <span class='facet-price__to' aria-hidden='true'>–</span>
+          <label class='field facet-price__field'>
+            <span class='visually-hidden'>{{ 'collections.facets.price_to' | t }}</span>
+            <span class='facet-price__symbol' aria-hidden='true'>{{ symbol }}</span>
+            <input
+              id='{{ group_id }}-max'
+              class='field__input'
+              type='number'
+              inputmode='decimal'
+              name='{{ filter.max_value.param_name }}'
+              value='{{ max_value }}'
+              placeholder='{{ max }}'
+              min='0'
+              max='{{ max }}'
+            >
+          </label>
+        </div>
+      </div>
+    </details>
+
+  {%- else -%}
+    <details
+      class='accordion__row facet-group'
+      {% if is_open %}
+        open
+      {% endif %}
+    >
+      <summary class='accordion__summary'>{{ filter.label }}</summary>
+      <fieldset class='accordion__content facet-group__values facet-group__values--{{ style }}'>
+        <legend class='visually-hidden'>{{ filter.label }}</legend>
+        {%- for value in filter.values -%}
+          {%- liquid
+            assign input_id = group_id | append: '-' | append: forloop.index
+            assign disabled = false
+            if value.count == 0 and value.active == false
+              assign disabled = true
+            endif
+          -%}
+          <label class='facet-group__value facet-group__value--{{ style }}'>
+            <input
+              id='{{ input_id }}'
+              class='visually-hidden'
+              type='checkbox'
+              name='{{ value.param_name }}'
+              value='{{ value.value }}'
+              {% if value.active %}
+                checked
+              {% endif %}
+              {% if disabled %}
+                disabled
+              {% endif %}
+            >
+            {%- case style -%}
+              {%- when 'swatches' -%}
+                {% render 'swatch', option_value: value %}
+                <span class='visually-hidden'>{{ value.label }} ({{ value.count }})</span>
+              {%- when 'pills' -%}
+                <span class='facet-group__pill'>{{ value.label }}</span>
+              {%- else -%}
+                <span class='facet-group__box' aria-hidden='true'></span>
+                {{ value.label }}
+                <span class='facet-group__count'>{{ value.count }}</span>
+            {%- endcase -%}
+          </label>
+        {%- endfor -%}
+      </fieldset>
+    </details>
+{%- endcase -%}
+
+{% stylesheet %}
+  .facet-group__values {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    min-width: 0;
+    margin: 0;
+    border: 0;
+    color: var(--color-foreground);
+  }
+
+  .facet-group__values--pills,
+  .facet-group__values--swatches {
+    flex-flow: row wrap;
+    gap: var(--gap-xs);
+    padding-block-start: var(--gap-2xs);
+  }
+
+  .facet-group__values--swatches {
+    gap: var(--gap-sm);
+    padding-inline-start: calc(var(--content-inset) + 4px);
+  }
+
+  .facet-group__value {
+    cursor: pointer;
+  }
+
+  .facet-group__value:has(:disabled) {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .facet-group__value--list {
+    display: flex;
+    gap: var(--gap-sm);
+    align-items: center;
+    padding-block: 0.375rem;
+  }
+
+  .facet-group__box {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--color-foreground-muted);
+    border-radius: 4px;
+    transition:
+      background-color var(--animation-speed-fast) ease,
+      border-color var(--animation-speed-fast) ease;
+  }
+
+  .facet-group__value:hover .facet-group__box {
+    border-color: var(--color-foreground);
+  }
+
+  .facet-group__box::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background-color: var(--color-background);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    opacity: 0;
+  }
+
+  .facet-group__value:has(:checked) .facet-group__box {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+  }
+
+  .facet-group__value:has(:checked) .facet-group__box::after {
+    opacity: 1;
+  }
+
+  .facet-group__count {
+    margin-inline-start: auto;
+    color: var(--color-foreground-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .facet-group__pill {
+    display: grid;
+    place-items: center;
+    min-width: 48px;
+    height: 40px;
+    padding-inline: var(--gap-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-pill);
+    transition:
+      border-color var(--animation-speed-fast) ease,
+      background-color var(--animation-speed-fast) ease,
+      color var(--animation-speed-fast) ease;
+  }
+
+  .facet-group__value:hover .facet-group__pill {
+    border-color: var(--color-foreground-muted);
+  }
+
+  .facet-group__value:has(:checked) .facet-group__pill {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .facet-group__value:has(:focus-visible) .facet-group__box,
+  .facet-group__value:has(:focus-visible) .facet-group__pill {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .facet-price {
+    display: flex;
+    gap: var(--gap-xs);
+    align-items: center;
+    color: var(--color-foreground);
+  }
+
+  .facet-price__field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .facet-price__symbol {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: var(--gap-sm);
+    display: grid;
+    place-items: center;
+    color: var(--color-foreground-muted);
+    pointer-events: none;
+  }
+
+  .facet-price .field__input {
+    width: 100%;
+    padding-inline-start: calc(var(--gap-sm) + 1ch + var(--gap-2xs));
+    appearance: textfield;
+  }
+
+  .facet-price .field__input::-webkit-inner-spin-button {
+    appearance: none;
+  }
+
+  .switch {
+    display: flex;
+    gap: var(--gap-md);
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(var(--gap-md) + var(--gap-2xs)) var(--content-inset);
+    cursor: pointer;
+  }
+
+  .switch:has(:disabled) {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .switch__track {
+    position: relative;
+    flex: none;
+    width: 36px;
+    height: 20px;
+    border: 1px solid var(--color-foreground-muted);
+    border-radius: var(--style-border-radius-pill);
+    transition:
+      background-color var(--animation-speed-fast) ease,
+      border-color var(--animation-speed-fast) ease;
+  }
+
+  .switch__track::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-start: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: var(--color-foreground-muted);
+    transition:
+      translate 0.25s var(--ease-out),
+      background-color var(--animation-speed-fast) ease;
+  }
+
+  .switch:has(:checked) .switch__track {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+  }
+
+  .switch:has(:checked) .switch__track::after {
+    background-color: var(--color-background);
+    translate: 16px 0;
+  }
+
+  .switch:has(:focus-visible) .switch__track {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .facet-group__box,
+    .facet-group__pill,
+    .switch__track,
+    .switch__track::after {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

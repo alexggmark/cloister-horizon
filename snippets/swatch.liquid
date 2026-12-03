@@ -2,7 +2,7 @@
   A colour or image swatch from the option value's native swatch. Place it right after a radio
   input so the checked and focus rings apply.
 
-  @param {object} option_value - A product_option_value.
+  @param {object} option_value - A product_option_value, or a filter value.
 {% enddoc %}
 
 {%- liquid
@@ -16,7 +16,7 @@
 <span
   class='swatch{% if swatch == blank %} swatch--empty{% endif %}'
   style='--swatch-color: {{ fill }};{% if image_url %} --swatch-image: url({{ image_url }});{% endif %}'
-  title='{{ option_value.name | escape }}'
+  title='{{ option_value.name | default: option_value.label | escape }}'
 ></span>
 
 {% stylesheet %}

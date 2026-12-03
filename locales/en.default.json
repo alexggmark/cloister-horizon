@@ -44,7 +44,36 @@
   },
   "collections": {
     "empty": "There are no products in this collection yet.",
-    "title": "Collections"
+    "title": "Collections",
+    "facets": {
+      "title": "Filters",
+      "apply": "Apply",
+      "clear_all": "Clear all",
+      "clear_all_filters": "Clear all filters",
+      "close": "Close filters",
+      "in_stock": "In stock",
+      "in_stock_only": "In stock only",
+      "no_matches": "No products match these filters.",
+      "price_from": "From",
+      "price_to": "To",
+      "price_range": "{{ min }} – {{ max }}",
+      "price_from_value": "{{ min }} and over",
+      "product_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      },
+      "remove": "Remove filter: {{ label }}",
+      "show_products": {
+        "one": "Show {{ count }} product",
+        "other": "Show {{ count }} products"
+      },
+      "sort_by": "Sort by",
+      "sort_option": "Sort: {{ option }}"
+    },
+    "pagination": {
+      "showing": "Showing {{ shown }} of {{ total }}",
+      "load_more": "Load more"
+    }
   },
   "footer": {
     "choose_menu": "Choose a menu for this column",

@@ -1,0 +1,50 @@
+{% doc %}
+  @param {string} label
+  @param {string} url - The results without this filter value.
+{% enddoc %}
+
+<a
+  class='active-facets__chip'
+  href='{{ url }}'
+  aria-label='{{ 'collections.facets.remove' | t: label: label | escape }}'
+  data-facet-link
+>
+  {{- label -}}
+</a>
+
+{% stylesheet %}
+  .active-facets__chip {
+    display: inline-flex;
+    gap: var(--gap-xs);
+    align-items: center;
+    height: 32px;
+    padding-inline: 0.875rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-pill);
+    font-size: var(--font-size--sm);
+    white-space: nowrap;
+    transition: border-color var(--animation-speed-fast) ease;
+  }
+
+  .active-facets__chip:hover {
+    border-color: var(--color-foreground-muted);
+  }
+
+  /* A thin × drawn from two lines */
+  .active-facets__chip::after {
+    content: '';
+    width: 9px;
+    height: 9px;
+    background-color: currentcolor;
+    mask:
+      linear-gradient(currentcolor, currentcolor) center / 100% 1px no-repeat,
+      linear-gradient(currentcolor, currentcolor) center / 1px 100% no-repeat;
+    rotate: 45deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .active-facets__chip {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

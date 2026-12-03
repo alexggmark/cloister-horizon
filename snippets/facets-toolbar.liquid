@@ -1,0 +1,199 @@
+{% doc %}
+  The bar above the results: a "Filters" column on desktop (or the drawer button on phones), the
+  product count, active-filter chips and sort.
+
+  @param {object[]} filters
+  @param {object[]} sort_options
+  @param {string} sort_by
+  @param {number} count - Products in the filtered results.
+  @param {string} form_id - The filter form, which the sort select also submits with.
+  @param {string} dialog_id - The filter drawer.
+  @param {string} clear_url
+{% enddoc %}
+
+{%- liquid
+  assign active_count = 0
+  for filter in filters
+    if filter.type == 'price_range'
+      if filter.min_value.value != null or filter.max_value.value != null
+        assign active_count = active_count | plus: 1
+      endif
+    else
+      assign active_count = active_count | plus: filter.active_values.size
+    endif
+  endfor
+-%}
+
+<div class='facets-toolbar grid-ruled'>
+  <div class='facets-toolbar__filters'>
+    <span class='text-muted'>{{ 'collections.facets.title' | t }}</span>
+    <div data-facets-region='clear'>
+      {%- if active_count > 0 -%}
+        <a class='facets-toolbar__clear' href='{{ clear_url }}' data-facet-link>
+          {{- 'collections.facets.clear_all' | t -}}
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class='facets-toolbar__main'>
+    {%- if filters.size > 0 -%}
+      <button
+        class='facets-toolbar__toggle'
+        type='button'
+        aria-haspopup='dialog'
+        aria-controls='{{ dialog_id }}'
+        on:click='/open'
+      >
+        {{ 'collections.facets.title' | t }}
+        <span data-facets-region='toggle-count'>
+          {%- if active_count > 0 %}({{ active_count }}){% endif -%}
+        </span>
+      </button>
+    {%- endif -%}
+
+    <p class='facets-toolbar__count' data-facets-region='count'>
+      {{- 'collections.facets.product_count' | t: count: count -}}
+    </p>
+
+    <div class='facets-toolbar__chips' data-facets-region='chips'>
+      {% render 'active-facets', filters: filters %}
+    </div>
+
+    <label class='facets-toolbar__sort'>
+      <span class='visually-hidden'>{{ 'collections.facets.sort_by' | t }}</span>
+      <select class='select' name='sort_by' form='{{ form_id }}' on:change='/update'>
+        {%- for option in sort_options -%}
+          <option
+            value='{{ option.value }}'
+            {% if option.value == sort_by %}
+              selected
+            {% endif %}
+          >
+            {{- 'collections.facets.sort_option' | t: option: option.name -}}
+          </option>
+        {%- endfor -%}
+      </select>
+    </label>
+  </div>
+</div>
+
+{% stylesheet %}
+  .facets-toolbar > * {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-sm) var(--gap-md);
+    align-items: center;
+    min-height: 64px;
+    padding: var(--gap-sm) var(--content-inset);
+  }
+
+  .facets-toolbar__filters {
+    justify-content: space-between;
+  }
+
+  .facets-toolbar__clear {
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground-muted);
+  }
+
+  .facets-toolbar__clear:hover {
+    color: var(--color-foreground);
+  }
+
+  .facets-toolbar__count {
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground-muted);
+    white-space: nowrap;
+  }
+
+  .facets-toolbar__sort {
+    margin-inline-start: auto;
+  }
+
+  .facets-toolbar__toggle,
+  .select {
+    height: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-pill);
+    background-color: transparent;
+    color: var(--color-foreground);
+    font: inherit;
+    font-size: var(--font-size--sm);
+    cursor: pointer;
+    transition: border-color var(--animation-speed-fast) ease;
+  }
+
+  .facets-toolbar__toggle {
+    display: none;
+    gap: var(--gap-xs);
+    align-items: center;
+    padding-inline: var(--gap-md);
+  }
+
+  /* A pill-shaped native select with a thin chevron */
+  .select {
+    padding-inline: var(--gap-md) 2.5rem;
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, currentcolor 50% calc(50% + 1px), transparent calc(50% + 1px)),
+      linear-gradient(-45deg, transparent 50%, currentcolor 50% calc(50% + 1px), transparent calc(50% + 1px));
+    background-repeat: no-repeat;
+    background-position:
+      right 1.25rem center,
+      right calc(1.25rem - 5px) center;
+    background-size: 5px 5px;
+  }
+
+  .select option {
+    background-color: var(--color-background);
+  }
+
+  @media (width >= 990px) {
+    .facets-toolbar {
+      grid-template-columns: 1fr 3fr;
+    }
+  }
+
+  @media (width < 990px) {
+    .facets-toolbar__filters {
+      display: none;
+    }
+
+    .facets-toolbar__toggle {
+      display: inline-flex;
+    }
+
+    .facets-toolbar__count {
+      order: 3;
+      width: 100%;
+    }
+
+    .facets-toolbar__chips {
+      order: 4;
+      width: 100%;
+    }
+
+    .facets-toolbar__chips:not(:has(li)) {
+      display: none;
+    }
+  }
+
+  @media (scripting: none) {
+    .facets-toolbar__toggle {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .facets-toolbar__toggle,
+    .select {
+      transition: none;
+    }
+  }
+
+  .facets-toolbar__toggle:hover,
+  .select:hover {
+    border-color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}

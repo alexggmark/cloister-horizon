@@ -1,0 +1,118 @@
+{%- liquid
+  assign hero_collection = section.settings.collection | default: collection
+  if section.settings.show_image
+    assign hero_image = hero_collection.image
+  endif
+-%}
+
+{% capture children %}
+  <div class='collection-hero grid-ruled'>
+    <div class='collection-hero__content'>
+      {% content_for 'blocks', closest.collection: hero_collection %}
+    </div>
+    <div class='collection-hero__media inset'>
+      <div class='panel{% if hero_image == blank %} pattern-plus{% endif %}'>
+        {%- if hero_image != blank -%}
+          {% render 'image',
+            image: hero_image,
+            sizes: '(width >= 750px) 50vw, 100vw',
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: ''
+          %}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{% endcapture %}
+
+{% render 'section', section: section, children: children %}
+
+{% stylesheet %}
+  @media (width >= 750px) {
+    .collection-hero {
+      --grid-columns: 2;
+    }
+  }
+
+  .collection-hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: var(--content-inset);
+  }
+
+  .collection-hero__media {
+    display: flex;
+  }
+
+  /* Stretches to the text's height, no taller */
+  .collection-hero__media .panel {
+    flex: 1;
+    min-height: 180px;
+  }
+
+  .collection-hero__media img {
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (width < 750px) {
+    .collection-hero__content {
+      padding-block-start: clamp(2.5rem, 10vw, 3.5rem);
+    }
+
+    .collection-hero__media .panel {
+      min-height: 120px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.collection_hero",
+  "tag": "section",
+  "class": "collection-hero-section",
+  "blocks": [{ "type": "badge" }, { "type": "heading" }, { "type": "text" }, { "type": "button" }],
+  "settings": [
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:settings.collection",
+      "info": "t:info.collection_hero_collection"
+    },
+    { "type": "checkbox", "id": "show_image", "label": "t:settings.show_collection_image", "default": true },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.collection_hero",
+      "blocks": {
+        "badge": { "type": "badge", "settings": { "label": "Collection" } },
+        "heading": {
+          "type": "heading",
+          "settings": { "heading": "{{ closest.collection.title }}", "size": "h2", "tag": "h1" }
+        },
+        "text": {
+          "type": "text",
+          "settings": { "text": "{{ closest.collection.description }}", "style": "lead" }
+        }
+      },
+      "block_order": ["badge", "heading", "text"]
+    }
+  ]
+}
+{% endschema %}

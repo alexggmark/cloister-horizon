@@ -1,41 +1,111 @@
-{% capture children %}
-  <h1>{{ collection.title }}</h1>
+{%- liquid
+  assign form_id = 'FacetsForm-' | append: section.id
+  assign dialog_id = 'Facets-' | append: section.id
+  assign clear_url = collection.url
+  if collection.sort_by != blank and collection.sort_by != collection.default_sort_by
+    assign clear_url = clear_url | append: '?sort_by=' | append: collection.sort_by
+  endif
+  assign sort_by = collection.sort_by | default: collection.default_sort_by
+-%}
 
-  {% paginate collection.products by 24 %}
-    {% if collection.products.size > 0 %}
-      <ul class="list-unstyled">
-        {% for product in collection.products %}
-          <li>
-            {% if product.featured_image %}
-              {% render 'image', image: product.featured_image, sizes: '(min-width: 750px) 25vw, 50vw' %}
-            {% endif %}
-            <p><a href="{{ product.url }}">{{ product.title }}</a></p>
-            <p>{{ product.price | money }}</p>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>{{ 'collections.empty' | t }}</p>
-    {% endif %}
+<script src='{{ 'facets.js' | asset_url }}' type='module' fetchpriority='low'></script>
+<script src='{{ 'load-more.js' | asset_url }}' type='module' fetchpriority='low'></script>
 
-    {% if paginate.pages > 1 %}
-      <nav aria-label="{{ 'accessibility.pagination' | t }}">{{ paginate | default_pagination }}</nav>
-    {% endif %}
-  {% endpaginate %}
-{% endcapture %}
+{% paginate collection.products by section.settings.products_per_page %}
+  <facets-component
+    class='main-collection'
+    data-section-id='{{ section.id }}'
+    data-default-sort='{{ collection.default_sort_by }}'
+  >
+    {% capture toolbar %}
+      {% render 'facets-toolbar',
+        filters: collection.filters,
+        sort_options: collection.sort_options,
+        sort_by: sort_by,
+        count: collection.products_count,
+        form_id: form_id,
+        dialog_id: dialog_id,
+        clear_url: clear_url
+      %}
+    {% endcapture %}
+    {% render 'section', section: section, children: toolbar %}
 
-{% render 'section',
-  section: section,
-  children: children,
-  class: 'main-collection',
-  inset: true,
-  padding_top: 'md',
-  padding_bottom: 'md'
-%}
+    {% capture body %}
+      <div class='facets-layout grid-ruled'>
+        <div class='facets-layout__sidebar'>
+          {% render 'facets',
+            filters: collection.filters,
+            action: collection.url,
+            form_id: form_id,
+            dialog_id: dialog_id,
+            count: collection.products_count,
+            clear_url: clear_url
+          %}
+        </div>
+
+        <load-more-component
+          class='facets-layout__results'
+          data-section-id='{{ section.id }}'
+          data-facets-region='results'
+        >
+          {%- if collection.products.size > 0 -%}
+            <ul class='facets-layout__grid grid-ruled list-unstyled' ref='grid'>
+              {%- for product in collection.products -%}
+                <li style='view-transition-name: product-{{ product.id }};'>
+                  {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
+                </li>
+              {%- endfor -%}
+            </ul>
+            {% render 'pagination-progress', paginate: paginate %}
+          {%- else -%}
+            <div class='facets-layout__empty'>
+              {%- if collection.all_products_count > 0 -%}
+                <p>{{ 'collections.facets.no_matches' | t }}</p>
+                <a class='button-secondary' href='{{ clear_url }}' data-facet-link>
+                  {{- 'collections.facets.clear_all_filters' | t -}}
+                </a>
+              {%- else -%}
+                <p>{{ 'collections.empty' | t }}</p>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+          <p class='visually-hidden' role='status' ref='status'></p>
+        </load-more-component>
+      </div>
+    {% endcapture %}
+    {% render 'section', section: section, children: body %}
+
+    <p class='visually-hidden' role='status' ref='status'></p>
+  </facets-component>
+{% endpaginate %}
 
 {% schema %}
 {
   "name": "t:names.main_collection",
-  "tag": "section"
+  "tag": "section",
+  "class": "main-collection-section",
+  "blocks": [{ "type": "_product-card" }],
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "label": "t:settings.products_per_page",
+      "min": 6,
+      "max": 48,
+      "step": 3,
+      "default": 12
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    }
+  ]
 }
 {% endschema %}
