@@ -6,7 +6,7 @@
 
 <a class='search-result' href='{{ product.url }}'>
   <div class='inset'>
-    <div class='panel panel--fill' style='--ratio: 1;'>
+    <div class='panel panel--fill hover-zoom' style='--ratio: 1;'>
       {% render 'image', image: product.featured_image, sizes: '(width >= 750px) 33vw, 82vw' %}
     </div>
   </div>
@@ -14,7 +14,9 @@
     {%- if product.type != blank -%}
       <span class='search-result__meta'>{{ product.type }}</span>
     {%- endif -%}
-    <span class='search-result__title'>{{ product.title }}</span>
+    <span class='search-result__title'
+      ><span class='hover-underline'>{{ product.title }}</span></span
+    >
     {% render 'price', product: product %}
   </span>
 </a>

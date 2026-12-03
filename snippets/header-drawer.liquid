@@ -67,15 +67,6 @@
             </div>
           </div>
         {%- endif -%}
-
-        <div class='header-drawer__footer grid-ruled'>
-          <button class='button-unstyled overline' type='button' on:click='/openSearch'>
-            {{- 'actions.search' | t -}}
-          </button>
-          {%- if shop.customer_accounts_enabled -%}
-            <a class='overline' href='{{ routes.account_url }}'>{{ 'accessibility.account' | t }}</a>
-          {%- endif -%}
-        </div>
       </div>
 
       {%- for link in menu.links -%}
@@ -207,22 +198,6 @@
 
   .header-drawer__carousel .inset {
     padding: 0;
-  }
-
-  .header-drawer__footer {
-    --grid-columns: 2;
-
-    margin-block-start: auto;
-    border-block-start: 1px solid var(--color-border);
-  }
-
-  .header-drawer__footer > * {
-    padding: 1.25rem var(--content-inset);
-    text-align: start;
-  }
-
-  .header-drawer__footer > :only-child {
-    grid-column: 1 / -1;
   }
 
   @media (prefers-reduced-motion: reduce) {

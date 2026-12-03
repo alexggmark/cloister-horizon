@@ -1,4 +1,5 @@
 import { Component } from '@theme/component';
+import { DrawerOpenEvent, ThemeEvents } from '@theme/events';
 import { mediaQueryDesktop } from '@theme/utilities';
 
 const SLIDE_DURATION = 450;
@@ -31,6 +32,7 @@ class HeaderDrawerComponent extends Component {
       },
       { signal },
     );
+    document.addEventListener(ThemeEvents.headerPanelOpen, () => this.close(), { signal });
     mediaQueryDesktop.addEventListener('change', (event) => event.matches && this.close(), {
       signal,
     });
@@ -51,6 +53,7 @@ class HeaderDrawerComponent extends Component {
     this.inert = false;
     this.#setPageInert(true);
     this.#updateToggle(true);
+    document.dispatchEvent(new DrawerOpenEvent());
   }
 
   close() {
@@ -83,15 +86,6 @@ class HeaderDrawerComponent extends Component {
       this.querySelector(`[aria-controls="${sub.id}"]`)
         ?.closest('button')
         ?.focus({ preventScroll: true });
-  }
-
-  /** @param {Event} event */
-  openSearch(event) {
-    event.preventDefault();
-    this.close();
-    const header = document.querySelector('header-component');
-    if (header && 'openSearch' in header && typeof header.openSearch === 'function')
-      header.openSearch();
   }
 
   /** @param {Event} event */

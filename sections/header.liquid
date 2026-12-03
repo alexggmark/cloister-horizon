@@ -12,6 +12,7 @@
 <header-component class='header'>
   {% capture bar %}
     <nav class="header__nav overline" aria-label="{{ 'accessibility.main_navigation' | t }}">
+      <div class="header__start">
       <button
         class="header__drawer-toggle button-unstyled"
         type="button"
@@ -24,6 +25,13 @@
       >
         <span></span><span></span>
       </button>
+      {%- if shop.customer_accounts_enabled -%}
+        <a class="header-actions__action" href="{{ routes.account_url }}">
+          {% render 'icon', name: 'account' %}
+          <span class="visually-hidden">{{ 'accessibility.account' | t }}</span>
+        </a>
+      {%- endif -%}
+      </div>
 
       <a class="header__logo" href="{{ routes.root_url }}">
         {%- if settings.logo -%}
@@ -76,7 +84,7 @@
 
       <div class="header-actions">
         <button
-          class="header-actions__action header-actions__action--desktop button-unstyled"
+          class="header-actions__action button-unstyled"
           type="button"
           aria-expanded="false"
           aria-controls="HeaderSearch"
@@ -244,9 +252,13 @@
     margin-inline-end: -10px;
   }
 
+  .header__start {
+    display: none;
+  }
+
   .header__drawer-toggle {
     position: relative;
-    display: none;
+    display: flex;
     align-items: center;
     justify-content: center;
     justify-self: start;
@@ -284,8 +296,10 @@
       gap: var(--gap-xs);
     }
 
-    .header__drawer-toggle {
+    .header__start {
       display: flex;
+      align-items: center;
+      justify-self: start;
     }
 
     .header__menu,

@@ -1,4 +1,5 @@
 import { Component } from '@theme/component';
+import { HeaderPanelOpenEvent, ThemeEvents } from '@theme/events';
 
 const CLOSE_DELAY = 150;
 
@@ -58,6 +59,7 @@ class HeaderComponent extends Component {
       );
     }
 
+    document.addEventListener(ThemeEvents.drawerOpen, () => this.close(), { signal });
     document.addEventListener(
       'keydown',
       (event) => {
@@ -99,6 +101,7 @@ class HeaderComponent extends Component {
     trigger.setAttribute('aria-expanded', 'true');
     this.refs.backdrop.setAttribute('data-open', '');
     panel.querySelector('mega-menu-component')?.dispatchEvent(new Event('mega-menu:reset'));
+    document.dispatchEvent(new HeaderPanelOpenEvent());
   }
 
   close() {
@@ -111,17 +114,6 @@ class HeaderComponent extends Component {
     panel.removeAttribute('data-open');
     this.#triggerFor(panel)?.setAttribute('aria-expanded', 'false');
     this.refs.backdrop.removeAttribute('data-open');
-  }
-
-  /** Lets other components (the mobile drawer) open the search panel. */
-  openSearch() {
-    const trigger = this.refs.triggers?.find((button) => {
-      const panel = this.#panelFor(button);
-      return panel && this.#isSearch(panel);
-    });
-    if (!trigger) return;
-    this.open(trigger);
-    searchInput(this.#panelFor(trigger))?.focus({ preventScroll: true });
   }
 
   #closeSoon() {

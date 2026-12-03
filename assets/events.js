@@ -1,5 +1,7 @@
 export const ThemeEvents = {
   cartUpdate: 'theme:cart-update',
+  drawerOpen: 'theme:drawer-open',
+  headerPanelOpen: 'theme:header-panel-open',
   quantityChange: 'theme:quantity-change',
   variantUpdate: 'theme:variant-update',
 };
@@ -15,6 +17,20 @@ export class CartUpdateEvent extends Event {
   constructor(detail) {
     super(ThemeEvents.cartUpdate);
     this.detail = detail;
+  }
+}
+
+/** Fired on `document` when the phone menu opens, so header panels can close. */
+export class DrawerOpenEvent extends Event {
+  constructor() {
+    super(ThemeEvents.drawerOpen);
+  }
+}
+
+/** Fired on `document` when a header panel (mega menu or search) opens, so the phone menu can close. */
+export class HeaderPanelOpenEvent extends Event {
+  constructor() {
+    super(ThemeEvents.headerPanelOpen);
   }
 }
 
