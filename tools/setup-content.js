@@ -1,6 +1,6 @@
 // Sets up a development store (the one in .env.public): the PLAN.md §1A metafield and metaobject
 // definitions, the design's colours, gradient images, its 14 sample products (the Field Jacket with
-// every metafield filled) and an Outerwear collection. Safe to run again.
+// every metafield filled), category collections, pages, menus and mega menu promos. Safe to run again.
 // Needs: npx shopify store auth --store <store> --scopes <SCOPES below>
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,8 @@ import { readFileSync } from 'node:fs';
 export const SCOPES =
   'read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,' +
   'read_metaobjects,write_metaobjects,read_locations,read_inventory,write_inventory,read_publications,write_publications,' +
-  'read_files,write_files';
+  'read_files,write_files,read_online_store_navigation,write_online_store_navigation,' +
+  'read_online_store_pages,write_online_store_pages';
 
 const env = Object.fromEntries(
   readFileSync(new URL('../.env.public', import.meta.url), 'utf8')
@@ -625,9 +626,10 @@ const imagesFor = (first, count) => {
     .map((step) => IMAGE_NUMBERS[(start + step) % IMAGE_NUMBERS.length]);
 };
 
-/** Uploads each gradient image to Files once (reused on later runs); returns number → CDN URL. */
+/** Uploads each gradient image to Files once (reused on later runs): number → CDN URL and file id. */
 async function uploadImages() {
   const urls = {};
+  const fileIds = {};
   for (const number of IMAGE_NUMBERS) {
     const filename = `cloister-gradient-${number}.jpg`;
     const { files } = gql(
@@ -638,6 +640,7 @@ async function uploadImages() {
     );
     if (files.nodes[0]?.image?.url) {
       urls[number] = files.nodes[0].image.url;
+      fileIds[number] = files.nodes[0].id;
       console.log(`image ${filename}: exists`);
       continue;
     }
@@ -678,6 +681,7 @@ async function uploadImages() {
     );
     check(created, `file ${filename}`);
     const fileId = created.files[0].id;
+    fileIds[number] = fileId;
     for (let attempt = 0; attempt < 30 && !urls[number]; attempt++) {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       const { node } = gql(
@@ -690,7 +694,7 @@ async function uploadImages() {
     if (!urls[number]) throw new Error(`file ${filename}: not ready after 60s`);
     console.log(`image ${filename}: uploaded`);
   }
-  return urls;
+  return { urls, fileIds };
 }
 
 /** @param {ReturnType<typeof sampleMetaobjects>} refs */
@@ -892,18 +896,87 @@ function publish(id, publicationId, label) {
   check(published, `publish ${label}`);
 }
 
+const typeCondition = (...values) => ({
+  productType: { relation: 'EQUALS', matchType: 'ANY', values },
+});
+const tagCondition = (tag) => ({
+  productTag: { relation: 'TAGGED_WITH', matchType: 'ANY', values: [tag] },
+});
+
+/** Handle, title, image, description, inclusion condition (smart collections fill themselves). */
+const COLLECTIONS = [
+  [
+    'new-in',
+    'New in',
+    17,
+    'This week’s drop: new pieces, made to be worn for years.',
+    tagCondition('new'),
+  ],
+  [
+    'outerwear',
+    'Outerwear',
+    19,
+    'Waxed jackets, wool coats and weatherproof shells, cut for layering and backed by free repairs for life.',
+    typeCondition(...OUTERWEAR_TYPES),
+  ],
+  [
+    'knitwear',
+    'Knitwear',
+    12,
+    'Merino, lambswool and undyed wool, knitted to last.',
+    typeCondition('Knitwear'),
+  ],
+  [
+    'shirts-tees',
+    'Shirts & tees',
+    16,
+    'Heavyweight tees and everyday shirts in organic cotton.',
+    typeCondition('Essentials'),
+  ],
+  [
+    'trousers',
+    'Trousers',
+    14,
+    'Chinos, work trousers and cords, with free hemming.',
+    typeCondition('Trousers'),
+  ],
+  [
+    'accessories',
+    'Accessories',
+    20,
+    'Bags, hats, scarves and everything to look after them.',
+    typeCondition('Accessories'),
+  ],
+  [
+    'sale',
+    'Sale',
+    13,
+    'Last chance on past-season pieces.',
+    { variantCompareAtPrice: { relation: 'IS_SET' } },
+  ],
+  [
+    'bestsellers',
+    'Bestsellers',
+    11,
+    'The pieces our customers come back for.',
+    tagCondition('best-seller'),
+  ],
+];
+
 /**
- * Outerwear: a smart collection by product type, so new outerwear joins it on its own.
+ * @param {(typeof COLLECTIONS)[number]} spec
  * @param {Record<number, string>} images
  * @param {string} [publicationId]
+ * @returns {string} The collection's id.
  */
-function outerwearCollection(images, publicationId) {
+function saveCollection([handle, title, image, text, condition], images, publicationId) {
   const { collectionByIdentifier: existing } = gql(
-    '{ collectionByIdentifier(identifier: { handle: "outerwear" }) { id } }',
+    'query ($handle: String!) { collectionByIdentifier(identifier: { handle: $handle }) { id } }',
+    { handle },
   );
   if (existing) {
-    console.log('collection outerwear: exists');
-    return;
+    console.log(`collection ${handle}: exists`);
+    return existing.id;
   }
   const { collectionCreate: payload } = gql(
     `mutation ($collection: CollectionCreateInput!) {
@@ -911,45 +984,327 @@ function outerwearCollection(images, publicationId) {
     }`,
     {
       collection: {
-        title: 'Outerwear',
-        handle: 'outerwear',
-        descriptionHtml:
-          '<p>Waxed jackets, wool coats and weatherproof shells, cut for layering and backed by free repairs for life.</p>',
-        image: { src: images[19], altText: '' },
-        sources: [
-          {
-            source: {
-              title: 'Outerwear product types',
-              inclusion: {
-                matchType: 'ALL',
-                conditions: [
-                  {
-                    productType: { relation: 'EQUALS', matchType: 'ANY', values: OUTERWEAR_TYPES },
-                  },
-                ],
-              },
-            },
-          },
-        ],
+        title,
+        handle,
+        descriptionHtml: `<p>${text}</p>`,
+        image: { src: images[image], altText: '' },
+        sources: [{ source: { title, inclusion: { matchType: 'ALL', conditions: [condition] } } }],
       },
     },
   );
-  check(payload, 'collection outerwear');
-  if (publicationId) publish(payload.collection.id, publicationId, 'outerwear');
-  console.log('collection outerwear: created');
+  check(payload, `collection ${handle}`);
+  if (publicationId) publish(payload.collection.id, publicationId, handle);
+  console.log(`collection ${handle}: created`);
+  return payload.collection.id;
+}
+
+/** Handle, title, body: the pages the menus and product accordion link to. */
+const PAGES = [
+  [
+    'about',
+    'About',
+    'We make outerwear and knitwear to be worn for decades, and we repair it for free for as long as you own it.',
+  ],
+  [
+    'repairs',
+    'Repairs',
+    'Torn, worn through or missing a stud? Send it back and we’ll fix it for free, for as long as you own it. We’ll rewax waxed cotton once a year, on us.',
+  ],
+  [
+    'delivery-returns',
+    'Delivery & returns',
+    'Free UK delivery on orders over £100, otherwise £5. Dispatched within 1–2 working days. International delivery from £15. Return unworn items within 30 days for a full refund.',
+  ],
+  ['stockists', 'Stockists', 'Find our pieces in independent shops across the UK and Europe.'],
+];
+
+/** @returns {Record<string, string>} Page handle → id, including pages that already existed. */
+function savePages() {
+  const { pages } = gql('{ pages(first: 100) { nodes { id handle } } }');
+  const ids = Object.fromEntries(pages.nodes.map((page) => [page.handle, page.id]));
+  for (const [handle, title, text] of PAGES) {
+    if (ids[handle]) {
+      console.log(`page ${handle}: exists`);
+      continue;
+    }
+    const { pageCreate: payload } = gql(
+      `mutation ($page: PageCreateInput!) {
+        pageCreate(page: $page) { page { id } userErrors { field message code } }
+      }`,
+      { page: { title, handle, body: `<p>${text}</p>`, isPublished: true } },
+    );
+    check(payload, `page ${handle}`);
+    ids[handle] = payload.page.id;
+    console.log(`page ${handle}: created`);
+  }
+  return ids;
+}
+
+/**
+ * The design's menus (index11.html). Each mega menu category holds its "Shop by type" and
+ * "Featured" links as one list of 12; links with no page of their own go to the category.
+ * @param {{ collections: Record<string, string>, pages: Record<string, string>, products: Record<string, string>, blog: string }} to
+ */
+function menus(to) {
+  const collection = (handle) => ({ type: 'COLLECTION', resourceId: to.collections[handle] });
+  const page = (handle) => ({ type: 'PAGE', resourceId: to.pages[handle] });
+  const product = (handle) => ({ type: 'PRODUCT', resourceId: to.products[handle] });
+  const url = (address) => ({ type: 'HTTP', url: address });
+  const sizeGuide = url('/products/field-jacket#SizeChart');
+  /**
+   * @param {string} title
+   * @param {object} target
+   * @param {(string | [string, object] | object)[]} [items] - Plain titles link to this item's target.
+   */
+  const item = (title, target, items) => ({
+    title,
+    ...target,
+    ...(items && {
+      items: items.map((child) =>
+        typeof child === 'string'
+          ? { title: child, ...target }
+          : Array.isArray(child)
+            ? item(child[0], child[1])
+            : child,
+      ),
+    }),
+  });
+
+  const shop = [
+    item('New in', collection('new-in'), [
+      'All new arrivals',
+      ['Outerwear', collection('outerwear')],
+      ['Knitwear', collection('knitwear')],
+      ['Shirts & tees', collection('shirts-tees')],
+      ['Trousers', collection('trousers')],
+      ['Accessories', collection('accessories')],
+      "This week's drop",
+      'Back in stock',
+      ['The winter edit', collection('outerwear')],
+      ['Bestsellers', collection('bestsellers')],
+      ['Gift guide', collection('accessories')],
+      'Coming soon',
+    ]),
+    item('Outerwear', collection('outerwear'), [
+      'Field jackets',
+      'Overshirts',
+      'Parkas',
+      'Gilets',
+      'Raincoats',
+      'Chore coats',
+      ['The Field Jacket', product('field-jacket')],
+      'Waxed cotton',
+      'Wool coats',
+      ['Rewax service', page('repairs')],
+      ['Care guide', page('repairs')],
+      ['Size guide', sizeGuide],
+    ]),
+    item('Knitwear', collection('knitwear'), [
+      'Crew necks',
+      'Roll necks',
+      'Cardigans',
+      'Zip necks',
+      'Knitted vests',
+      'Hats & scarves',
+      ['The Merino Crew', product('merino-crew')],
+      'Lambswool',
+      'Fisherman knits',
+      'Undyed wool',
+      'Knit care',
+      ['Size guide', sizeGuide],
+    ]),
+    item('Shirts & tees', collection('shirts-tees'), [
+      'Heavyweight tees',
+      'Long-sleeve tees',
+      'Oxford shirts',
+      'Flannel shirts',
+      'Polos',
+      'Sweatshirts',
+      ['The Heavyweight Tee', product('heavyweight-tee')],
+      'Tee 3-packs',
+      'Organic cotton',
+      'Garment-dyed',
+      'Fit guide',
+      ['Size guide', sizeGuide],
+    ]),
+    item('Trousers', collection('trousers'), [
+      'Chinos',
+      'Work trousers',
+      'Jeans',
+      'Cords',
+      'Shorts',
+      'Joggers',
+      'Tapered fit',
+      'Relaxed fit',
+      'Selvedge denim',
+      'Free hemming',
+      'Fit guide',
+      ['Size guide', sizeGuide],
+    ]),
+    item('Accessories', collection('accessories'), [
+      'Bags & totes',
+      'Hats',
+      'Scarves',
+      'Socks',
+      'Belts',
+      'Wax & care',
+      ['The Canvas Tote', product('canvas-tote')],
+      ['Gift cards', product('gift-card')],
+      'Gift guide',
+      'Under £50',
+      'Care kits',
+      'Bundles',
+    ]),
+    item('Sale', collection('sale'), [
+      ['Outerwear', collection('outerwear')],
+      ['Knitwear', collection('knitwear')],
+      ['Shirts & tees', collection('shirts-tees')],
+      ['Trousers', collection('trousers')],
+      ['Accessories', collection('accessories')],
+      'All sale',
+      'Last chance',
+      'Final sizes',
+      'Under £50',
+      'Seconds',
+      'Ex-sample',
+      ['Sale terms', page('delivery-returns')],
+    ]),
+  ];
+
+  return {
+    'main-menu': [
+      'Main menu',
+      [
+        item('Shop', { type: 'CATALOG' }, shop),
+        item('Collections', { type: 'COLLECTIONS' }),
+        item('Journal', { type: 'BLOG', resourceId: to.blog }),
+        item('About', page('about')),
+      ],
+    ],
+    'footer-shop': [
+      'Shop',
+      [
+        item('New in', collection('new-in')),
+        item('Bestsellers', collection('bestsellers')),
+        item('Collections', { type: 'COLLECTIONS' }),
+        item('Sale', collection('sale')),
+      ],
+    ],
+    'footer-help': [
+      'Help',
+      [
+        item('Shipping', page('delivery-returns')),
+        item('Returns', page('delivery-returns')),
+        item('Size guide', sizeGuide),
+        item('Contact', page('contact')),
+      ],
+    ],
+    'footer-company': [
+      'Company',
+      [
+        item('About', page('about')),
+        item('Journal', { type: 'BLOG', resourceId: to.blog }),
+        item('Stockists', page('stockists')),
+        item('Instagram', url('https://www.instagram.com/')),
+      ],
+    ],
+    'footer-legal': [
+      'Legal',
+      [
+        item('Privacy', url('/policies/privacy-policy')),
+        item('Terms', url('/policies/terms-of-service')),
+      ],
+    ],
+  };
+}
+
+/** Creates each menu, or replaces the items of one that exists (main-menu is Shopify's default). */
+function saveMenus(definitions) {
+  const { menus: existing } = gql('{ menus(first: 50) { nodes { id handle } } }');
+  const ids = Object.fromEntries(existing.nodes.map((menu) => [menu.handle, menu.id]));
+  for (const [handle, [title, items]] of Object.entries(definitions)) {
+    if (ids[handle]) {
+      const { menuUpdate: payload } = gql(
+        `mutation ($id: ID!, $title: String!, $handle: String, $items: [MenuItemUpdateInput!]!) {
+          menuUpdate(id: $id, title: $title, handle: $handle, items: $items) {
+            menu { id }
+            userErrors { field message code }
+          }
+        }`,
+        { id: ids[handle], title, handle, items },
+      );
+      check(payload, `menu ${handle}`);
+      console.log(`menu ${handle}: updated`);
+    } else {
+      const { menuCreate: payload } = gql(
+        `mutation ($title: String!, $handle: String!, $items: [MenuItemCreateInput!]!) {
+          menuCreate(title: $title, handle: $handle, items: $items) {
+            menu { id }
+            userErrors { field message code }
+          }
+        }`,
+        { title, handle, items },
+      );
+      check(payload, `menu ${handle}`);
+      console.log(`menu ${handle}: created`);
+    }
+  }
+}
+
+/**
+ * The design's two promo cards in the Shop mega menu.
+ * @param {Record<number, string>} fileIds
+ */
+function megaMenuPromos(fileIds) {
+  const promos = [
+    [
+      'winter-edit',
+      'The winter edit',
+      'Waxed jackets, wool coats and heavy knits.',
+      15,
+      '/collections/outerwear',
+      1,
+    ],
+    [
+      'repairs-for-life',
+      'Repairs for life',
+      'Send it back and we’ll fix it, free.',
+      19,
+      '/pages/repairs',
+      2,
+    ],
+  ];
+  for (const [handle, title, text, image, address, position] of promos) {
+    upsert('mega_menu_promo', handle, {
+      title,
+      text,
+      image: fileIds[image],
+      // Link fields only accept absolute URLs.
+      link: JSON.stringify({ text: title, url: `https://${store}${address}` }),
+      menu_item: 'Shop',
+      position: String(position),
+    });
+  }
 }
 
 const ids = metaobjectDefinitions();
 metafieldDefinitions(ids);
 const refs = sampleMetaobjects();
-const images = await uploadImages();
+const { urls: images, fileIds } = await uploadImages();
 // `location` without an id is the shop's primary location, which the Online Store sells from.
-const { location, publications } = gql(
-  '{ location { id } publications(first: 20) { nodes { id name } } }',
+const { location, publications, blogs } = gql(
+  '{ location { id } publications(first: 20) { nodes { id name } } blogs(first: 1) { nodes { id } } }',
 );
 const publicationId = publications.nodes.find((node) => node.name === 'Online Store')?.id;
 for (const spec of PRODUCTS) {
   saveProduct(spec, { refs, images, locationId: location.id, publicationId });
 }
-outerwearCollection(images, publicationId);
-console.log(`Done: https://${store}/collections/outerwear`);
+const collections = Object.fromEntries(
+  COLLECTIONS.map((spec) => [spec[0], saveCollection(spec, images, publicationId)]),
+);
+const pages = savePages();
+const { products: catalogue } = gql('{ products(first: 100) { nodes { id handle } } }');
+const products = Object.fromEntries(catalogue.nodes.map((node) => [node.handle, node.id]));
+saveMenus(menus({ collections, pages, products, blog: blogs.nodes[0]?.id }));
+megaMenuPromos(fileIds);
+console.log(`Done: https://${store}`);

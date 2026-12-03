@@ -77,8 +77,11 @@ design's catalogue, so pages can be built and tested against realistic content:
     `new` / `best-seller` tags;
 - the **Field Jacket** has every metafield filled (size chart, features, reviews, care guide)
   and XXL sold out;
-- an **Outerwear** collection that adds products by type (Jackets, Coats, Overshirts, Gilets,
-  Raincoats).
+- smart collections that fill themselves by type, tag or sale price: Outerwear, New in,
+  Knitwear, Shirts & tees, Trousers, Accessories, Sale and Bestsellers;
+- About, Repairs, Delivery & returns and Stockists pages;
+- the design's menus (`main-menu` and the four footer menus below) and its two mega menu promos.
+  Re-running replaces those menus' items.
 
 It's safe to run again: it updates what's already there rather than duplicating it. It isn't part
 of the theme, and `shopify theme` commands never upload it. Log in once first (opens a browser),
@@ -88,7 +91,8 @@ using the scopes listed at the top of the script:
 npx shopify store auth --store <store>.myshopify.com --scopes <scopes>
 ```
 
-Don't run it against a live store: it creates published products and a collection.
+Don't run it against a live store: it creates published products, collections and pages, and replaces
+the main menu.
 
 ### Menus
 
@@ -115,7 +119,8 @@ About
   exists (marked `FIXME` in `sections/header.liquid`).
 
 **Promos** (`mega_menu_promo` metaobjects): an entry whose `menu_item` matches a level-1 title
-(case doesn't matter) shows as an image card when that mega menu opens, up to two per menu. All
+(case doesn't matter) shows as an image card when that mega menu opens, up to two per menu, in
+`position` order. All
 entries also appear in a "Featured" row in the phone drawer.
 
 **Footer:** `footer-shop`, `footer-help` and `footer-company` are the three columns (one level

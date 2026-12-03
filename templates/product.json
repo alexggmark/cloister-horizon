@@ -66,11 +66,15 @@
                 },
                 "delivery": {
                   "type": "_accordion-row",
-                  "settings": { "heading": "Delivery & returns", "source": "page" }
+                  "settings": {
+                    "heading": "Delivery & returns",
+                    "source": "page",
+                    "page": "delivery-returns"
+                  }
                 },
                 "repairs": {
                   "type": "_accordion-row",
-                  "settings": { "heading": "Repairs", "source": "page" }
+                  "settings": { "heading": "Repairs", "source": "page", "page": "repairs" }
                 }
               },
               "block_order": ["details", "materials", "delivery", "repairs"]

@@ -1,6 +1,6 @@
 {%- liquid
   assign menu = section.settings.menu
-  assign promos = shop.metaobjects.mega_menu_promo.values
+  assign promos = shop.metaobjects.mega_menu_promo.values | sort: 'position'
 
   # FIXME: to connect to real menu. Until a main-menu item has sub-links, a placeholder "Shop" menu is built from collections (README "Menus").
   assign placeholder = true
