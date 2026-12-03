@@ -2,7 +2,6 @@
   The phone menu. Mirrors the header's menu; categories with links drill into sub-panels.
 
   @param {object} menu - The header's link list.
-  @param {boolean} placeholder - Adds the placeholder "Shop" group built from collections.
   @param {object[]} [promos] - mega_menu_promo metaobjects.
 {% enddoc %}
 
@@ -10,27 +9,6 @@
   <nav class='section section--page-width' aria-label='{{ 'accessibility.menu' | t }}' on:click='/followLink'>
     <div class='section__content header-drawer__frame'>
       <div class='header-drawer__panel' ref='main'>
-        {%- if placeholder -%}
-          <div class='header-drawer__group'>
-            <h2 class='header-drawer__label overline'>{{ 'header.shop' | t }}</h2>
-            <ul class='list-unstyled'>
-              {%- for collection in collections limit: 8 -%}
-                <li>
-                  <button
-                    class='header-drawer__row button-unstyled'
-                    type='button'
-                    aria-controls='HeaderDrawer-shop-{{ forloop.index }}'
-                    on:click='/showSubpanel'
-                  >
-                    {{ collection.title }}
-                    <span class='header-drawer__arrow' aria-hidden='true'>→</span>
-                  </button>
-                </li>
-              {%- endfor -%}
-            </ul>
-          </div>
-        {%- endif -%}
-
         {%- for link in menu.links -%}
           {%- if link.links.size > 0 -%}
             {%- assign group = forloop.index -%}
@@ -99,17 +77,6 @@
           {%- endif -%}
         </div>
       </div>
-
-      {%- if placeholder -%}
-        {%- for collection in collections limit: 8 -%}
-          {% render 'header-drawer-subpanel',
-            id: 'HeaderDrawer-shop',
-            index: forloop.index,
-            parent: collection,
-            children: collection.products
-          %}
-        {%- endfor -%}
-      {%- endif -%}
 
       {%- for link in menu.links -%}
         {%- assign group = forloop.index -%}

@@ -3,7 +3,7 @@
 
   @param {string} id - Prefix for view ids.
   @param {string} title - The top-level menu item's title.
-  @param {object[]} parents - Second-level links (or collections, for the placeholder menu).
+  @param {object[]} parents - Second-level links.
   @param {object[]} [promos] - mega_menu_promo metaobjects; those whose menu_item matches `title` are shown.
 {% enddoc %}
 
@@ -50,8 +50,7 @@
 
       {%- for parent in parents limit: 8 -%}
         {%- liquid
-          # Real menu links have `links`; the placeholder's collections have `products`.
-          assign children = parent.links | default: parent.products
+          assign children = parent.links
           assign split = children.size | at_most: 12 | plus: 1 | divided_by: 2
           assign active = false
           if promo_count == 0 and forloop.first

@@ -1,15 +1,6 @@
 {%- liquid
   assign menu = section.settings.menu
   assign promos = shop.metaobjects.mega_menu_promo.values | sort: 'position'
-
-  # FIXME: to connect to real menu. Until a main-menu item has sub-links, a placeholder "Shop" menu is built from collections (README "Menus").
-  assign placeholder = true
-  for link in menu.links
-    if link.links.size > 0
-      assign placeholder = false
-      break
-    endif
-  endfor
 -%}
 
 <script src='{{ 'header.js' | asset_url }}' type='module' fetchpriority='low'></script>
@@ -53,20 +44,6 @@
       </a>
 
       <ul class="header__menu list-unstyled">
-        {%- if placeholder -%}
-          <li>
-            <button
-              class="header__menu-trigger button-unstyled"
-              type="button"
-              aria-expanded="false"
-              aria-controls="MegaMenu-placeholder"
-              ref="triggers[]"
-              on:click="/toggle"
-            >
-              {{- 'header.shop' | t -}}
-            </button>
-          </li>
-        {%- endif -%}
         {%- for link in menu.links -%}
           <li>
             {%- if link.links.size > 0 -%}
@@ -132,15 +109,6 @@
 
   {% render 'section', section: section, children: bar, class: 'header__bar', inset: true %}
 
-  {%- if placeholder -%}
-    <div class='header-panel header-panel--menu' id='MegaMenu-placeholder' ref='panels[]' inert>
-      <div class='header-panel__inner'>
-        {%- assign shop_title = 'header.shop' | t -%}
-        {% render 'mega-menu', id: 'MegaMenu-placeholder', title: shop_title, parents: collections %}
-      </div>
-    </div>
-  {%- endif -%}
-
   {%- for link in menu.links -%}
     {%- if link.links.size > 0 -%}
       {%- assign panel_id = 'MegaMenu-' | append: forloop.index -%}
@@ -161,7 +129,7 @@
   <div class='header__backdrop' ref='backdrop' on:click='/close'></div>
 </header-component>
 
-{% render 'header-drawer', menu: menu, placeholder: placeholder, promos: promos %}
+{% render 'header-drawer', menu: menu, promos: promos %}
 
 {% stylesheet %}
   .header-section {

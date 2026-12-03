@@ -65,7 +65,6 @@
   },
   "header": {
     "featured": "Featured",
-    "shop": "Shop",
     "view_all": "View all {{ title }}"
   },
   "not_found": {

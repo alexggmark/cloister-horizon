@@ -114,9 +114,6 @@ About
 
 - Every level-2 item needs its own URL (usually its collection): "View all" links to it.
 - On phones the same menu becomes the slide-in drawer. Level-2 items with links open a sub-panel.
-- **Placeholder:** until any `main-menu` item has sub-links, the header adds a "Shop" mega menu
-  built from the store's collections and their products. It disappears as soon as a nested menu
-  exists (marked `FIXME` in `sections/header.liquid`).
 
 **Promos** (`mega_menu_promo` metaobjects): an entry whose `menu_item` matches a level-1 title
 (case doesn't matter) shows as an image card when that mega menu opens, up to two per menu, in
