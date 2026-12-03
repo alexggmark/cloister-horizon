@@ -53,7 +53,14 @@
   {% endform %}
 {% endcapture %}
 
-{% render 'section', children: children, class: 'main-product' %}
+{% render 'section',
+  section: section,
+  children: children,
+  class: 'main-product',
+  inset: true,
+  padding_top: 'md',
+  padding_bottom: 'md'
+%}
 
 {% schema %}
 {

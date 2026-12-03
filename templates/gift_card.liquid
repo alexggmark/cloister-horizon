@@ -5,6 +5,7 @@
   <head>
     {% render 'meta-tags' %}
     {% render 'stylesheets' %}
+    {% render 'scripts' %}
     {{ content_for_header }}
   </head>
 
@@ -37,7 +38,13 @@
         <a href="{{ shop.url }}">{{ 'actions.continue_shopping' | t }}</a>
       {% endcapture %}
 
-      {% render 'section', children: children, class: 'gift-card__section' %}
+      {% render 'section',
+        children: children,
+        class: 'gift-card__section',
+        inset: true,
+        padding_top: 'md',
+        padding_bottom: 'md'
+      %}
     </main>
   </body>
 </html>

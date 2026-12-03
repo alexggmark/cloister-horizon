@@ -4,7 +4,14 @@
   <a href="{{ routes.all_products_collection_url }}">{{ 'actions.continue_shopping' | t }}</a>
 {% endcapture %}
 
-{% render 'section', children: children, class: 'main-404' %}
+{% render 'section',
+  section: section,
+  children: children,
+  class: 'main-404',
+  inset: true,
+  padding_top: 'md',
+  padding_bottom: 'md'
+%}
 
 {% schema %}
 {

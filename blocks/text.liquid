@@ -1,0 +1,50 @@
+<div
+  class='text rte paragraph--{{ block.settings.style }} text--{{ block.settings.width }}'
+  data-reveal
+  {{ block.shopify_attributes }}
+>
+  {{ block.settings.text }}
+</div>
+
+{% stylesheet %}
+  .text--normal {
+    max-width: 46ch;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.text",
+  "tag": null,
+  "settings": [
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "<p>Honest materials, small batches, and free repairs for as long as you own it.</p>"
+    },
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:settings.style",
+      "options": [
+        { "value": "body", "label": "t:options.text_style.body" },
+        { "value": "lead", "label": "t:options.text_style.lead" },
+        { "value": "small", "label": "t:options.text_style.small" }
+      ],
+      "default": "body"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:settings.width",
+      "options": [
+        { "value": "normal", "label": "t:options.width.normal" },
+        { "value": "full", "label": "t:options.width.full" }
+      ],
+      "default": "normal"
+    }
+  ],
+  "presets": [{ "name": "t:names.text" }]
+}
+{% endschema %}

@@ -3,7 +3,14 @@
   <div class="rte">{{ page.content }}</div>
 {% endcapture %}
 
-{% render 'section', children: children, class: 'main-page' %}
+{% render 'section',
+  section: section,
+  children: children,
+  class: 'main-page',
+  inset: true,
+  padding_top: 'md',
+  padding_bottom: 'md'
+%}
 
 {% schema %}
 {

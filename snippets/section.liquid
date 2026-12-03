@@ -2,11 +2,24 @@
   Shared band for every section: bottom rule, and content between two rails.
 
   @param {string} children
+  @param {object} [section] - Reads the shared settings: section_width, divider, padding_top, padding_bottom.
   @param {string} [class]
+  @param {boolean} [inset] - Indents content from the rails, for text-led sections.
+  @param {string} [padding_top] - none, sm, md or lg. Used when the section has no padding setting.
+  @param {string} [padding_bottom] - As padding_top.
 {% enddoc %}
 
-<div class='section{% if class != blank %} {{ class }}{% endif %}'>
-  <div class='section__content'>
+{%- liquid
+  assign width = section.settings.section_width | default: 'page-width'
+  assign top = section.settings.padding_top | default: padding_top | default: 'none'
+  assign bottom = section.settings.padding_bottom | default: padding_bottom | default: 'none'
+-%}
+
+<div
+  class='section section--{{ width }}{% if section.settings.divider == false %} section--no-divider{% endif %}{% if class != blank %} {{ class }}{% endif %}'
+  style='--section-padding-top: var(--section-padding-{{ top }}, 0); --section-padding-bottom: var(--section-padding-{{ bottom }}, 0);'
+>
+  <div class='section__content{% if inset %} section__content--inset{% endif %}'>
     {{ children }}
   </div>
 </div>

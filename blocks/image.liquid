@@ -1,0 +1,53 @@
+{%- liquid
+  assign ratio = block.settings.ratio
+  if ratio == 'adapt'
+    assign ratio = block.settings.image.aspect_ratio | default: '4 / 3'
+  endif
+-%}
+
+<div
+  class='image-block panel panel--fill'
+  style='--ratio: {{ ratio }};'
+  data-reveal
+  {{ block.shopify_attributes }}
+>
+  {% render 'image', image: block.settings.image, sizes: '(width >= 750px) 50vw, 100vw', class: 'image-block__media' %}
+</div>
+
+{% stylesheet %}
+  .image-block {
+    width: 100%;
+  }
+
+  .image-block__media {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.image",
+  "tag": null,
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:settings.image" },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "t:settings.ratio",
+      "options": [
+        { "value": "adapt", "label": "t:options.ratio.adapt" },
+        { "value": "1", "label": "t:options.ratio.square" },
+        { "value": "4 / 3", "label": "t:options.ratio.landscape" },
+        { "value": "3 / 4", "label": "t:options.ratio.portrait" },
+        { "value": "16 / 9", "label": "t:options.ratio.wide" }
+      ],
+      "default": "adapt"
+    }
+  ],
+  "presets": [{ "name": "t:names.image" }]
+}
+{% endschema %}

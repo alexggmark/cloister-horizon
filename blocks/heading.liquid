@@ -1,0 +1,91 @@
+{%- liquid
+  assign tag = block.settings.tag
+  assign aside = block.settings.heading_aside
+-%}
+
+<{{ tag }}
+  class='heading {{ block.settings.size }} heading--{{ block.settings.width }}'
+  data-reveal
+  {{ block.shopify_attributes }}
+>
+  {{- block.settings.heading -}}
+  {%- if aside != blank %}
+    <span class='heading__aside'>{{ aside }}</span>
+  {%- endif -%}
+</{{ tag }}>
+
+{% stylesheet %}
+  .heading--normal {
+    max-width: 28ch;
+  }
+
+  .heading--wide {
+    max-width: 34ch;
+  }
+
+  .heading--normal.display {
+    max-width: 14ch;
+  }
+
+  .heading__aside {
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.heading",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:settings.heading",
+      "default": "Fewer, better things."
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading_aside",
+      "label": "t:settings.heading_aside",
+      "info": "t:info.heading_aside"
+    },
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:settings.size",
+      "options": [
+        { "value": "display", "label": "t:options.heading_size.display" },
+        { "value": "h1", "label": "t:options.heading_size.large" },
+        { "value": "h2", "label": "t:options.heading_size.medium" },
+        { "value": "h3", "label": "t:options.heading_size.small" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "t:settings.width",
+      "options": [
+        { "value": "normal", "label": "t:options.width.normal" },
+        { "value": "wide", "label": "t:options.width.wide" },
+        { "value": "full", "label": "t:options.width.full" }
+      ],
+      "default": "normal"
+    },
+    {
+      "type": "select",
+      "id": "tag",
+      "label": "t:settings.heading_tag",
+      "info": "t:info.heading_tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "p", "label": "t:options.tag.paragraph" }
+      ],
+      "default": "h2"
+    }
+  ],
+  "presets": [{ "name": "t:names.heading" }]
+}
+{% endschema %}

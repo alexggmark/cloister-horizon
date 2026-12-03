@@ -1,0 +1,94 @@
+<div
+  class='group group--{{ block.settings.direction }}{% if block.settings.stack_on_mobile %} group--stack-mobile{% endif %}'
+  style='--group-gap: var(--gap-{{ block.settings.gap }}); --group-align: {{ block.settings.alignment }};'
+  {{ block.shopify_attributes }}
+>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .group {
+    display: flex;
+    gap: var(--group-gap);
+    min-width: 0;
+  }
+
+  .group--column {
+    flex-direction: column;
+    align-items: var(--group-align);
+  }
+
+  .group--row {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: var(--group-align);
+  }
+
+  @media (width < 750px) {
+    .group--row.group--stack-mobile {
+      flex-direction: column;
+      align-self: stretch;
+      align-items: stretch;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.group",
+  "tag": null,
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "t:settings.direction",
+      "options": [
+        { "value": "column", "label": "t:options.direction.column" },
+        { "value": "row", "label": "t:options.direction.row" }
+      ],
+      "default": "column"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:settings.alignment",
+      "options": [
+        { "value": "start", "label": "t:options.alignment.start" },
+        { "value": "center", "label": "t:options.alignment.center" },
+        { "value": "end", "label": "t:options.alignment.end" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "gap",
+      "label": "t:settings.gap",
+      "options": [
+        { "value": "xs", "label": "t:options.size.xs" },
+        { "value": "md", "label": "t:options.size.md" },
+        { "value": "xl", "label": "t:options.size.xl" }
+      ],
+      "default": "md"
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_on_mobile",
+      "label": "t:settings.stack_on_mobile",
+      "default": true,
+      "visible_if": "{{ block.settings.direction == 'row' }}"
+    }
+  ],
+  "presets": [
+    { "name": "t:names.group" },
+    {
+      "name": "t:names.buttons",
+      "settings": { "direction": "row" },
+      "blocks": [
+        { "type": "button", "settings": { "label": "Shop now", "style": "button" } },
+        { "type": "button", "settings": { "label": "Learn more", "style": "button-secondary" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

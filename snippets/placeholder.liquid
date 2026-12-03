@@ -1,0 +1,14 @@
+{% doc %}
+  The `+` pattern, shown wherever an image is missing.
+
+  @param {string} [ratio] - CSS aspect ratio, e.g. `1` or `4 / 3`.
+  @param {string} [class]
+{% enddoc %}
+
+<div
+  class='placeholder pattern-plus{% if class != blank %} {{ class }}{% endif %}'
+  {% if ratio != blank %}
+    style='--ratio: {{ ratio }};'
+  {% endif %}
+  role='presentation'
+></div>

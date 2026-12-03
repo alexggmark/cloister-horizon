@@ -19,7 +19,7 @@ export default [
     },
   },
   {
-    files: ['*.js'],
+    files: ['*.js', 'tools/**/*.js'],
     languageOptions: { sourceType: 'module', globals: globals.node },
   },
 ];

@@ -1,0 +1,27 @@
+{% doc %}
+  @param {string} label
+  @param {string} [style] - subtle (default) or solid.
+  @param {string} [attributes] - Extra attributes, e.g. a block's shopify_attributes.
+{% enddoc %}
+
+<span class='badge badge--{{ style | default: 'subtle' }} overline' {{ attributes }}>{{ label }}</span>
+
+{% stylesheet %}
+  .badge {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--style-border-radius-panel);
+    font-size: 0.625rem;
+    letter-spacing: 0.08em;
+  }
+
+  .badge--subtle {
+    background-color: var(--color-tint);
+  }
+
+  .badge--solid {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+{% endstylesheet %}

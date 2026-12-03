@@ -24,13 +24,13 @@
     <div class="header__actions">
       {% if shop.customer_accounts_enabled %}
         <a href="{{ routes.account_url }}">
-          {{ 'icon-account.svg' | inline_asset_content }}
+          {% render 'icon', name: 'account' %}
           <span class="visually-hidden">{{ 'accessibility.account' | t }}</span>
         </a>
       {% endif %}
 
       <a href="{{ routes.cart_url }}">
-        {{ 'icon-cart.svg' | inline_asset_content }}
+        {% render 'icon', name: 'cart' %}
         <span class="visually-hidden">
           {{- 'accessibility.cart_count' | t: count: cart.item_count -}}
         </span>
@@ -42,7 +42,14 @@
   </header>
 {% endcapture %}
 
-{% render 'section', children: children, class: 'header-section' %}
+{% render 'section',
+  section: section,
+  children: children,
+  class: 'header-section',
+  inset: true,
+  padding_top: 'sm',
+  padding_bottom: 'sm'
+%}
 
 {% stylesheet %}
   .header {

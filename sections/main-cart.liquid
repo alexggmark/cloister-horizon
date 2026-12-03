@@ -40,7 +40,14 @@
   {% endif %}
 {% endcapture %}
 
-{% render 'section', children: children, class: 'main-cart' %}
+{% render 'section',
+  section: section,
+  children: children,
+  class: 'main-cart',
+  inset: true,
+  padding_top: 'md',
+  padding_bottom: 'md'
+%}
 
 {% schema %}
 {

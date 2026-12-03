@@ -1,4 +1,5 @@
-const bem = /^[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$/;
+const bem =
+  /^((mobile|desktop):)?[a-z][a-z0-9]*(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$/;
 
 /** @type {import('stylelint').Config} */
 export default {
@@ -7,6 +8,7 @@ export default {
   rules: {
     'selector-class-pattern': [bem, { message: 'Use BEM class names (block__element--modifier)' }],
     'custom-property-pattern': null,
+    'custom-property-empty-line-before': null,
     'selector-disallowed-list': [/\.is-/],
     'color-named': 'never',
     'declaration-no-important': true,

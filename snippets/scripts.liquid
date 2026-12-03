@@ -1,0 +1,33 @@
+<script type='importmap'>
+  {
+    "imports": {
+      "@theme/component": "{{ 'component.js' | asset_url }}",
+      "@theme/utilities": "{{ 'utilities.js' | asset_url }}"
+    }
+  }
+</script>
+
+{% if settings.enable_reveal_animations and request.design_mode == false %}
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.revealReady = '';
+  </script>
+  <script src='{{ 'reveal.js' | asset_url }}' type='module'></script>
+{% endif %}
+
+<link rel='modulepreload' href='{{ 'utilities.js' | asset_url }}'>
+<link rel='modulepreload' href='{{ 'component.js' | asset_url }}'>
+<script src='{{ 'button-hover.js' | asset_url }}' type='module'></script>
+
+<script>
+  window.Theme = {
+    routes: {
+      root_url: {{ routes.root_url | json }},
+      cart_url: {{ routes.cart_url | json }},
+      cart_add_url: {{ routes.cart_add_url | json }},
+      cart_change_url: {{ routes.cart_change_url | json }},
+      search_url: {{ routes.search_url | json }},
+      predictive_search_url: {{ routes.predictive_search_url | json }},
+    },
+    translations: {},
+  };
+</script>

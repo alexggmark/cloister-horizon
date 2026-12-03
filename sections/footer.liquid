@@ -22,7 +22,14 @@
   </footer>
 {% endcapture %}
 
-{% render 'section', children: children, class: 'footer-section' %}
+{% render 'section',
+  section: section,
+  children: children,
+  class: 'footer-section',
+  inset: true,
+  padding_top: 'sm',
+  padding_bottom: 'sm'
+%}
 
 {% stylesheet %}
   .footer {

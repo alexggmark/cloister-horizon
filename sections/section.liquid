@@ -1,0 +1,89 @@
+{% capture children %}
+  <div class="section-blocks" style="--content-align: {{ section.settings.alignment }};">
+    {% content_for 'blocks' %}
+  </div>
+{% endcapture %}
+
+{% render 'section', section: section, children: children, inset: true %}
+
+{% stylesheet %}
+  .section-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    align-items: var(--content-align);
+    text-align: var(--content-align);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.section",
+  "tag": "section",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:settings.alignment",
+      "options": [
+        { "value": "start", "label": "t:options.alignment.start" },
+        { "value": "center", "label": "t:options.alignment.center" }
+      ],
+      "default": "start"
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "padding_top",
+      "label": "t:settings.padding_top",
+      "options": [
+        { "value": "none", "label": "t:options.size.none" },
+        { "value": "sm", "label": "t:options.size.sm" },
+        { "value": "md", "label": "t:options.size.md" },
+        { "value": "lg", "label": "t:options.size.lg" }
+      ],
+      "default": "lg"
+    },
+    {
+      "type": "select",
+      "id": "padding_bottom",
+      "label": "t:settings.padding_bottom",
+      "options": [
+        { "value": "none", "label": "t:options.size.none" },
+        { "value": "sm", "label": "t:options.size.sm" },
+        { "value": "md", "label": "t:options.size.md" },
+        { "value": "lg", "label": "t:options.size.lg" }
+      ],
+      "default": "lg"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.section",
+      "blocks": [
+        { "type": "badge", "settings": { "label": "Our mission" } },
+        {
+          "type": "heading",
+          "settings": {
+            "heading": "Fewer, better things.",
+            "heading_aside": "We make clothing to outlast trends: honest materials, small batches, and free repairs for as long as you own it.",
+            "width": "wide"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

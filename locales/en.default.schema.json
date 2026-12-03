@@ -1,9 +1,15 @@
 {
   "names": {
+    "badge": "Badge",
+    "button": "Button",
+    "buttons": "Buttons",
     "footer": "Footer",
     "footer_group": "Footer",
+    "group": "Group",
     "header": "Header",
     "header_group": "Header",
+    "heading": "Heading",
+    "image": "Image",
     "main_404": "Page not found",
     "main_article": "Blog post",
     "main_blog": "Blog posts",
@@ -13,32 +19,127 @@
     "main_page": "Page",
     "main_password": "Password",
     "main_product": "Product",
-    "main_search": "Search results"
+    "main_search": "Search results",
+    "section": "Section",
+    "text": "Text"
   },
   "settings_groups": {
     "colors": "Colours",
     "layout": "Layout",
+    "motion": "Animation",
     "typography": "Typography"
   },
   "settings": {
+    "alignment": "Alignment",
     "body_font": "Body font",
     "body_weight": "Body weight",
     "color_background": "Background",
     "color_border": "Lines",
+    "color_button_hover": "Button hover",
     "color_foreground": "Text",
+    "color_foreground_muted": "Muted text",
+    "color_input_border": "Control outlines",
+    "color_pattern": "Pattern",
+    "color_surface": "Surface",
+    "color_surface_subtle": "Pattern background",
+    "direction": "Direction",
+    "display_weight": "Display heading weight",
+    "divider": "Show bottom line",
+    "enable_reveal_animations": "Reveal content on scroll",
+    "gap": "Gap",
+    "heading": "Heading",
+    "heading_aside": "Muted continuation",
+    "heading_tag": "HTML tag",
+    "image": "Image",
+    "label": "Label",
+    "link": "Link",
     "menu": "Menu",
+    "padding_bottom": "Bottom padding",
+    "padding_top": "Top padding",
     "page_width": "Page width",
-    "show_payment_icons": "Show payment icons"
+    "panel_radius": "Corner radius",
+    "ratio": "Aspect ratio",
+    "section_width": "Width",
+    "show_payment_icons": "Show payment icons",
+    "size": "Size",
+    "stack_on_mobile": "Stack on mobile",
+    "style": "Style",
+    "text": "Text",
+    "width": "Width"
+  },
+  "info": {
+    "color_input_border": "Outlines on buttons, quantity selectors and size options",
+    "color_pattern": "Colour of the + marks used behind panels and for missing images",
+    "enable_reveal_animations": "Content fades in as visitors scroll. Always off for visitors who prefer reduced motion.",
+    "heading_aside": "Shown after the heading in a muted colour",
+    "heading_tag": "Only one H1 per page, usually the page title"
   },
   "options": {
+    "alignment": {
+      "center": "Centre",
+      "end": "Right",
+      "start": "Left"
+    },
+    "badge_style": {
+      "solid": "Solid",
+      "subtle": "Subtle"
+    },
+    "button_style": {
+      "primary": "Primary",
+      "secondary": "Secondary"
+    },
+    "direction": {
+      "column": "Vertical",
+      "row": "Horizontal"
+    },
+    "heading_size": {
+      "display": "Display",
+      "large": "Large",
+      "medium": "Medium",
+      "small": "Small"
+    },
     "page_width": {
       "narrow": "Narrow (1200px)",
       "normal": "Normal (1400px)",
       "wide": "Wide (1600px)"
     },
+    "ratio": {
+      "adapt": "Adapt to image",
+      "landscape": "Landscape (4:3)",
+      "portrait": "Portrait (3:4)",
+      "square": "Square (1:1)",
+      "wide": "Wide (16:9)"
+    },
+    "section_width": {
+      "full": "Full width",
+      "page": "Page width"
+    },
+    "size": {
+      "lg": "Large",
+      "md": "Medium",
+      "none": "None",
+      "sm": "Small",
+      "xl": "Extra large",
+      "xs": "Extra small"
+    },
+    "tag": {
+      "paragraph": "Paragraph"
+    },
+    "text_style": {
+      "body": "Body",
+      "lead": "Lead",
+      "small": "Small"
+    },
     "weight": {
+      "bold": "Bold",
       "medium": "Medium",
-      "regular": "Regular"
+      "regular": "Regular",
+      "semibold": "Semibold"
+    },
+    "width": {
+      "full": "Full",
+      "normal": "Normal",
+      "wide": "Wide"
     }
   }
 }

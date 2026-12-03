@@ -1,4 +1,86 @@
 {
-  "sections": {},
-  "order": []
+  "sections": {
+    "intro": {
+      "type": "section",
+      "blocks": {
+        "badge": { "type": "badge", "settings": { "label": "New season", "style": "subtle" } },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made to last. Made to be worn.",
+            "heading_aside": "",
+            "size": "display",
+            "width": "normal",
+            "tag": "h1"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Outerwear in honest materials, made in small batches and repaired for free for as long as you own it.</p>",
+            "style": "lead",
+            "width": "normal"
+          }
+        },
+        "buttons": {
+          "type": "group",
+          "settings": {
+            "direction": "row",
+            "alignment": "start",
+            "gap": "md",
+            "stack_on_mobile": true
+          },
+          "blocks": {
+            "shop": {
+              "type": "button",
+              "settings": {
+                "label": "Shop now",
+                "link": "shopify://collections/all",
+                "style": "button"
+              }
+            },
+            "learn": {
+              "type": "button",
+              "settings": { "label": "Learn more", "link": "", "style": "button-secondary" }
+            }
+          },
+          "block_order": ["shop", "learn"]
+        }
+      },
+      "block_order": ["badge", "heading", "text", "buttons"],
+      "settings": {
+        "alignment": "start",
+        "section_width": "page-width",
+        "padding_top": "lg",
+        "padding_bottom": "lg",
+        "divider": true
+      }
+    },
+    "mission": {
+      "type": "section",
+      "blocks": {
+        "badge": { "type": "badge", "settings": { "label": "Our mission", "style": "subtle" } },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Fewer, better things.",
+            "heading_aside": "We make clothing to outlast trends: honest materials, small batches, and free repairs for as long as you own it.",
+            "size": "h2",
+            "width": "wide",
+            "tag": "h2"
+          }
+        },
+        "image": { "type": "image", "settings": { "ratio": "16 / 9" } }
+      },
+      "block_order": ["badge", "heading", "image"],
+      "settings": {
+        "alignment": "start",
+        "section_width": "page-width",
+        "padding_top": "lg",
+        "padding_bottom": "lg",
+        "divider": true
+      }
+    }
+  },
+  "order": ["intro", "mission"]
 }

@@ -1,0 +1,14 @@
+{% doc %}
+  @param {string} name - File name in assets/ without the `icon-` prefix and `.svg`.
+  @param {number} [size] - Pixels. Defaults to 20.
+  @param {string} [class]
+{% enddoc %}
+
+<span
+  class='svg-wrapper{% if class != blank %} {{ class }}{% endif %}'
+  {% if size %}
+    style='--icon-size: {{ size }}px;'
+  {% endif %}
+>
+  {{- 'icon-' | append: name | append: '.svg' | inline_asset_content -}}
+</span>
