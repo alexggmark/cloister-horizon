@@ -32,7 +32,7 @@
     "leave_comment": "Leave a comment",
     "name": "Name",
     "post_comment": "Post comment",
-    "read_more": "Read →",
+    "read_more": "Read",
     "placeholder_title": "Your post title",
     "all": "All posts",
     "by_author": "By {{ author }}",

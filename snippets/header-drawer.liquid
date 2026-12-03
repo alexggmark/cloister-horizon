@@ -25,7 +25,7 @@
                         on:click='/showSubpanel'
                       >
                         {{ child.title }}
-                        <span class='header-drawer__arrow' aria-hidden='true'>→</span>
+                        {% render 'icon', name: 'arrow', class: 'header-drawer__arrow' %}
                       </button>
                     {%- else -%}
                       <a class='header-drawer__row' href='{{ child.url }}'>{{ child.title }}</a>

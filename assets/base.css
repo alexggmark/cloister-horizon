@@ -225,7 +225,7 @@ a {
   object-fit: cover;
 }
 
-.panel--fill > img {
+.panel--fill > :is(img, .placeholder) {
   position: absolute;
   inset: 0;
 }

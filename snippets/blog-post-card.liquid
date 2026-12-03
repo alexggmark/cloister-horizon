@@ -1,8 +1,6 @@
 {% doc %}
   @param {object} [article] - When blank, renders a placeholder card (theme editor).
-  @param {boolean} [show_image] - Shows the article's image above the text, when it has one.
   @param {string} [heading_tag] - Defaults to h3.
-  @param {string} [sizes] - The image's sizes attribute.
 {% enddoc %}
 
 {%- assign tag = heading_tag | default: 'h3' -%}
@@ -14,11 +12,6 @@
   </div>
 {%- else -%}
   <a class='blog-post-card' href='{{ article.url }}'>
-    {%- if show_image and article.image -%}
-      <div class='blog-post-card__media panel panel--fill hover-zoom' style='--ratio: 4 / 3;'>
-        {% render 'image', image: article.image, sizes: sizes, alt: '' %}
-      </div>
-    {%- endif -%}
     <span class='blog-post-card__meta'>
       {{- article.published_at | time_tag: '%-d %b %Y' -}}
       {%- if article.tags.size > 0 %} · {{ article.tags.first }}{% endif -%}
@@ -29,7 +22,10 @@
     <p class='blog-post-card__excerpt'>
       {{- article.excerpt_or_content | strip_html | truncatewords: 20 -}}
     </p>
-    <span class='blog-post-card__more' aria-hidden='true'>{{ 'blog.read_more' | t }}</span>
+    <span class='blog-post-card__more' aria-hidden='true'>
+      {{- 'blog.read_more' | t }}
+      {% render 'icon', name: 'arrow', size: 16 %}
+    </span>
   </a>
 {%- endif -%}
 
@@ -41,10 +37,6 @@
     height: 100%;
     min-height: 18rem;
     padding: clamp(2rem, 3vw, 2.5rem) var(--content-inset);
-  }
-
-  .blog-post-card__media {
-    margin-block-end: var(--gap-md);
   }
 
   .blog-post-card__meta {
@@ -65,6 +57,9 @@
   }
 
   .blog-post-card__more {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-xs);
     margin-block-start: auto;
     padding-block-start: var(--gap-xl);
     transition: color var(--animation-speed-fast) ease;

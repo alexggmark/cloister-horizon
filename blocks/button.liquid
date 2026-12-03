@@ -10,7 +10,26 @@
   {{ block.shopify_attributes }}
 >
   {{- block.settings.label -}}
+  {%- if block.settings.show_arrow %}
+    {% render 'icon', name: 'arrow', size: 16, class: 'button__arrow' %}
+  {%- endif -%}
 </a>
+
+{% stylesheet %}
+  .button__arrow {
+    transition: translate var(--animation-speed-medium) var(--ease-out);
+  }
+
+  a:hover > .button__arrow {
+    translate: 3px 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .button__arrow {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
@@ -28,7 +47,8 @@
         { "value": "button-secondary", "label": "t:options.button_style.secondary" }
       ],
       "default": "button"
-    }
+    },
+    { "type": "checkbox", "id": "show_arrow", "label": "t:settings.show_arrow", "default": false }
   ],
   "presets": [{ "name": "t:names.button" }]
 }

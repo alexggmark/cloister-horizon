@@ -433,7 +433,7 @@ function sampleMetaobjects() {
 
 const IMAGE_DIR = new URL('../design/images/gradient-backgrounds/web/', import.meta.url);
 const IMAGE_NUMBERS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-const LOGO_PATH = new URL('../design/images/cloister-logo-white.svg', import.meta.url);
+const LOGO_PATH = new URL('../design/images/cloister-gothic-white.svg', import.meta.url);
 const VIEWS = ['front', 'back', 'detail', 'worn'];
 const OUTERWEAR_TYPES = ['Jackets', 'Coats', 'Overshirts', 'Gilets', 'Raincoats'];
 const CATEGORIES = {
@@ -712,7 +712,7 @@ async function uploadImages() {
     fileIds[number] = id;
   }
   // The header logo; config/settings_data.json points the Logo setting at it.
-  await uploadImage(LOGO_PATH, 'cloister-logo-white.svg', 'image/svg+xml');
+  await uploadImage(LOGO_PATH, 'cloister-gothic-white.svg', 'image/svg+xml');
   return { urls, fileIds };
 }
 
@@ -1315,13 +1315,14 @@ function megaMenuPromos(fileIds) {
   }
 }
 
-/** Handle, title, tag, date, summary, body: the homepage journal's three posts. */
+/** Handle, title, tag, date, gradient image, summary, body: the homepage journal's three posts. */
 const ARTICLES = [
   {
     handle: 'how-to-rewax-a-jacket',
     title: 'How to rewax a jacket',
     tag: 'Care',
     date: '2026-11-28',
+    image: 14,
     summary: 'Twenty minutes, one tin of wax, and another five years of wear.',
     body: `<p>Waxed cotton keeps out the rain because every thread is coated. Over a year of wear, the wax creases, rubs thin at the elbows and cuffs, and slowly washes out. When the fabric looks pale and dry, or water darkens it instead of beading, it's time to rewax.</p>
 <p>It takes about twenty minutes, and it's the single best thing you can do to make a jacket last.</p>
@@ -1352,6 +1353,7 @@ const ARTICLES = [
     title: 'A week in the Porto workshop',
     tag: 'Makers',
     date: '2026-11-14',
+    image: 17,
     summary: 'Meet the team that sews every one of our shirts.',
     body: `<p>Six people, two floors and a lot of coffee. We spent a week with the family that makes every one of our shirts, in a converted textile warehouse twenty minutes from the centre of Porto.</p>
 <h2>Small batches, by hand</h2>
@@ -1376,6 +1378,7 @@ const ARTICLES = [
     title: 'Repairs, now in-store',
     tag: 'News',
     date: '2026-11-02',
+    image: 19,
     summary: 'Bring anything we’ve made to our London shop and we’ll fix it while you wait.',
     body: `<p>Our London shop now has a repair bench. Bring in anything we've made, however old, and we'll fix it, usually while you wait. Repairs are free, for as long as you own the piece.</p>
 <h2>What we can fix</h2>
@@ -1400,14 +1403,18 @@ const ARTICLES = [
   },
 ];
 
-/** @param {string} blogId */
-function saveArticles(blogId) {
+/**
+ * @param {string} blogId
+ * @param {Record<number, string>} images
+ */
+function saveArticles(blogId, images) {
   const { blog } = gql(
-    'query ($id: ID!) { blog(id: $id) { articles(first: 50) { nodes { id handle } } } }',
+    'query ($id: ID!) { blog(id: $id) { articles(first: 50) { nodes { id handle image { url } } } } }',
     { id: blogId },
   );
-  const existing = new Map(blog.articles.nodes.map((article) => [article.handle, article.id]));
-  for (const { handle, title, tag, date, summary, body } of ARTICLES) {
+  const existing = new Map(blog.articles.nodes.map((article) => [article.handle, article]));
+  for (const { handle, title, tag, date, image, summary, body } of ARTICLES) {
+    const found = existing.get(handle);
     const article = {
       handle,
       title,
@@ -1417,14 +1424,15 @@ function saveArticles(blogId) {
       isPublished: true,
       publishDate: `${date}T09:00:00Z`,
       author: { name: 'Cloister Horizon' },
+      // Only when missing, so re-runs don't replace an image set in the admin.
+      ...(found?.image ? {} : { image: { url: images[image], altText: '' } }),
     };
-    const id = existing.get(handle);
-    if (id) {
+    if (found) {
       const { articleUpdate: payload } = gql(
         `mutation ($id: ID!, $article: ArticleUpdateInput!) {
           articleUpdate(id: $id, article: $article) { article { id } userErrors { field message code } }
         }`,
-        { id, article },
+        { id: found.id, article },
       );
       check(payload, `article ${handle}`);
       console.log(`article ${handle}: updated`);
@@ -1461,5 +1469,5 @@ const { products: catalogue } = gql('{ products(first: 100) { nodes { id handle 
 const products = Object.fromEntries(catalogue.nodes.map((node) => [node.handle, node.id]));
 saveMenus(menus({ collections, pages, products, blog: blogs.nodes[0]?.id }));
 megaMenuPromos(fileIds);
-if (blogs.nodes[0]) saveArticles(blogs.nodes[0].id);
+if (blogs.nodes[0]) saveArticles(blogs.nodes[0].id, images);
 console.log(`Done: https://${store}`);

@@ -55,9 +55,7 @@
             <li>
               {% render 'blog-post-card',
                 article: article,
-                show_image: section.settings.show_image,
-                heading_tag: 'h2',
-                sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+                heading_tag: 'h2'
               %}
             </li>
           {%- endfor -%}
@@ -134,7 +132,6 @@
       "step": 3,
       "default": 12
     },
-    { "type": "checkbox", "id": "show_image", "label": "t:settings.show_image", "default": true },
     { "type": "checkbox", "id": "show_tags", "label": "t:settings.show_tags", "default": true },
     { "type": "header", "content": "t:settings_groups.layout" },
     {

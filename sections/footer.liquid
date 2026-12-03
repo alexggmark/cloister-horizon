@@ -1,6 +1,21 @@
 {% capture columns %}
   <div class="footer">
-    <a class="footer__logo overline" href="{{ routes.root_url }}">{{ shop.name }}</a>
+    {%- if settings.logo -%}
+      {%- liquid
+        assign logo_width = section.settings.logo_width
+        assign logo_height = logo_width | divided_by: settings.logo.aspect_ratio | round
+        assign logo_sizes = logo_width | append: 'px'
+      -%}
+      <a class="footer__logo" href="{{ routes.root_url }}">
+        {{
+          settings.logo
+          | image_url: width: 800
+          | image_tag: width: logo_width, height: logo_height, sizes: logo_sizes, alt: shop.name, class: 'footer__logo-image'
+        }}
+      </a>
+    {%- else -%}
+      <a class="footer__logo overline" href="{{ routes.root_url }}">{{ shop.name }}</a>
+    {%- endif -%}
     {% content_for 'blocks' %}
   </div>
 {% endcapture %}
@@ -46,6 +61,12 @@
   .footer__logo {
     align-self: start;
     font-weight: 700;
+  }
+
+  .footer__logo-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
   }
 
   @media (width < 750px) {
@@ -94,7 +115,18 @@
   "max_blocks": 4,
   "settings": [
     { "type": "link_list", "id": "legal_menu", "label": "t:settings.legal_menu", "default": "footer" },
-    { "type": "checkbox", "id": "show_payment_icons", "label": "t:settings.show_payment_icons", "default": false }
+    { "type": "checkbox", "id": "show_payment_icons", "label": "t:settings.show_payment_icons", "default": false },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "t:settings.logo_width",
+      "info": "t:info.footer_logo_width",
+      "min": 80,
+      "max": 400,
+      "step": 8,
+      "unit": "px",
+      "default": 200
+    }
   ],
   "presets": [
     {

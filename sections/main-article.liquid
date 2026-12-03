@@ -19,10 +19,10 @@
 
 {% render 'page-header', section: section, title: article.title, overline: overline, lead: lead, children: meta %}
 
-{%- if section.settings.show_image and article.image -%}
+{%- if section.settings.show_image -%}
   {% capture media %}
     <div class='inset'>
-      <div class='panel panel--fill' style='--ratio: 16 / 9;'>
+      <div class='main-article__hero panel panel--fill'>
         {% render 'image', image: article.image, loading: 'eager', fetchpriority: 'high' %}
       </div>
     </div>
@@ -182,6 +182,17 @@
     max-width: 68ch;
     font-size: var(--font-size--lg);
     line-height: var(--line-height--lg);
+  }
+
+  /* Wide banner on desktop; taller on phones, where that would be a sliver */
+  .main-article__hero {
+    --ratio: 16 / 9;
+  }
+
+  @media (width >= 750px) {
+    .main-article__hero {
+      --ratio: 7 / 2;
+    }
   }
 
   .main-article__tags {

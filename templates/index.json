@@ -172,7 +172,8 @@
             "button": {
               "type": "button",
               "settings": {
-                "label": "View all →",
+                "label": "View all",
+                "show_arrow": true,
                 "link": "shopify://collections/all",
                 "style": "button-secondary"
               }
@@ -427,7 +428,8 @@
             "button": {
               "type": "button",
               "settings": {
-                "label": "Read the journal →",
+                "label": "Read the journal",
+                "show_arrow": true,
                 "link": "shopify://blogs/news",
                 "style": "button-secondary"
               }

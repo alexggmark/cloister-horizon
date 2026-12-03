@@ -30,6 +30,7 @@
           ref="parents[]"
         >
           {{- parent.title -}}
+          {% render 'icon', name: 'arrow', class: 'mega-menu__arrow' %}
         </a>
       {%- endfor -%}
     </nav>
@@ -118,8 +119,7 @@
     transition: color var(--animation-speed-fast);
   }
 
-  .mega-menu__parent::after {
-    content: '→';
+  .mega-menu__arrow {
     opacity: 0;
     translate: -6px 0;
     transition:
@@ -132,7 +132,7 @@
     color: var(--color-foreground);
   }
 
-  .mega-menu__parent[aria-current='true']::after {
+  .mega-menu__parent[aria-current='true'] .mega-menu__arrow {
     opacity: 1;
     translate: 0;
   }
