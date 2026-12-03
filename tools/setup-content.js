@@ -433,7 +433,6 @@ function sampleMetaobjects() {
 
 const IMAGE_DIR = new URL('../design/images/gradient-backgrounds/web/', import.meta.url);
 const IMAGE_NUMBERS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-const LOGO_PATH = new URL('../design/images/cloister-gothic-white.svg', import.meta.url);
 const VIEWS = ['front', 'back', 'detail', 'worn'];
 const OUTERWEAR_TYPES = ['Jackets', 'Coats', 'Overshirts', 'Gilets', 'Raincoats'];
 const CATEGORIES = {
@@ -711,8 +710,6 @@ async function uploadImages() {
     urls[number] = url;
     fileIds[number] = id;
   }
-  // The header logo; config/settings_data.json points the Logo setting at it.
-  await uploadImage(LOGO_PATH, 'cloister-gothic-white.svg', 'image/svg+xml');
   return { urls, fileIds };
 }
 

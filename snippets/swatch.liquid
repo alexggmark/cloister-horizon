@@ -27,8 +27,8 @@
     border-radius: 50%;
     background: var(--swatch-image, none) center / cover var(--swatch-color);
 
-    /* Keeps black visible on the black page */
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+    /* Keeps a swatch the same colour as the page visible */
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-foreground) 12%, transparent);
     outline: 1px solid transparent;
     outline-offset: 3px;
     cursor: pointer;

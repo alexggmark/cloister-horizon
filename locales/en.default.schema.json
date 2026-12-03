@@ -5,6 +5,7 @@
     "collection_links_menu": "Each link becomes one tab. Four links fit best.",
     "footer_logo_width": "Uses the logo from theme settings. Shows the store name when there's no logo.",
     "color_input_border": "Outlines on buttons, quantity selectors and size options",
+    "color_palette": "Sets the background, text, lines and panels together. Choose Custom to pick each colour.",
     "color_pattern": "Colour of the + marks used behind panels and for missing images",
     "enable_reveal_animations": "Content fades in as visitors scroll. Always off for visitors who prefer reduced motion.",
     "search_collection": "Its first three products show when search opens, before anything is typed. Leave blank to use your first three products.",
@@ -93,6 +94,14 @@
     "variant_picker": "Variant picker"
   },
   "options": {
+    "color_palette": {
+      "night": "Night",
+      "ember": "Ember",
+      "paper": "Paper",
+      "gallery": "Gallery",
+      "blush": "Blush",
+      "custom": "Custom"
+    },
     "accordion_source": {
       "custom": "Custom text",
       "description": "Product description",
@@ -205,6 +214,7 @@
     "color_foreground": "Text",
     "color_foreground_muted": "Muted text",
     "color_input_border": "Control outlines",
+    "color_palette": "Colour palette",
     "color_pattern": "Pattern",
     "color_surface": "Surface",
     "color_surface_subtle": "Pattern background",

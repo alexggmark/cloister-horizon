@@ -70,18 +70,10 @@
               "blocks": {}
             }
           },
-          "block_order": [
-            "primary",
-            "secondary"
-          ]
+          "block_order": ["primary", "secondary"]
         }
       },
-      "block_order": [
-        "badge",
-        "heading",
-        "text",
-        "buttons"
-      ],
+      "block_order": ["badge", "heading", "text", "buttons"],
       "settings": {
         "image": "shopify://shop_images/cloister-gradient-11.jpg",
         "media_position": "end",
@@ -128,10 +120,7 @@
           "blocks": {}
         }
       },
-      "block_order": [
-        "badge",
-        "heading"
-      ],
+      "block_order": ["badge", "heading"],
       "settings": {
         "alignment": "start",
         "section_width": "page-width",
@@ -176,12 +165,7 @@
           "blocks": {}
         }
       },
-      "block_order": [
-        "customers",
-        "fibres",
-        "repairs",
-        "rating"
-      ],
+      "block_order": ["customers", "fibres", "repairs", "rating"],
       "settings": {
         "section_width": "page-width",
         "divider": true
@@ -233,11 +217,7 @@
               "blocks": {}
             }
           },
-          "block_order": [
-            "badge",
-            "heading",
-            "button"
-          ]
+          "block_order": ["badge", "heading", "button"]
         },
         "product-card": {
           "type": "_product-card",
@@ -298,12 +278,7 @@
           "blocks": {}
         }
       },
-      "block_order": [
-        "badge",
-        "heading",
-        "price",
-        "button"
-      ],
+      "block_order": ["badge", "heading", "price", "button"],
       "settings": {
         "media_source": "image",
         "image": "shopify://shop_images/cloister-gradient-17.jpg",
@@ -385,18 +360,10 @@
               "blocks": {}
             }
           },
-          "block_order": [
-            "badge",
-            "heading"
-          ]
+          "block_order": ["badge", "heading"]
         }
       },
-      "block_order": [
-        "sourced",
-        "made",
-        "worn",
-        "repaired"
-      ],
+      "block_order": ["sourced", "made", "worn", "repaired"],
       "settings": {
         "duration": 6,
         "section_width": "page-width",
@@ -418,9 +385,7 @@
           "blocks": {}
         }
       },
-      "block_order": [
-        "quote"
-      ],
+      "block_order": ["quote"],
       "settings": {
         "alignment": "start",
         "section_width": "page-width",
@@ -481,10 +446,7 @@
               "blocks": {}
             }
           },
-          "block_order": [
-            "independent",
-            "shipping"
-          ]
+          "block_order": ["independent", "shipping"]
         },
         "button": {
           "type": "button",
@@ -497,13 +459,7 @@
           "blocks": {}
         }
       },
-      "block_order": [
-        "badge",
-        "heading",
-        "text",
-        "points",
-        "button"
-      ],
+      "block_order": ["badge", "heading", "text", "points", "button"],
       "settings": {
         "media_source": "image",
         "image": "shopify://shop_images/cloister-gradient-15.jpg",
@@ -559,11 +515,7 @@
               "blocks": {}
             }
           },
-          "block_order": [
-            "badge",
-            "heading",
-            "button"
-          ]
+          "block_order": ["badge", "heading", "button"]
         }
       },
       "settings": {
@@ -604,15 +556,10 @@
               "blocks": {}
             }
           },
-          "block_order": [
-            "heading",
-            "signup"
-          ]
+          "block_order": ["heading", "signup"]
         }
       },
-      "block_order": [
-        "row"
-      ],
+      "block_order": ["row"],
       "settings": {
         "alignment": "start",
         "section_width": "page-width",
@@ -673,16 +620,10 @@
               "blocks": {}
             }
           },
-          "block_order": [
-            "secondary",
-            "primary"
-          ]
+          "block_order": ["secondary", "primary"]
         }
       },
-      "block_order": [
-        "heading",
-        "buttons"
-      ],
+      "block_order": ["heading", "buttons"],
       "settings": {
         "section_width": "page-width",
         "divider": true

@@ -38,19 +38,37 @@
     "name": "t:settings_groups.colors",
     "settings": [
       {
+        "type": "select",
+        "id": "color_palette",
+        "label": "t:settings.color_palette",
+        "info": "t:info.color_palette",
+        "options": [
+          { "value": "night", "label": "t:options.color_palette.night" },
+          { "value": "ember", "label": "t:options.color_palette.ember" },
+          { "value": "paper", "label": "t:options.color_palette.paper" },
+          { "value": "gallery", "label": "t:options.color_palette.gallery" },
+          { "value": "blush", "label": "t:options.color_palette.blush" },
+          { "value": "custom", "label": "t:options.color_palette.custom" }
+        ],
+        "default": "night"
+      },
+      {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_background",
         "label": "t:settings.color_background",
         "default": "#0a0b0d"
       },
       {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_foreground",
         "label": "t:settings.color_foreground",
         "default": "#ffffff"
       },
       {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_foreground_muted",
         "label": "t:settings.color_foreground_muted",
         "default": "#808a9a",
@@ -58,12 +76,14 @@
       },
       {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_border",
         "label": "t:settings.color_border",
         "default": "#282c32"
       },
       {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_input_border",
         "label": "t:settings.color_input_border",
         "info": "t:info.color_input_border",
@@ -71,18 +91,21 @@
       },
       {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_surface",
         "label": "t:settings.color_surface",
         "default": "#1c1f24"
       },
       {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_surface_subtle",
         "label": "t:settings.color_surface_subtle",
         "default": "#111317"
       },
       {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_pattern",
         "label": "t:settings.color_pattern",
         "info": "t:info.color_pattern",
@@ -90,6 +113,7 @@
       },
       {
         "type": "color",
+        "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_button_hover",
         "label": "t:settings.color_button_hover",
         "default": "#d3d7dd"

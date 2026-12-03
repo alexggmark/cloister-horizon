@@ -36,11 +36,7 @@
           "blocks": {}
         }
       },
-      "block_order": [
-        "shop",
-        "help",
-        "company"
-      ],
+      "block_order": ["shop", "help", "company"],
       "settings": {
         "legal_menu": "footer-legal",
         "show_payment_icons": false,
@@ -48,7 +44,5 @@
       }
     }
   },
-  "order": [
-    "footer"
-  ]
+  "order": ["footer"]
 }

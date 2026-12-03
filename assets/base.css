@@ -69,7 +69,7 @@
 html {
   /* Anchor jumps clear the sticky header (72px bar + its rule) */
   scroll-padding-top: 73px;
-  color-scheme: dark;
+  color-scheme: var(--color-scheme);
   text-size-adjust: none;
 }
 

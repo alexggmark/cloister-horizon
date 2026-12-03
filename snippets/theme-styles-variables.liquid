@@ -2,7 +2,40 @@
   assign body_font = settings.type_body_font
   assign body_font_medium = body_font | font_modify: 'weight', '500'
   assign body_font_display = body_font | font_modify: 'weight', settings.type_display_weight
-  assign pattern_color = settings.color_pattern | url_encode
+
+  # Order: background, text, muted text, lines, control outlines, surface, pattern background, pattern, button hover
+  case settings.color_palette
+    when 'night'
+      assign palette = '#0a0b0d,#ffffff,#808a9a,#282c32,#ffffff,#1c1f24,#111317,#202329,#d3d7dd'
+    when 'ember'
+      assign palette = '#110d0c,#f6efe9,#9c8d86,#2f2624,#f6efe9,#211a18,#171210,#2a2120,#e2d6cf'
+    when 'paper'
+      assign palette = '#f3eee5,#1f1b17,#665d53,#d9cfbf,#1f1b17,#e9e2d5,#eee8dd,#d6cbb9,#3a332c'
+    when 'gallery'
+      assign palette = '#ffffff,#111214,#666b73,#d4d6da,#111214,#f1f2f4,#f7f7f8,#dcdee2,#34373c'
+    when 'blush'
+      assign palette = '#f7eeeb,#2b1517,#735956,#e4d0cb,#2b1517,#efe2de,#f3e8e4,#e0cbc5,#4a2a2c'
+  endcase
+
+  if palette
+    assign colors = palette | split: ','
+  else
+    assign colors = settings.color_background | append: ',' | append: settings.color_foreground | append: ',' | append: settings.color_foreground_muted | append: ',' | append: settings.color_border | append: ',' | append: settings.color_input_border | append: ',' | append: settings.color_surface | append: ',' | append: settings.color_surface_subtle | append: ',' | append: settings.color_pattern | append: ',' | append: settings.color_button_hover | split: ','
+  endif
+
+  assign color_background = colors[0]
+  assign color_foreground = colors[1]
+  assign color_foreground_muted = colors[2]
+  assign pattern_color = colors[7] | url_encode
+
+  assign background_brightness = color_background | color_brightness
+  if background_brightness > 128
+    assign color_scheme = 'light'
+    assign color_backdrop = color_foreground | color_modify: 'alpha', 0.3
+  else
+    assign color_scheme = 'dark'
+    assign color_backdrop = '#000000' | color_modify: 'alpha', 0.55
+  endif
 -%}
 
 {% style %}
@@ -16,15 +49,17 @@
     --font-body--weight: {{ settings.type_body_weight }};
     --font-display--weight: {{ settings.type_display_weight }};
 
-    --color-background: {{ settings.color_background }};
-    --color-foreground: {{ settings.color_foreground }};
-    --color-foreground-muted: {{ settings.color_foreground_muted }};
-    --color-border: {{ settings.color_border }};
-    --color-input-border: {{ settings.color_input_border }};
-    --color-surface: {{ settings.color_surface }};
-    --color-surface-subtle: {{ settings.color_surface_subtle }};
-    --color-tint: {{ settings.color_foreground_muted | color_modify: 'alpha', 0.18 }};
-    --color-primary-button-hover-background: {{ settings.color_button_hover }};
+    --color-scheme: {{ color_scheme }};
+    --color-background: {{ color_background }};
+    --color-foreground: {{ color_foreground }};
+    --color-foreground-muted: {{ color_foreground_muted }};
+    --color-border: {{ colors[3] }};
+    --color-input-border: {{ colors[4] }};
+    --color-surface: {{ colors[5] }};
+    --color-surface-subtle: {{ colors[6] }};
+    --color-tint: {{ color_foreground_muted | color_modify: 'alpha', 0.18 }};
+    --color-backdrop: {{ color_backdrop }};
+    --color-primary-button-hover-background: {{ colors[8] }};
 
     --pattern-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M8.5 4v9M4 8.5h9' stroke='{{ pattern_color }}'/%3E%3C/svg%3E");
 

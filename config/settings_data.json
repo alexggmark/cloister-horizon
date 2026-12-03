@@ -9,7 +9,6 @@
  */
 {
   "current": {
-    "logo": "shopify://shop_images/cloister-gothic-white.svg",
     "logo_width": 108,
     "sections": {
       "cart-drawer": {

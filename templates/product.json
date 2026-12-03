@@ -65,14 +65,7 @@
                   "settings": {}
                 }
               },
-              "block_order": [
-                "badges",
-                "title",
-                "rating",
-                "price",
-                "description",
-                "highlights"
-              ]
+              "block_order": ["badges", "title", "rating", "price", "description", "highlights"]
             },
             "variant-picker": {
               "type": "variant-picker",
@@ -118,17 +111,10 @@
                       }
                     }
                   },
-                  "block_order": [
-                    "repairs",
-                    "delivery",
-                    "returns"
-                  ]
+                  "block_order": ["repairs", "delivery", "returns"]
                 }
               },
-              "block_order": [
-                "buy-buttons",
-                "perks"
-              ]
+              "block_order": ["buy-buttons", "perks"]
             },
             "accordion": {
               "type": "accordion",
@@ -165,20 +151,10 @@
                   }
                 }
               },
-              "block_order": [
-                "details",
-                "materials",
-                "delivery",
-                "repairs"
-              ]
+              "block_order": ["details", "materials", "delivery", "repairs"]
             }
           },
-          "block_order": [
-            "intro",
-            "variant-picker",
-            "buy",
-            "accordion"
-          ]
+          "block_order": ["intro", "variant-picker", "buy", "accordion"]
         }
       },
       "settings": {}
@@ -205,10 +181,7 @@
               }
             }
           },
-          "block_order": [
-            "badge",
-            "heading"
-          ]
+          "block_order": ["badge", "heading"]
         }
       },
       "settings": {}
@@ -255,10 +228,7 @@
               }
             }
           },
-          "block_order": [
-            "rewaxing",
-            "postage"
-          ]
+          "block_order": ["rewaxing", "postage"]
         },
         "button": {
           "type": "button",
@@ -268,13 +238,7 @@
           }
         }
       },
-      "block_order": [
-        "badge",
-        "heading",
-        "text",
-        "points",
-        "button"
-      ],
+      "block_order": ["badge", "heading", "text", "points", "button"],
       "settings": {
         "media_source": "image",
         "media_position": "start"
@@ -301,11 +265,7 @@
           "settings": {}
         }
       },
-      "block_order": [
-        "badge",
-        "heading",
-        "fit-note"
-      ],
+      "block_order": ["badge", "heading", "fit-note"],
       "settings": {
         "media_source": "size_chart",
         "media_position": "end"
@@ -330,10 +290,7 @@
               "settings": {}
             }
           },
-          "block_order": [
-            "badge",
-            "summary"
-          ]
+          "block_order": ["badge", "summary"]
         }
       },
       "settings": {}
@@ -360,10 +317,7 @@
               }
             }
           },
-          "block_order": [
-            "badge",
-            "heading"
-          ]
+          "block_order": ["badge", "heading"]
         },
         "product-card": {
           "type": "_product-card",
