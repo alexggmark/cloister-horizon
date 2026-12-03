@@ -1,51 +1,99 @@
 {
   "sections": {
-    "breadcrumbs": { "type": "breadcrumbs", "settings": {} },
+    "breadcrumbs": {
+      "type": "breadcrumbs",
+      "settings": {}
+    },
     "main": {
       "type": "product-information",
       "blocks": {
-        "media-gallery": { "type": "_product-media-gallery", "static": true },
+        "media-gallery": {
+          "type": "_product-media-gallery",
+          "static": true
+        },
         "details": {
           "type": "_product-details",
           "static": true,
           "blocks": {
             "intro": {
               "type": "group",
-              "settings": { "direction": "column", "gap": "md", "alignment": "start" },
+              "settings": {
+                "direction": "column",
+                "gap": "md",
+                "alignment": "start"
+              },
               "blocks": {
-                "badges": { "type": "product-badges", "settings": { "style": "subtle" } },
-                "title": { "type": "product-title" },
-                "rating": { "type": "product-rating", "settings": { "link_to_reviews": true } },
-                "price": { "type": "price", "settings": { "size": "large" } },
-                "description": { "type": "product-description" },
-                "highlights": { "type": "product-highlights" }
+                "badges": {
+                  "type": "product-badges",
+                  "settings": {
+                    "style": "subtle"
+                  }
+                },
+                "title": {
+                  "type": "product-title"
+                },
+                "rating": {
+                  "type": "product-rating",
+                  "settings": {
+                    "link_to_reviews": true
+                  }
+                },
+                "price": {
+                  "type": "price",
+                  "settings": {
+                    "size": "large"
+                  }
+                },
+                "description": {
+                  "type": "product-description"
+                },
+                "highlights": {
+                  "type": "product-highlights"
+                }
               },
               "block_order": ["badges", "title", "rating", "price", "description", "highlights"]
             },
-            "variant-picker": { "type": "variant-picker" },
+            "variant-picker": {
+              "type": "variant-picker"
+            },
             "buy": {
               "type": "group",
-              "settings": { "direction": "column", "gap": "md", "alignment": "stretch" },
+              "settings": {
+                "direction": "column",
+                "gap": "md",
+                "alignment": "stretch"
+              },
               "blocks": {
                 "buy-buttons": {
                   "type": "buy-buttons",
-                  "settings": { "show_quantity": true, "show_dynamic_checkout": false }
+                  "settings": {
+                    "show_quantity": true,
+                    "show_dynamic_checkout": false
+                  }
                 },
                 "perks": {
                   "type": "icon-list",
-                  "settings": { "style": "plus" },
+                  "settings": {
+                    "style": "plus"
+                  },
                   "blocks": {
                     "repairs": {
                       "type": "_icon-list-item",
-                      "settings": { "text": "Free repairs, for as long as you own it" }
+                      "settings": {
+                        "text": "Free repairs, for as long as you own it"
+                      }
                     },
                     "delivery": {
                       "type": "_icon-list-item",
-                      "settings": { "text": "Free delivery over £100, ships in 1–2 days" }
+                      "settings": {
+                        "text": "Free delivery over £100, ships in 1–2 days"
+                      }
                     },
                     "returns": {
                       "type": "_icon-list-item",
-                      "settings": { "text": "30-day returns" }
+                      "settings": {
+                        "text": "30-day returns"
+                      }
                     }
                   },
                   "block_order": ["repairs", "delivery", "returns"]
@@ -58,11 +106,17 @@
               "blocks": {
                 "details": {
                   "type": "_accordion-row",
-                  "settings": { "heading": "Details", "source": "details" }
+                  "settings": {
+                    "heading": "Details",
+                    "source": "details"
+                  }
                 },
                 "materials": {
                   "type": "_accordion-row",
-                  "settings": { "heading": "Materials & care", "source": "materials" }
+                  "settings": {
+                    "heading": "Materials & care",
+                    "source": "materials"
+                  }
                 },
                 "delivery": {
                   "type": "_accordion-row",
@@ -74,7 +128,11 @@
                 },
                 "repairs": {
                   "type": "_accordion-row",
-                  "settings": { "heading": "Repairs", "source": "page", "page": "repairs" }
+                  "settings": {
+                    "heading": "Repairs",
+                    "source": "page",
+                    "page": "repairs"
+                  }
                 }
               },
               "block_order": ["details", "materials", "delivery", "repairs"]
@@ -92,7 +150,12 @@
           "type": "_section-header",
           "static": true,
           "blocks": {
-            "badge": { "type": "badge", "settings": { "label": "The details" } },
+            "badge": {
+              "type": "badge",
+              "settings": {
+                "label": "The details"
+              }
+            },
             "heading": {
               "type": "heading",
               "settings": {
@@ -109,7 +172,12 @@
     "repairs": {
       "type": "media-with-content",
       "blocks": {
-        "badge": { "type": "badge", "settings": { "label": "Repairs for life" } },
+        "badge": {
+          "type": "badge",
+          "settings": {
+            "label": "Repairs for life"
+          }
+        },
         "heading": {
           "type": "heading",
           "settings": {
@@ -129,27 +197,44 @@
           "blocks": {
             "rewaxing": {
               "type": "_feature-list-item",
-              "settings": { "title": "Free rewaxing", "text": "Once a year, on us." }
+              "settings": {
+                "title": "Free rewaxing",
+                "text": "Once a year, on us."
+              }
             },
             "postage": {
               "type": "_feature-list-item",
-              "settings": { "title": "Free returns postage", "text": "Prepaid label, both ways." }
+              "settings": {
+                "title": "Free returns postage",
+                "text": "Prepaid label, both ways."
+              }
             }
           },
           "block_order": ["rewaxing", "postage"]
         },
         "button": {
           "type": "button",
-          "settings": { "label": "How repairs work", "style": "button-secondary" }
+          "settings": {
+            "label": "How repairs work",
+            "style": "button-secondary"
+          }
         }
       },
       "block_order": ["badge", "heading", "text", "points", "button"],
-      "settings": { "media_source": "image", "media_position": "start" }
+      "settings": {
+        "media_source": "image",
+        "media_position": "start"
+      }
     },
     "size-fit": {
       "type": "media-with-content",
       "blocks": {
-        "badge": { "type": "badge", "settings": { "label": "Size & fit" } },
+        "badge": {
+          "type": "badge",
+          "settings": {
+            "label": "Size & fit"
+          }
+        },
         "heading": {
           "type": "heading",
           "settings": {
@@ -157,10 +242,15 @@
             "heading_aside": "Room for a heavy knit underneath, without looking boxy."
           }
         },
-        "fit-note": { "type": "product-fit-note" }
+        "fit-note": {
+          "type": "product-fit-note"
+        }
       },
       "block_order": ["badge", "heading", "fit-note"],
-      "settings": { "media_source": "size_chart", "media_position": "end" }
+      "settings": {
+        "media_source": "size_chart",
+        "media_position": "end"
+      }
     },
     "reviews": {
       "type": "product-reviews",
@@ -169,8 +259,15 @@
           "type": "_section-header",
           "static": true,
           "blocks": {
-            "badge": { "type": "badge", "settings": { "label": "Reviews" } },
-            "summary": { "type": "review-summary" }
+            "badge": {
+              "type": "badge",
+              "settings": {
+                "label": "Reviews"
+              }
+            },
+            "summary": {
+              "type": "review-summary"
+            }
           },
           "block_order": ["badge", "summary"]
         }
@@ -184,7 +281,12 @@
           "type": "_section-header",
           "static": true,
           "blocks": {
-            "badge": { "type": "badge", "settings": { "label": "You might also like" } },
+            "badge": {
+              "type": "badge",
+              "settings": {
+                "label": "You might also like"
+              }
+            },
             "heading": {
               "type": "heading",
               "settings": {
@@ -195,10 +297,37 @@
           },
           "block_order": ["badge", "heading"]
         },
-        "product-card": { "type": "_product-card", "static": true }
+        "product-card": {
+          "type": "_product-card",
+          "static": true
+        }
       },
-      "settings": { "limit": 4 }
+      "settings": {
+        "limit": 4
+      }
+    },
+    "spacer-1": {
+      "type": "spacer",
+      "settings": {
+        "size": "md"
+      }
+    },
+    "spacer-2": {
+      "type": "spacer",
+      "settings": {
+        "size": "md"
+      }
     }
   },
-  "order": ["breadcrumbs", "main", "features", "repairs", "size-fit", "reviews", "recommendations"]
+  "order": [
+    "breadcrumbs",
+    "main",
+    "spacer-1",
+    "features",
+    "repairs",
+    "size-fit",
+    "spacer-2",
+    "reviews",
+    "recommendations"
+  ]
 }

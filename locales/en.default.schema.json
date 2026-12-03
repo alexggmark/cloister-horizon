@@ -20,7 +20,9 @@
     "stat_value": "A figure such as 38,000+, 100% or 4.9. It counts up when it scrolls into view.",
     "step_duration": "How long each step stays open before the next one opens.",
     "testimonial_rating": "0 hides the stars.",
-    "testimonial_review": "Uses the review’s text, name, stars and product. Leave blank to write a quote instead."
+    "testimonial_review": "Uses the review’s text, name, stars and product. Leave blank to write a quote instead.",
+    "favicon": "Square image, at least 96 × 96 px. Shown in browser tabs.",
+    "color_foreground_muted": "Used for secondary text. Keep it at least 4.5:1 against the background and surface colours so it stays readable."
   },
   "names": {
     "accordion": "Accordion",
@@ -253,7 +255,8 @@
     "show_tags": "Show topic links",
     "show_author": "Show author",
     "collections_per_page": "Collections per page",
-    "show_cart_note": "Show order note"
+    "show_cart_note": "Show order note",
+    "favicon": "Favicon"
   },
   "settings_groups": {
     "cart": "Cart",

@@ -94,7 +94,12 @@
           on:click='/selectThumb'
           on:keydown='/thumbKeydown'
         >
-          {{ media.preview_image | image_url: width: 240 | image_tag: alt: '', loading: 'lazy' }}
+          {{-
+            media.preview_image
+            | image_url: width: 240
+            | image_tag: widths: '120, 240', sizes: '120px', loading: 'lazy'
+            | replace_first: '<img ', '<img alt="" '
+          -}}
         </button>
       {%- endfor -%}
     </div>

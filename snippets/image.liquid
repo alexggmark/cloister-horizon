@@ -17,15 +17,23 @@
     assign image_priority = fetchpriority | default: 'auto'
     assign image_alt = alt | default: image.alt | escape
   -%}
-  {{-
-    image
-    | image_url: width: 2400
-    | image_tag:
-      widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400',
-      sizes: image_sizes,
-      loading: image_loading,
-      fetchpriority: image_priority,
-      alt: image_alt,
-      class: class
-  -}}
+  {%- capture tag -%}
+    {{-
+      image
+      | image_url: width: 2400
+      | image_tag:
+        widths: '400, 600, 800, 1000, 1200, 1600, 2000, 2400',
+        sizes: image_sizes,
+        loading: image_loading,
+        fetchpriority: image_priority,
+        alt: image_alt,
+        class: class
+    -}}
+  {%- endcapture -%}
+  {%- comment -%} image_tag omits an empty alt; decorative images still need alt="" {%- endcomment -%}
+  {%- if image_alt == blank -%}
+    {{- tag | replace_first: '<img ', '<img alt="" ' -}}
+  {%- else -%}
+    {{- tag -}}
+  {%- endif -%}
 {%- endif -%}
