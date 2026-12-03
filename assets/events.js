@@ -1,5 +1,6 @@
 export const ThemeEvents = {
   cartUpdate: 'theme:cart-update',
+  quantityChange: 'theme:quantity-change',
 };
 
 /**
@@ -12,6 +13,15 @@ export class CartUpdateEvent extends Event {
    */
   constructor(detail) {
     super(ThemeEvents.cartUpdate);
+    this.detail = detail;
+  }
+}
+
+/** Bubbles from a quantity selector when its value changes. */
+export class QuantityChangeEvent extends Event {
+  /** @param {{ quantity: number, key?: string }} detail - `key` is the cart line's, when in the cart. */
+  constructor(detail) {
+    super(ThemeEvents.quantityChange, { bubbles: true });
     this.detail = detail;
   }
 }

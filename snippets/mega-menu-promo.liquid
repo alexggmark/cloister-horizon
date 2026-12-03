@@ -5,12 +5,12 @@
 {%- assign link = promo.link.value -%}
 <a class='mega-menu-promo' href='{{ link.url | default: '#' }}'>
   <div class='inset'>
-    <div class='panel panel--fill' style='--ratio: 16 / 10;'>
+    <div class='panel panel--fill hover-zoom' style='--ratio: 16 / 10;'>
       {% render 'image', image: promo.image.value, sizes: '(width >= 750px) 33vw, 82vw' %}
     </div>
   </div>
   <span class='mega-menu-promo__body'>
-    <span class='mega-menu-promo__title'>{{ promo.title.value }}</span>
+    <span class='mega-menu-promo__title hover-underline'>{{ promo.title.value }}</span>
     {%- if promo.text.value != blank -%}
       <span class='mega-menu-promo__text'>{{ promo.text.value }}</span>
     {%- endif -%}
@@ -39,19 +39,5 @@
     font-size: var(--font-size--sm);
     line-height: var(--line-height--sm);
     color: var(--color-foreground-muted);
-  }
-
-  .mega-menu-promo .panel > img {
-    transition: scale var(--animation-speed-medium) var(--ease-in-out);
-  }
-
-  .mega-menu-promo:hover .panel > img {
-    scale: 1.06;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .mega-menu-promo .panel > img {
-      transition: none;
-    }
   }
 {% endstylesheet %}

@@ -1,0 +1,115 @@
+{%- liquid
+  assign collection = section.settings.collection
+  assign limit = section.settings.limit
+-%}
+
+{% capture header %}
+  {% content_for 'block', type: '_section-header', id: 'header' %}
+{% endcapture %}
+{% render 'section', children: header, inset: true, padding_top: 'lg', padding_bottom: 'sm' %}
+
+{% capture grid %}
+  <div
+    class='product-list grid-ruled'
+    style='--product-list-columns: {{ section.settings.columns }};'
+  >
+    {%- if collection.products.size > 0 -%}
+      {%- for product in collection.products limit: limit -%}
+        <div data-reveal>
+          {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: product %}
+        </div>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for i in (1..limit) -%}
+        <div>
+          {% content_for 'block', type: '_product-card', id: 'product-card' %}
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+{% endcapture %}
+
+{%- if collection.products.size > 0 or request.design_mode -%}
+  {% render 'section', section: section, children: grid %}
+{%- endif -%}
+
+{% stylesheet %}
+  .product-list {
+    --grid-columns: 2;
+  }
+
+  @media (width >= 990px) {
+    .product-list {
+      --grid-columns: var(--product-list-columns);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_list",
+  "tag": "section",
+  "class": "product-list-section",
+  "blocks": [{ "type": "_section-header" }, { "type": "_product-card" }],
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "t:settings.collection" },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "t:settings.product_limit",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "t:settings.columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_list",
+      "blocks": {
+        "header": {
+          "type": "_section-header",
+          "static": true,
+          "blocks": {
+            "badge": { "type": "badge", "settings": { "label": "New arrivals" } },
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "Just landed.",
+                "heading_aside": "Fresh pieces every week, made to be worn for years."
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": { "label": "View all →", "link": "shopify://collections/all", "style": "button-secondary" }
+            }
+          },
+          "block_order": ["badge", "heading", "button"]
+        },
+        "product-card": { "type": "_product-card", "static": true }
+      }
+    }
+  ]
+}
+{% endschema %}

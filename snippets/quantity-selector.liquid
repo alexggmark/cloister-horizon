@@ -1,0 +1,125 @@
+{% doc %}
+  Markup for quantity-selector-component; load quantity-selector.js where it's used.
+
+  @param {string} title - The product title, for the button labels.
+  @param {number} [value] - Defaults to the rule's minimum.
+  @param {object} [variant] - Applies its quantity rule (min, max, increment).
+  @param {string} [name] - The input's name. Defaults to quantity.
+  @param {string} [key] - A cart line key; sent with the change event.
+  @param {string} [id] - Prefix for the controls' ids, so focus survives a re-render.
+  @param {string} [size] - Pass 'large' for the product page.
+{% enddoc %}
+
+{%- liquid
+  assign rule = variant.quantity_rule
+  assign min = rule.min | default: 1
+  assign step = rule.increment | default: 1
+  assign current = value | default: min
+  assign escaped_title = title | escape
+-%}
+
+<quantity-selector-component
+  class='quantity-selector{% if size == 'large' %} quantity-selector--large{% endif %}'
+  {% if key != blank %}
+    data-key='{{ key }}'
+  {% endif %}
+>
+  <button
+    {% if id != blank %}
+      id='{{ id }}-decrease'
+    {% endif %}
+    class='button-unstyled'
+    type='button'
+    ref='decrease'
+    aria-label='{{ 'product.quantity.decrease' | t: title: escaped_title }}'
+    on:click='/decrease'
+  >
+    &minus;
+  </button>
+  <input
+    {% if id != blank %}
+      id='{{ id }}-input'
+    {% endif %}
+    class='quantity-selector__input'
+    type='number'
+    name='{{ name | default: 'quantity' }}'
+    value='{{ current }}'
+    min='{{ min }}'
+    {% if rule.max %}
+      max='{{ rule.max }}'
+    {% endif %}
+    step='{{ step }}'
+    inputmode='numeric'
+    aria-label='{{ 'product.quantity.label' | t: title: escaped_title }}'
+    ref='input'
+    on:change='/change'
+  >
+  <button
+    {% if id != blank %}
+      id='{{ id }}-increase'
+    {% endif %}
+    class='button-unstyled'
+    type='button'
+    ref='increase'
+    aria-label='{{ 'product.quantity.increase' | t: title: escaped_title }}'
+    on:click='/increase'
+  >
+    +
+  </button>
+</quantity-selector-component>
+
+{% stylesheet %}
+  .quantity-selector {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--style-border-radius-pill);
+  }
+
+  .quantity-selector button {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Matches the add-to-cart button's height */
+  .quantity-selector--large button {
+    width: 44px;
+    height: 46px;
+  }
+
+  .quantity-selector button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .quantity-selector button:hover:not(:disabled) {
+    color: var(--color-foreground-muted);
+  }
+
+  .quantity-selector__input {
+    width: 2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size--sm);
+    text-align: center;
+    appearance: textfield;
+  }
+
+  .quantity-selector__input::-webkit-inner-spin-button,
+  .quantity-selector__input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+
+  .quantity-selector__input:focus-visible {
+    outline: none;
+  }
+
+  .quantity-selector:has(:focus-visible) {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+{% endstylesheet %}

@@ -1,0 +1,79 @@
+{% doc %}
+  Price with the struck compare-at price when on sale, and the unit price when set.
+
+  @param {object} [product] - Shows "From" when variant prices differ.
+  @param {object} [variant] - Takes precedence over product.
+  @param {string} [size] - Pass 'large' for the product page.
+{% enddoc %}
+
+{%- liquid
+  if variant != blank
+    assign price = variant.price
+    assign compare_at = variant.compare_at_price
+    assign unit_source = variant
+    assign varies = false
+  else
+    assign price = product.price
+    assign compare_at = product.compare_at_price
+    assign unit_source = product.selected_or_first_available_variant
+    assign varies = product.price_varies
+  endif
+  assign price_money = price | money
+-%}
+
+<span class='price{% if size == 'large' %} price--large{% endif %}'>
+  {%- if compare_at > price -%}
+    <s class='price__compare'>
+      <span class='visually-hidden'>{{ 'product.price.regular' | t }}</span>
+      {{ compare_at | money -}}
+    </s>
+    <span class='price__current'>
+      <span class='visually-hidden'>{{ 'product.price.sale' | t }}</span>
+      {{ price_money -}}
+    </span>
+  {%- elsif varies -%}
+    <span class='price__current'>{{ 'product.price.from' | t: price: price_money }}</span>
+  {%- else -%}
+    <span class='price__current'>{{ price_money }}</span>
+  {%- endif -%}
+
+  {%- if unit_source.unit_price_measurement -%}
+    {%- liquid
+      assign measurement = unit_source.unit_price_measurement
+      assign reference = measurement.reference_unit
+      if measurement.reference_value != 1
+        assign reference = measurement.reference_value | append: measurement.reference_unit
+      endif
+    -%}
+    <small class='price__unit'>
+      {{- 'product.price.unit' | t: price: unit_source.unit_price, unit: reference -}}
+    </small>
+  {%- endif -%}
+</span>
+
+{% stylesheet %}
+  .price {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 0.375rem;
+    align-items: baseline;
+  }
+
+  .price--large {
+    gap: 0 var(--gap-sm);
+    font-size: var(--font-size--2xl);
+    line-height: var(--line-height--2xl);
+  }
+
+  .price__compare {
+    color: var(--color-foreground-muted);
+    text-decoration-thickness: 1px;
+  }
+
+  .price__unit {
+    flex-basis: 100%;
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}

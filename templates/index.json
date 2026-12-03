@@ -3,7 +3,13 @@
     "intro": {
       "type": "section",
       "blocks": {
-        "badge": { "type": "badge", "settings": { "label": "New season", "style": "subtle" } },
+        "badge": {
+          "type": "badge",
+          "settings": {
+            "label": "New season",
+            "style": "subtle"
+          }
+        },
         "heading": {
           "type": "heading",
           "settings": {
@@ -41,7 +47,11 @@
             },
             "learn": {
               "type": "button",
-              "settings": { "label": "Learn more", "link": "", "style": "button-secondary" }
+              "settings": {
+                "label": "Learn more",
+                "link": "",
+                "style": "button-secondary"
+              }
             }
           },
           "block_order": ["shop", "learn"]
@@ -59,7 +69,13 @@
     "mission": {
       "type": "section",
       "blocks": {
-        "badge": { "type": "badge", "settings": { "label": "Our mission", "style": "subtle" } },
+        "badge": {
+          "type": "badge",
+          "settings": {
+            "label": "Our mission",
+            "style": "subtle"
+          }
+        },
         "heading": {
           "type": "heading",
           "settings": {
@@ -70,7 +86,12 @@
             "tag": "h2"
           }
         },
-        "image": { "type": "image", "settings": { "ratio": "16 / 9" } }
+        "image": {
+          "type": "image",
+          "settings": {
+            "ratio": "16 / 9"
+          }
+        }
       },
       "block_order": ["badge", "heading", "image"],
       "settings": {
@@ -80,7 +101,60 @@
         "padding_bottom": "lg",
         "divider": true
       }
+    },
+    "new-arrivals": {
+      "type": "product-list",
+      "blocks": {
+        "header": {
+          "type": "_section-header",
+          "static": true,
+          "blocks": {
+            "badge": {
+              "type": "badge",
+              "settings": {
+                "label": "New arrivals",
+                "style": "subtle"
+              }
+            },
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "Just landed.",
+                "heading_aside": "Fresh pieces every week, made to be worn for years.",
+                "size": "h2",
+                "width": "normal",
+                "tag": "h2"
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "View all \u2192",
+                "link": "shopify://collections/all",
+                "style": "button-secondary"
+              }
+            }
+          },
+          "block_order": ["badge", "heading", "button"]
+        },
+        "product-card": {
+          "type": "_product-card",
+          "static": true,
+          "settings": {
+            "show_meta": true,
+            "show_badges": true,
+            "show_rating": false
+          }
+        }
+      },
+      "settings": {
+        "collection": "automated-collection",
+        "limit": 4,
+        "columns": 4,
+        "section_width": "page-width",
+        "divider": true
+      }
     }
   },
-  "order": ["intro", "mission"]
+  "order": ["intro", "mission", "new-arrivals"]
 }

@@ -1,0 +1,132 @@
+{% doc %}
+  Square image with badges, then type · colour count, title, price and an optional rating.
+  A blank product renders a placeholder card (theme editor previews).
+
+  @param {object} product
+  @param {string} [sizes] - The image's sizes attribute.
+  @param {string} [loading] - Defaults to lazy.
+  @param {boolean} [show_meta] - Defaults to true.
+  @param {boolean} [show_badges] - Defaults to true.
+  @param {boolean} [show_rating]
+  @param {boolean} [view_transition] - Names the image for view transitions (collection filtering).
+  @param {string} [attributes] - Extra attributes for the root, e.g. a block's shopify_attributes.
+{% enddoc %}
+
+{%- liquid
+  assign meta_on = show_meta | default: true, allow_false: true
+  assign badges_on = show_badges | default: true, allow_false: true
+
+  assign meta = product.type
+  for option in product.options_with_values
+    assign option_name = option.name | downcase
+    if option_name == 'color' or option_name == 'colour'
+      if option.values.size > 1
+        assign colours = 'product.card.colours' | t: count: option.values.size
+        if meta != blank
+          assign meta = meta | append: ' · ' | append: colours
+        else
+          assign meta = colours
+        endif
+      endif
+      break
+    endif
+  endfor
+
+  if show_rating
+    assign rating = product.metafields.reviews.rating.value
+    assign rating_count = product.metafields.reviews.rating_count.value
+  endif
+-%}
+
+<a
+  class='product-card{% if product != blank and product.available == false %} product-card--sold-out{% endif %}'
+  href='{{ product.url | default: routes.all_products_collection_url }}'
+  {{ attributes }}
+>
+  <div class='inset'>
+    <div
+      class='product-card__media panel panel--fill hover-zoom'
+      style='--ratio: 1;{% if view_transition and product != blank %} view-transition-name: product-{{ product.id }};{% endif %}'
+    >
+      {%- if badges_on and product != blank -%}
+        {% render 'product-badges', product: product %}
+      {%- endif -%}
+      {% render 'image',
+        image: product.featured_media.preview_image,
+        sizes: sizes,
+        loading: loading,
+        alt: '',
+        class: 'product-card__image'
+      %}
+    </div>
+  </div>
+
+  <span class='product-card__body'>
+    {%- if meta_on and meta != blank -%}
+      <span class='product-card__meta'>{{ meta }}</span>
+    {%- endif -%}
+    <span class='product-card__title hover-underline'>
+      {%- if product != blank -%}
+        {{- product.title -}}
+      {%- else -%}
+        {{- 'product.card.placeholder_title' | t -}}
+      {%- endif -%}
+    </span>
+    {%- if product != blank -%}
+      <span class='product-card__price'>{% render 'price', product: product %}</span>
+    {%- endif -%}
+    {%- if rating != blank -%}
+      {% render 'rating', rating: rating.rating, scale: rating.scale_max, count: rating_count %}
+    {%- endif -%}
+  </span>
+</a>
+
+{% stylesheet %}
+  .product-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-card__media .placeholder {
+    position: absolute;
+    inset: 0;
+  }
+
+  .product-card__media .product-badges {
+    position: absolute;
+    top: var(--gap-sm);
+    left: var(--gap-sm);
+    z-index: var(--layer-raised);
+  }
+
+  .product-card--sold-out .product-card__image {
+    opacity: 0.45;
+  }
+
+  .product-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-2xs);
+    padding: var(--gap-2xs) calc(var(--panel-inset) + var(--gap-2xs)) 2.5rem;
+  }
+
+  .product-card__meta {
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    color: var(--color-foreground-muted);
+  }
+
+  .product-card__title {
+    font-size: var(--font-size--lg);
+    line-height: var(--line-height--lg);
+  }
+
+  .product-card__price {
+    color: var(--color-foreground-muted);
+  }
+
+  /* A step fainter than the muted price */
+  .product-card__price .price__compare {
+    opacity: 0.7;
+  }
+{% endstylesheet %}

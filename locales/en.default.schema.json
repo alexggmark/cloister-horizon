@@ -24,7 +24,10 @@
     "main_product": "Product",
     "main_search": "Search results",
     "predictive_search": "Search results",
+    "product_card": "Product card",
+    "product_list": "Product list",
     "section": "Section",
+    "section_header": "Section header",
     "text": "Text"
   },
   "settings_groups": {
@@ -40,6 +43,7 @@
     "body_font": "Body font",
     "body_weight": "Body weight",
     "cart_type": "Cart type",
+    "collection": "Collection",
     "color_background": "Background",
     "color_border": "Lines",
     "color_button_hover": "Button hover",
@@ -49,6 +53,7 @@
     "color_pattern": "Pattern",
     "color_surface": "Surface",
     "color_surface_subtle": "Pattern background",
+    "columns_desktop": "Columns on desktop",
     "direction": "Direction",
     "display_weight": "Display heading weight",
     "divider": "Show bottom line",
@@ -68,9 +73,13 @@
     "padding_top": "Top padding",
     "page_width": "Page width",
     "panel_radius": "Corner radius",
+    "product_limit": "Products to show",
     "ratio": "Aspect ratio",
     "section_width": "Width",
+    "show_badges": "Show badges",
     "show_payment_icons": "Show payment icons",
+    "show_product_meta": "Show type and colour count",
+    "show_rating": "Show rating",
     "size": "Size",
     "stack_on_mobile": "Stack on mobile",
     "style": "Style",
@@ -83,7 +92,8 @@
     "enable_reveal_animations": "Content fades in as visitors scroll. Always off for visitors who prefer reduced motion.",
     "header_menu": "Items with sub-links open a mega menu: second-level links list on the left, third-level links show on the right.",
     "heading_aside": "Shown after the heading in a muted colour",
-    "heading_tag": "Only one H1 per page, usually the page title"
+    "heading_tag": "Only one H1 per page, usually the page title",
+    "show_rating": "Uses the product's reviews.rating and reviews.rating_count metafields."
   },
   "options": {
     "alignment": {

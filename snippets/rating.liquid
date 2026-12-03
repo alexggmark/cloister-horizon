@@ -1,0 +1,64 @@
+{% doc %}
+  Stars, the average and the review count, e.g. "★★★★★ 4.9 · 214 reviews".
+
+  @param {number} rating
+  @param {number} [scale] - Defaults to 5.
+  @param {number} [count]
+  @param {string} [link] - Makes the rating a link, e.g. to the reviews section. Not inside another link (cards).
+{% enddoc %}
+
+{%- liquid
+  assign max = scale | default: 5
+  assign value = rating | round: 1
+  assign percent = rating | times: 100.0 | divided_by: max | round: 1
+  assign tag = 'span'
+  if link != blank
+    assign tag = 'a'
+  endif
+-%}
+
+<{{ tag }}
+  class='rating'
+  {% if link != blank %}
+    href='{{ link }}'
+  {% endif %}
+>
+  <span
+    class='rating__stars'
+    style='--rating-percent: {{ percent }}%;'
+    role='img'
+    aria-label='{{ 'product.rating.label' | t: rating: value, max: max }}'
+  >
+    <span aria-hidden='true'>★★★★★</span>
+  </span>
+  <span class='rating__text'>
+    {{- value -}}
+    {%- if count != blank %} · {{ 'product.rating.count' | t: count: count }}{% endif -%}
+  </span>
+</{{ tag }}>
+
+{% stylesheet %}
+  .rating {
+    display: inline-flex;
+    gap: var(--gap-xs);
+    align-items: center;
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+    color: var(--color-foreground-muted);
+  }
+
+  a.rating:hover {
+    color: var(--color-foreground);
+  }
+
+  .rating__stars > span {
+    background: linear-gradient(
+      90deg,
+      var(--color-foreground) var(--rating-percent),
+      var(--color-tint) var(--rating-percent)
+    );
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.15em;
+  }
+{% endstylesheet %}

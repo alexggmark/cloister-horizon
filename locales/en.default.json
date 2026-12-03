@@ -37,9 +37,6 @@
     "quantity": "Quantity",
     "subtotal": "Subtotal",
     "title": "Cart",
-    "decrease": "Decrease quantity of {{ title }}",
-    "increase": "Increase quantity of {{ title }}",
-    "quantity_for": "Quantity of {{ title }}",
     "remove_item": "Remove {{ title }}",
     "taxes_note": "Shipping and taxes calculated at checkout.",
     "updated": "Cart updated"
@@ -76,8 +73,40 @@
     "label": "Password"
   },
   "product": {
+    "badges": {
+      "back_in_stock": "Back in stock",
+      "best_seller": "Bestseller",
+      "limited": "Limited",
+      "new": "New",
+      "sale": "Sale",
+      "sold_out": "Sold out"
+    },
+    "card": {
+      "colours": {
+        "one": "{{ count }} colour",
+        "other": "{{ count }} colours"
+      },
+      "placeholder_title": "Product title"
+    },
     "option": "Option",
-    "quantity": "Quantity",
+    "price": {
+      "from": "From {{ price }}",
+      "regular": "Was",
+      "sale": "Now",
+      "unit": "{{ price }}/{{ unit }}"
+    },
+    "quantity": {
+      "decrease": "Decrease quantity of {{ title }}",
+      "increase": "Increase quantity of {{ title }}",
+      "label": "Quantity of {{ title }}"
+    },
+    "rating": {
+      "count": {
+        "one": "{{ count }} review",
+        "other": "{{ count }} reviews"
+      },
+      "label": "{{ rating }} out of {{ max }} stars"
+    },
     "sold_out": "Sold out"
   },
   "search": {

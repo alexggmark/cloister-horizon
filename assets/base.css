@@ -166,15 +166,17 @@ a {
   padding-inline: var(--content-inset);
 }
 
+/* Each cell draws its right and bottom line; the outer ones are clipped, so a part-filled row leaves clean space */
 .grid-ruled {
   display: grid;
   grid-template-columns: repeat(var(--grid-columns, 1), minmax(0, 1fr));
-  gap: 1px;
-  background-color: var(--color-border);
+  overflow: hidden;
 }
 
 .grid-ruled > * {
-  background-color: var(--color-background);
+  box-shadow:
+    1px 0 0 var(--color-border),
+    0 1px 0 var(--color-border);
 }
 
 @media (width >= 750px) {
@@ -449,6 +451,32 @@ a {
   text-align: center;
 }
 
+.hover-underline {
+  width: fit-content;
+  padding-block-end: 2px;
+  background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.5s var(--ease-out);
+}
+
+a:hover .hover-underline {
+  background-size: 100% 1px;
+}
+
+.hover-zoom > img {
+  transition: scale var(--animation-speed-medium) var(--ease-in-out);
+}
+
+a:hover .hover-zoom > img {
+  scale: 1.06;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-underline,
+  .hover-zoom > img {
+    transition: none;
+  }
+}
+
 .svg-wrapper {
   display: inline-grid;
   place-items: center;
@@ -504,7 +532,7 @@ a {
     translate: 0 12px;
   }
 
-  /* Ruled cells stay opaque so the lines don't show through; their children fade instead */
+  /* Ruled cells stay still so their lines don't move; their children fade instead */
   :root[data-reveal-ready] .grid-ruled > [data-reveal]:not([data-revealed]) {
     opacity: 1;
     filter: none;

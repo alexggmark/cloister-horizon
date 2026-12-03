@@ -1,0 +1,20 @@
+<div class='section-header' {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .section-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    align-items: flex-start;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.section_header",
+  "tag": null,
+  "blocks": [{ "type": "@theme" }]
+}
+{% endschema %}

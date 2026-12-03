@@ -1,0 +1,26 @@
+{% render 'product-card',
+  product: closest.product,
+  sizes: '(width >= 990px) 25vw, (width >= 750px) 50vw, 100vw',
+  show_meta: block.settings.show_meta,
+  show_badges: block.settings.show_badges,
+  show_rating: block.settings.show_rating,
+  attributes: block.shopify_attributes
+%}
+
+{% schema %}
+{
+  "name": "t:names.product_card",
+  "tag": null,
+  "settings": [
+    { "type": "checkbox", "id": "show_meta", "label": "t:settings.show_product_meta", "default": true },
+    { "type": "checkbox", "id": "show_badges", "label": "t:settings.show_badges", "default": true },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "t:settings.show_rating",
+      "info": "t:info.show_rating",
+      "default": false
+    }
+  ]
+}
+{% endschema %}

@@ -6,9 +6,10 @@
  * @param {string} url
  * @param {FormData | Record<string, unknown>} body
  * @param {string[]} sections - Section ids to render in the same request.
+ * @param {AbortSignal} [signal]
  * @returns {Promise<CartResponse>}
  */
-async function post(url, body, sections) {
+async function post(url, body, sections, signal) {
   const isForm = body instanceof FormData;
   if (isForm) {
     body.set('sections', sections.join(','));
@@ -21,6 +22,7 @@ async function post(url, body, sections) {
       ? { Accept: 'application/json' }
       : { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: isForm ? body : JSON.stringify({ ...body, sections, sections_url: location.pathname }),
+    signal,
   });
   const data = await response.json();
   if (!response.ok) throw new Error(data.description || data.message || response.statusText);
@@ -30,16 +32,18 @@ async function post(url, body, sections) {
 /**
  * @param {FormData} formData - A product form's data (`id`, `quantity`, properties).
  * @param {string[]} sections
+ * @param {AbortSignal} [signal]
  */
-export function addToCart(formData, sections) {
-  return post(`${Theme.routes.cart_add_url}.js`, formData, sections);
+export function addToCart(formData, sections, signal) {
+  return post(`${Theme.routes.cart_add_url}.js`, formData, sections, signal);
 }
 
 /**
- * @param {string} key - The line item key.
- * @param {number} quantity - 0 removes the line.
+ * Sets several lines' quantities in one request.
+ * @param {Record<string, number>} updates - Line item key → quantity (0 removes the line).
  * @param {string[]} sections
+ * @param {AbortSignal} [signal]
  */
-export function changeLine(key, quantity, sections) {
-  return post(`${Theme.routes.cart_change_url}.js`, { id: key, quantity }, sections);
+export function updateLines(updates, sections, signal) {
+  return post(`${Theme.routes.cart_update_url}.js`, { updates }, sections, signal);
 }

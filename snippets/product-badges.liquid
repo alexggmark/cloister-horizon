@@ -1,0 +1,44 @@
+{% doc %}
+  Up to two badges: sold out, then sale, then tags (best-seller, new, limited, back-in-stock).
+
+  @param {object} product
+{% enddoc %}
+
+{%- liquid
+  assign tags = product.tags | join: ',' | downcase | split: ','
+  assign labels = ''
+
+  unless product.available
+    assign labels = labels | append: '|' | append: 'product.badges.sold_out'
+  endunless
+  if product.compare_at_price > product.price
+    assign labels = labels | append: '|' | append: 'product.badges.sale'
+  endif
+
+  assign badge_tags = 'best-seller,new,limited,back-in-stock' | split: ','
+  for tag in badge_tags
+    if tags contains tag
+      assign key = tag | replace: '-', '_'
+      assign labels = labels | append: '|product.badges.' | append: key
+    endif
+  endfor
+
+  assign labels = labels | remove_first: '|' | split: '|'
+-%}
+
+{%- if labels.size > 0 -%}
+  <span class='product-badges'>
+    {%- for key in labels limit: 2 -%}
+      {%- assign label = key | t -%}
+      {% render 'badge', label: label, style: 'solid' %}
+    {%- endfor -%}
+  </span>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-2xs);
+  }
+{% endstylesheet %}
