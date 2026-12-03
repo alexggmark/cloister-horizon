@@ -1,12 +1,14 @@
-// Creates the PLAN.md §1A metafield and metaobject definitions, and a sample "Field Jacket" with
-// every product metafield filled, on the store in .env.public. Safe to run again.
+// Sets up a development store (the one in .env.public): the PLAN.md §1A metafield and metaobject
+// definitions, the design's colours, gradient images, its 14 sample products (the Field Jacket with
+// every metafield filled) and an Outerwear collection. Safe to run again.
 // Needs: npx shopify store auth --store <store> --scopes <SCOPES below>
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 export const SCOPES =
   'read_products,write_products,read_metaobject_definitions,write_metaobject_definitions,' +
-  'read_metaobjects,write_metaobjects,read_locations,read_inventory,write_inventory,read_publications,write_publications';
+  'read_metaobjects,write_metaobjects,read_locations,read_inventory,write_inventory,read_publications,write_publications,' +
+  'read_files,write_files';
 
 const env = Object.fromEntries(
   readFileSync(new URL('../.env.public', import.meta.url), 'utf8')
@@ -413,153 +415,443 @@ function sampleMetaobjects() {
     }),
   );
 
-  const colours = COLOURS.map(([label, color, family]) =>
-    upsert(COLOUR_TYPE, label.toLowerCase(), {
+  const colours = Object.fromEntries(
+    COLOURS.map(([label, color, family]) => [
       label,
-      color,
-      color_taxonomy_reference: JSON.stringify([taxonomyValue(family)]),
-      pattern_taxonomy_reference: SOLID_PATTERN,
-    }),
+      upsert(COLOUR_TYPE, label.toLowerCase(), {
+        label,
+        color,
+        color_taxonomy_reference: JSON.stringify([taxonomyValue(family)]),
+        pattern_taxonomy_reference: SOLID_PATTERN,
+      }),
+    ]),
   );
 
   return { sizeChart, careGuide, features, reviews, colours };
 }
 
-/** @param {ReturnType<typeof sampleMetaobjects>} refs */
-function sampleProduct(refs) {
-  // `location` without an id is the shop's primary location, which the Online Store sells from.
-  const {
-    location,
-    publications,
-    productByIdentifier: existing,
-  } = gql(
-    `{
-      location { id }
-      publications(first: 20) { nodes { id name } }
-      productByIdentifier(identifier: { handle: "field-jacket" }) { id }
-    }`,
-  );
-  const locationId = location.id;
-  const colours = refs.colours;
-  const sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
-  const metafield = (namespace, key, type, value) => ({ namespace, key, type, value });
+const IMAGE_DIR = new URL('../design/images/gradient-backgrounds/web/', import.meta.url);
+const IMAGE_NUMBERS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+const VIEWS = ['front', 'back', 'detail', 'worn'];
+const OUTERWEAR_TYPES = ['Jackets', 'Coats', 'Overshirts', 'Gilets', 'Raincoats'];
+const CATEGORIES = {
+  coats: COATS_AND_JACKETS,
+  vests: 'gid://shopify/TaxonomyCategory/aa-1-10-6',
+  sweaters: 'gid://shopify/TaxonomyCategory/aa-1-13-12',
+  tees: 'gid://shopify/TaxonomyCategory/aa-1-13-8',
+  totes: 'gid://shopify/TaxonomyCategory/lb-13',
+};
 
-  const input = {
-    title: 'Field Jacket',
-    handle: 'field-jacket',
+/**
+ * The design's products (collections2.html, index11.html): title, type, category, colours, sizes,
+ * price, compare-at price, tags, first image (the one the design shows), description.
+ */
+const PRODUCTS = [
+  [
+    'Field Jacket',
+    'Jackets',
+    'coats',
+    ['Crimson', 'Rose', 'Chalk', 'Black'],
+    ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
+    180,
+    220,
+    ['best-seller'],
+    11,
+    'Waxed cotton, built to soften with every wear. A four-pocket field jacket with a corduroy collar and brass hardware, made to be rewaxed and repaired for decades.',
+  ],
+  [
+    'Wool Overcoat',
+    'Coats',
+    'coats',
+    ['Black', 'Chalk'],
+    ['S', 'M', 'L', 'XL', 'XXL'],
+    260,
+    null,
+    [],
+    12,
+    'A single-breasted overcoat in heavy Shetland wool, long enough to cover a jacket and cut to sit easily over a knit.',
+  ],
+  [
+    'Chore Coat',
+    'Jackets',
+    'coats',
+    ['Chalk', 'Crimson'],
+    ['XS', 'S', 'M', 'L'],
+    145,
+    175,
+    [],
+    13,
+    'A French-style work jacket in washed cotton drill, with three patch pockets and corozo buttons.',
+  ],
+  [
+    'Wool Overshirt',
+    'Overshirts',
+    'coats',
+    ['Crimson', 'Black'],
+    ['S', 'M', 'L', 'XL'],
+    120,
+    null,
+    [],
+    14,
+    'Brushed wool flannel with two flap pockets. Wear it as a shirt in autumn and a light jacket in spring.',
+  ],
+  [
+    'Quilted Gilet',
+    'Gilets',
+    'vests',
+    ['Black', 'Rose'],
+    ['XS', 'S', 'M', 'L', 'XL'],
+    95,
+    null,
+    [],
+    15,
+    'Diamond-quilted and lightly padded, with a cord collar. Layers under a coat or over a knit.',
+  ],
+  [
+    'Wax Parka',
+    'Coats',
+    'coats',
+    ['Black'],
+    ['M', 'L', 'XL', 'XXL'],
+    240,
+    null,
+    ['new'],
+    16,
+    'Our heaviest waxed cotton, cut long with a storm hood, a two-way zip and a tartan lining.',
+  ],
+  [
+    'Rain Shell',
+    'Raincoats',
+    'coats',
+    ['Rose', 'Chalk', 'Black'],
+    ['XS', 'S', 'M', 'L'],
+    130,
+    null,
+    ['new'],
+    17,
+    'A seam-sealed shell that packs into its own pocket. Fully waterproof, and light enough to forget about.',
+  ],
+  [
+    'Cord Overshirt',
+    'Overshirts',
+    'coats',
+    ['Chalk', 'Crimson'],
+    ['S', 'M', 'L', 'XL'],
+    110,
+    null,
+    [],
+    18,
+    'Eight-wale corduroy with a soft, broken-in hand. Two chest pockets and a curved hem.',
+  ],
+  [
+    'Fleece Gilet',
+    'Gilets',
+    'vests',
+    ['Rose', 'Chalk'],
+    ['XS', 'S', 'M', 'L', 'XL'],
+    75,
+    95,
+    [],
+    20,
+    'Recycled pile fleece with a nylon yoke and a zipped chest pocket.',
+  ],
+  [
+    'Duffle Coat',
+    'Coats',
+    'coats',
+    ['Chalk', 'Black'],
+    ['M', 'L', 'XL'],
+    280,
+    null,
+    [],
+    11,
+    'Double-faced wool with horn toggles, a deep hood and bound seams throughout.',
+  ],
+  [
+    'Packable Raincoat',
+    'Raincoats',
+    'coats',
+    ['Black', 'Rose'],
+    ['S', 'M', 'L', 'XL', 'XXL'],
+    90,
+    null,
+    [],
+    12,
+    'A lightweight raincoat that folds into its own hood. Taped seams and a two-way zip.',
+  ],
+  [
+    'Merino Crew',
+    'Knitwear',
+    'sweaters',
+    ['Chalk', 'Black', 'Crimson'],
+    ['XS', 'S', 'M', 'L', 'XL'],
+    95,
+    null,
+    [],
+    12,
+    'Fine-gauge extra-fine merino. Warm without bulk, and soft enough to wear next to the skin.',
+  ],
+  [
+    'Heavyweight Tee',
+    'Essentials',
+    'tees',
+    ['Chalk', 'Black', 'Rose'],
+    ['XS', 'S', 'M', 'L', 'XL'],
+    40,
+    null,
+    [],
+    16,
+    'A 300gsm organic cotton tee with a boxy cut and a ribbed collar that holds its shape.',
+  ],
+  [
+    'Canvas Tote',
+    'Accessories',
+    'totes',
+    ['Chalk'],
+    null,
+    35,
+    null,
+    [],
+    20,
+    'Heavy cotton canvas with leather handles and an inside pocket. Big enough for a laptop.',
+  ],
+];
+
+const handleize = (title) => title.toLowerCase().replaceAll(' ', '-');
+const imagesFor = (first, count) => {
+  const start = IMAGE_NUMBERS.indexOf(first);
+  return [0, 3, 5, 7]
+    .slice(0, count)
+    .map((step) => IMAGE_NUMBERS[(start + step) % IMAGE_NUMBERS.length]);
+};
+
+/** Uploads each gradient image to Files once (reused on later runs); returns number → CDN URL. */
+async function uploadImages() {
+  const urls = {};
+  for (const number of IMAGE_NUMBERS) {
+    const filename = `cloister-gradient-${number}.jpg`;
+    const { files } = gql(
+      `query ($q: String!) {
+        files(first: 1, query: $q) { nodes { id ... on MediaImage { image { url } } } }
+      }`,
+      { q: `filename:${filename}` },
+    );
+    if (files.nodes[0]?.image?.url) {
+      urls[number] = files.nodes[0].image.url;
+      console.log(`image ${filename}: exists`);
+      continue;
+    }
+
+    const bytes = readFileSync(new URL(`${number}.jpg`, IMAGE_DIR));
+    const { stagedUploadsCreate: staged } = gql(
+      `mutation ($input: [StagedUploadInput!]!) {
+        stagedUploadsCreate(input: $input) {
+          stagedTargets { url resourceUrl parameters { name value } }
+          userErrors { field message }
+        }
+      }`,
+      {
+        input: [
+          {
+            filename,
+            mimeType: 'image/jpeg',
+            resource: 'IMAGE',
+            httpMethod: 'POST',
+            fileSize: String(bytes.length),
+          },
+        ],
+      },
+    );
+    check(staged, `upload ${filename}`);
+    const target = staged.stagedTargets[0];
+    const form = new FormData();
+    for (const { name, value } of target.parameters) form.append(name, value);
+    form.append('file', new Blob([bytes], { type: 'image/jpeg' }), filename);
+    const response = await fetch(target.url, { method: 'POST', body: form });
+    if (!response.ok) throw new Error(`upload ${filename}: HTTP ${response.status}`);
+
+    const { fileCreate: created } = gql(
+      `mutation ($files: [FileCreateInput!]!) {
+        fileCreate(files: $files) { files { id } userErrors { field message code } }
+      }`,
+      { files: [{ originalSource: target.resourceUrl, contentType: 'IMAGE', filename }] },
+    );
+    check(created, `file ${filename}`);
+    const fileId = created.files[0].id;
+    for (let attempt = 0; attempt < 30 && !urls[number]; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      const { node } = gql(
+        `query ($id: ID!) { node(id: $id) { ... on MediaImage { fileStatus image { url } } } }`,
+        { id: fileId },
+      );
+      if (node.fileStatus === 'FAILED') throw new Error(`file ${filename}: processing failed`);
+      if (node.image?.url) urls[number] = node.image.url;
+    }
+    if (!urls[number]) throw new Error(`file ${filename}: not ready after 60s`);
+    console.log(`image ${filename}: uploaded`);
+  }
+  return urls;
+}
+
+/** @param {ReturnType<typeof sampleMetaobjects>} refs */
+function fieldJacketMetafields(refs) {
+  const metafield = (namespace, key, type, value) => ({ namespace, key, type, value });
+  return [
+    metafield(
+      'custom',
+      'highlights',
+      'list.single_line_text_field',
+      JSON.stringify([
+        'Waxed British cotton, rain and wind resistant',
+        'Corduroy collar and cuff linings',
+        'Solid brass studs and two-way zip',
+      ]),
+    ),
+    metafield(
+      'custom',
+      'size_note',
+      'single_line_text_field',
+      'Fits true to size, with room for a knit underneath. XXL is sold out.',
+    ),
+    metafield(
+      'custom',
+      'fit_note',
+      'multi_line_text_field',
+      'Regular fit, hip length. Our model is 183cm and wears a Medium. Between sizes? Size down for a closer fit.',
+    ),
+    metafield('custom', 'size_chart', 'metaobject_reference', refs.sizeChart),
+    metafield(
+      'custom',
+      'details',
+      'rich_text_field',
+      richText(
+        '8oz waxed cotton, rewaxable',
+        'Four bellows pockets with brass press studs',
+        'Two-way brass zip',
+        'Regular fit, hip length',
+      ),
+    ),
+    metafield(
+      'custom',
+      'materials',
+      'rich_text_field',
+      richText('Outer: 100% organic cotton, waxed in Scotland. Lining: 100% cotton check.'),
+    ),
+    metafield('custom', 'care_guide', 'metaobject_reference', refs.careGuide),
+    metafield('custom', 'features', 'list.metaobject_reference', JSON.stringify(refs.features)),
+    metafield(
+      'custom',
+      'featured_reviews',
+      'list.metaobject_reference',
+      JSON.stringify(refs.reviews),
+    ),
+    metafield(
+      'reviews',
+      'rating',
+      'rating',
+      JSON.stringify({ value: '4.9', scale_min: '1.0', scale_max: '5.0' }),
+    ),
+    metafield('reviews', 'rating_count', 'number_integer', '214'),
+  ];
+}
+
+/**
+ * @param {(typeof PRODUCTS)[number]} spec
+ * @param {{ refs: ReturnType<typeof sampleMetaobjects>, images: Record<number, string>, locationId: string, publicationId?: string }} context
+ */
+function saveProduct(spec, { refs, images, locationId, publicationId }) {
+  const [title, type, category, colourNames, sizes, price, compareAt, tags, firstImage, text] =
+    spec;
+  const handle = handleize(title);
+  const colourIds = colourNames.map((name) => refs.colours[name]);
+  const { productByIdentifier: existing } = gql(
+    `query ($handle: String!) {
+      productByIdentifier(identifier: { handle: $handle }) { id mediaCount { count } }
+    }`,
+    { handle },
+  );
+
+  // A filename of its own per product: with the same source URL, Shopify would reuse one file
+  // across products, and the last product's alt text would win.
+  const media = imagesFor(firstImage, sizes ? 4 : 3).map((number, index) => ({
+    originalSource: images[number],
+    alt: `${title}, ${VIEWS[index]}`,
+    contentType: 'IMAGE',
+    filename: `${handle}-${index + 1}.jpg`,
+  }));
+  const fields = {
+    title,
+    handle,
     status: 'ACTIVE',
     vendor: 'Cloister Horizon',
-    productType: 'Outerwear',
-    category: COATS_AND_JACKETS,
-    tags: ['best-seller'],
-    descriptionHtml:
-      '<p>Waxed cotton, built to soften with every wear. A four-pocket field jacket with a corduroy collar and brass hardware, made to be rewaxed and repaired for decades.</p>',
-    productOptions: [
-      {
-        name: 'Colour',
-        linkedMetafield: { namespace: 'shopify', key: 'color-pattern', values: colours },
-      },
-      { name: 'Size', values: sizes.map((name) => ({ name })) },
-    ],
-    variants: colours.flatMap((colour) =>
-      sizes.map((size) => ({
-        optionValues: [
-          { optionName: 'Colour', linkedMetafieldValue: colour },
-          { optionName: 'Size', name: size },
-        ],
-        price: '180.00',
-        compareAtPrice: '220.00',
-        inventoryPolicy: 'DENY',
-        inventoryItem: { tracked: true },
-        inventoryQuantities: [{ locationId, name: 'available', quantity: size === 'XXL' ? 0 : 10 }],
-      })),
-    ),
-    metafields: [
-      metafield(
-        'custom',
-        'highlights',
-        'list.single_line_text_field',
-        JSON.stringify([
-          'Waxed British cotton, rain and wind resistant',
-          'Corduroy collar and cuff linings',
-          'Solid brass studs and two-way zip',
-        ]),
-      ),
-      metafield(
-        'custom',
-        'size_note',
-        'single_line_text_field',
-        'Fits true to size, with room for a knit underneath. XXL is sold out.',
-      ),
-      metafield(
-        'custom',
-        'fit_note',
-        'multi_line_text_field',
-        'Regular fit, hip length. Our model is 183cm and wears a Medium. Between sizes? Size down for a closer fit.',
-      ),
-      metafield('custom', 'size_chart', 'metaobject_reference', refs.sizeChart),
-      metafield(
-        'custom',
-        'details',
-        'rich_text_field',
-        richText(
-          '8oz waxed cotton, rewaxable',
-          'Four bellows pockets with brass press studs',
-          'Two-way brass zip',
-          'Regular fit, hip length',
-        ),
-      ),
-      metafield(
-        'custom',
-        'materials',
-        'rich_text_field',
-        richText('Outer: 100% organic cotton, waxed in Scotland. Lining: 100% cotton check.'),
-      ),
-      metafield('custom', 'care_guide', 'metaobject_reference', refs.careGuide),
-      metafield('custom', 'features', 'list.metaobject_reference', JSON.stringify(refs.features)),
-      metafield(
-        'custom',
-        'featured_reviews',
-        'list.metaobject_reference',
-        JSON.stringify(refs.reviews),
-      ),
-      metafield(
-        'reviews',
-        'rating',
-        'rating',
-        JSON.stringify({ value: '4.9', scale_min: '1.0', scale_max: '5.0' }),
-      ),
-      metafield('reviews', 'rating_count', 'number_integer', '214'),
-    ],
+    productType: type,
+    category: CATEGORIES[category],
+    tags,
+    descriptionHtml: `<p>${text}</p>`,
+    metafields: handle === 'field-jacket' ? fieldJacketMetafields(refs) : [],
   };
   const selection = 'product { id options { id name optionValues { id linkedMetafieldValue } } }';
+
   let payload;
   if (existing) {
     // Once the colour option is linked, productSet refuses to run (it would drop the linked
-    // metafield), so update the product's fields and metafields only; variants and stock stay.
-    const product = { ...input, id: existing.id };
-    delete product.productOptions;
-    delete product.variants;
+    // metafield), so update fields and metafields only; variants and stock stay as they are.
+    const needsMedia = existing.mediaCount.count === 0;
     ({ productUpdate: payload } = gql(
-      `mutation ($product: ProductUpdateInput!) {
-        productUpdate(product: $product) { ${selection} userErrors { field message } }
+      `mutation ($product: ProductUpdateInput!, $media: [CreateMediaInput!]) {
+        productUpdate(product: $product, media: $media) { ${selection} userErrors { field message } }
       }`,
-      { product },
+      {
+        product: { ...fields, id: existing.id },
+        media: needsMedia
+          ? media.map(({ originalSource, alt, filename }) => ({
+              originalSource: `${originalSource}&copy=${filename}`,
+              alt,
+              mediaContentType: 'IMAGE',
+            }))
+          : null,
+      },
     ));
   } else {
+    const options = [
+      {
+        name: 'Colour',
+        linkedMetafield: { namespace: 'shopify', key: 'color-pattern', values: colourIds },
+      },
+    ];
+    if (sizes) options.push({ name: 'Size', values: sizes.map((name) => ({ name })) });
+    const variants = colourIds.flatMap((colour) =>
+      (sizes ?? [null]).map((size) => ({
+        optionValues: [
+          { optionName: 'Colour', linkedMetafieldValue: colour },
+          ...(size ? [{ optionName: 'Size', name: size }] : []),
+        ],
+        price: price.toFixed(2),
+        compareAtPrice: compareAt ? compareAt.toFixed(2) : null,
+        inventoryPolicy: 'DENY',
+        inventoryItem: { tracked: true },
+        // The Field Jacket's XXL is sold out in every colour, as in the design.
+        inventoryQuantities: [
+          {
+            locationId,
+            name: 'available',
+            quantity: handle === 'field-jacket' && size === 'XXL' ? 0 : 10,
+          },
+        ],
+      })),
+    );
     ({ productSet: payload } = gql(
-      `mutation ($input: ProductSetInput!) {
-        productSet(input: $input, identifier: { handle: "field-jacket" }, synchronous: true) {
+      `mutation ($input: ProductSetInput!, $handle: String!) {
+        productSet(input: $input, identifier: { handle: $handle }, synchronous: true) {
           ${selection}
           userErrors { field message code }
         }
       }`,
-      { input },
+      { input: { ...fields, productOptions: options, variants, files: media }, handle },
     ));
   }
-  check(payload, 'product field-jacket');
+  check(payload, `product ${handle}`);
   const productId = payload.product.id;
-  console.log(`product field-jacket: saved (${productId})`);
 
   // productSet links the colours but leaves the option values without a swatch; re-linking each
   // value with productOptionUpdate copies the metaobject's colour onto it.
@@ -579,23 +871,85 @@ function sampleProduct(refs) {
       })),
     },
   );
-  check(relinked, 'colour swatches');
-  console.log('product field-jacket: colour swatches set');
+  check(relinked, `colour swatches ${handle}`);
 
-  const onlineStore = publications.nodes.find((node) => node.name === 'Online Store');
-  if (onlineStore) {
-    const { publishablePublish: published } = gql(
-      `mutation ($id: ID!, $input: [PublicationInput!]!) {
-        publishablePublish(id: $id, input: $input) { userErrors { field message } }
-      }`,
-      { id: productId, input: [{ publicationId: onlineStore.id }] },
-    );
-    check(published, 'publish field-jacket');
-    console.log('product field-jacket: published to Online Store');
+  if (publicationId) publish(productId, publicationId, handle);
+  console.log(`product ${handle}: ${existing ? 'updated' : 'created'}`);
+}
+
+/**
+ * @param {string} id
+ * @param {string} publicationId
+ * @param {string} label
+ */
+function publish(id, publicationId, label) {
+  const { publishablePublish: published } = gql(
+    `mutation ($id: ID!, $input: [PublicationInput!]!) {
+      publishablePublish(id: $id, input: $input) { userErrors { field message } }
+    }`,
+    { id, input: [{ publicationId }] },
+  );
+  check(published, `publish ${label}`);
+}
+
+/**
+ * Outerwear: a smart collection by product type, so new outerwear joins it on its own.
+ * @param {Record<number, string>} images
+ * @param {string} [publicationId]
+ */
+function outerwearCollection(images, publicationId) {
+  const { collectionByIdentifier: existing } = gql(
+    '{ collectionByIdentifier(identifier: { handle: "outerwear" }) { id } }',
+  );
+  if (existing) {
+    console.log('collection outerwear: exists');
+    return;
   }
+  const { collectionCreate: payload } = gql(
+    `mutation ($collection: CollectionCreateInput!) {
+      collectionCreate(collection: $collection) { collection { id } userErrors { field message } }
+    }`,
+    {
+      collection: {
+        title: 'Outerwear',
+        handle: 'outerwear',
+        descriptionHtml:
+          '<p>Waxed jackets, wool coats and weatherproof shells, cut for layering and backed by free repairs for life.</p>',
+        image: { src: images[19], altText: '' },
+        sources: [
+          {
+            source: {
+              title: 'Outerwear product types',
+              inclusion: {
+                matchType: 'ALL',
+                conditions: [
+                  {
+                    productType: { relation: 'EQUALS', matchType: 'ANY', values: OUTERWEAR_TYPES },
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    },
+  );
+  check(payload, 'collection outerwear');
+  if (publicationId) publish(payload.collection.id, publicationId, 'outerwear');
+  console.log('collection outerwear: created');
 }
 
 const ids = metaobjectDefinitions();
 metafieldDefinitions(ids);
-sampleProduct(sampleMetaobjects());
-console.log(`Done: https://${store}/products/field-jacket`);
+const refs = sampleMetaobjects();
+const images = await uploadImages();
+// `location` without an id is the shop's primary location, which the Online Store sells from.
+const { location, publications } = gql(
+  '{ location { id } publications(first: 20) { nodes { id name } } }',
+);
+const publicationId = publications.nodes.find((node) => node.name === 'Online Store')?.id;
+for (const spec of PRODUCTS) {
+  saveProduct(spec, { refs, images, locationId: location.id, publicationId });
+}
+outerwearCollection(images, publicationId);
+console.log(`Done: https://${store}/collections/outerwear`);

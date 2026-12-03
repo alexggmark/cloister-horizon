@@ -148,7 +148,7 @@
         }
       },
       "settings": {
-        "collection": "automated-collection",
+        "collection": "outerwear",
         "limit": 4,
         "columns": 4,
         "section_width": "page-width",

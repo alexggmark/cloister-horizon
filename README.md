@@ -64,15 +64,21 @@ definition will be added here before launch.
 
 ### Sample content (development stores only)
 
-`npm run setup:content` (`tools/setup-content.js`) sets up the store in `.env.public` so the
-product page can be tested with every metafield filled:
+`npm run setup:content` (`tools/setup-content.js`) fills the store in `.env.public` with the
+design's catalogue, so pages can be built and tested against realistic content:
 
 - every metafield and metaobject definition the theme reads;
 - Shopify's standard Color metaobject, with the theme's four colours (swatches);
-- a sample **Field Jacket**:
-  - Colour × Size, linked to the colours so it gets native swatches;
-  - on sale, with XXL sold out;
-  - tagged `best-seller`, with every metafield filled.
+- the placeholder gradient images from `design/images/gradient-backgrounds/web/`, uploaded once
+  to Files;
+- the 14 products from the designs:
+  - 11 outerwear pieces plus Merino Crew, Heavyweight Tee and Canvas Tote;
+  - each has 3–4 images, Colour (with swatches) × Size, and the design's prices, sale prices and
+    `new` / `best-seller` tags;
+- the **Field Jacket** has every metafield filled (size chart, features, reviews, care guide)
+  and XXL sold out;
+- an **Outerwear** collection that adds products by type (Jackets, Coats, Overshirts, Gilets,
+  Raincoats).
 
 It's safe to run again: it updates what's already there rather than duplicating it. It isn't part
 of the theme, and `shopify theme` commands never upload it. Log in once first (opens a browser),
@@ -82,7 +88,7 @@ using the scopes listed at the top of the script:
 npx shopify store auth --store <store>.myshopify.com --scopes <scopes>
 ```
 
-Don't run it against a live store: it creates a published product.
+Don't run it against a live store: it creates published products and a collection.
 
 ### Menus
 
