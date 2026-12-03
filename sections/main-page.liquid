@@ -1,20 +1,42 @@
-{% capture children %}
-  <h1>{{ page.title }}</h1>
-  <div class="rte">{{ page.content }}</div>
+{% render 'page-header', section: section, title: page.title %}
+
+{% capture content %}
+  <div class='main-page__content rte'>{{ page.content }}</div>
 {% endcapture %}
 
 {% render 'section',
   section: section,
-  children: children,
+  children: content,
   class: 'main-page',
   inset: true,
   padding_top: 'md',
-  padding_bottom: 'md'
+  padding_bottom: 'lg'
 %}
+
+{% stylesheet %}
+  /* A comfortable reading measure */
+  .main-page__content {
+    max-width: 68ch;
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:names.main_page",
-  "tag": "section"
+  "tag": "section",
+  "class": "main-page-section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ]
 }
 {% endschema %}

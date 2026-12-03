@@ -1,0 +1,64 @@
+{% doc %}
+  A main section's opening band: overline, page title (the page's h1), lead and extras.
+
+  @param {string} title
+  @param {object} [section] - For the shared width and divider settings.
+  @param {string} [overline] - HTML allowed.
+  @param {string} [lead] - HTML allowed.
+  @param {string} [children] - Extra content under the title, such as meta or tag links.
+  @param {string} [title_id] - Makes the title focusable from script (tabindex -1).
+{% enddoc %}
+
+{% capture header %}
+  <header class='page-header'>
+    {%- if overline != blank -%}
+      <p class='page-header__overline overline'>{{ overline }}</p>
+    {%- endif -%}
+    <h1
+      class='page-header__title h1'
+      {% if title_id != blank %}
+        id='{{ title_id }}' tabindex='-1'
+      {% endif %}
+    >
+      {{ title }}
+    </h1>
+    {%- if lead != blank -%}
+      <div class='page-header__lead paragraph--lead'>{{ lead }}</div>
+    {%- endif -%}
+    {{ children }}
+  </header>
+{% endcapture %}
+
+{% render 'section',
+  section: section,
+  children: header,
+  class: 'page-header-section',
+  inset: true,
+  padding_top: 'lg',
+  padding_bottom: 'md'
+%}
+
+{% stylesheet %}
+  .page-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    align-items: flex-start;
+  }
+
+  .page-header__overline {
+    color: var(--color-foreground-muted);
+  }
+
+  .page-header__title {
+    max-width: 24ch;
+  }
+
+  .page-header__title:focus {
+    outline: none;
+  }
+
+  .page-header__overline a:hover {
+    color: var(--color-foreground);
+  }
+{% endstylesheet %}

@@ -1,5 +1,5 @@
 import { Component } from '@theme/component';
-import { addToCart } from '@theme/cart';
+import { addToCart, cartSections } from '@theme/cart';
 import { CartUpdateEvent } from '@theme/events';
 
 /**
@@ -19,7 +19,7 @@ class ProductFormComponent extends Component {
     this.refs.submit.setAttribute('aria-busy', 'true');
     this.refs.error.textContent = '';
     try {
-      const cart = await addToCart(new FormData(this.refs.form), ['cart-drawer', 'cart-bubble']);
+      const cart = await addToCart(new FormData(this.refs.form), cartSections());
       document.dispatchEvent(new CartUpdateEvent({ sections: cart.sections, openDrawer: true }));
     } catch (error) {
       this.refs.error.textContent = error instanceof Error ? error.message : String(error);

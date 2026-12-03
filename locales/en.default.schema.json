@@ -247,7 +247,13 @@
     "style": "Style",
     "text": "Text",
     "value": "Value",
-    "width": "Width"
+    "width": "Width",
+    "posts_per_page": "Posts per page",
+    "show_image": "Show image",
+    "show_tags": "Show topic links",
+    "show_author": "Show author",
+    "collections_per_page": "Collections per page",
+    "show_cart_note": "Show order note"
   },
   "settings_groups": {
     "cart": "Cart",

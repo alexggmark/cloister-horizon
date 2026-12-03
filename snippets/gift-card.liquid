@@ -1,0 +1,104 @@
+{% doc %}
+  The gift card page's card: balance, code and wallet link.
+
+  @param {object} gift_card
+{% enddoc %}
+
+{%- assign unusable = false -%}
+{%- if gift_card.enabled == false or gift_card.expired -%}
+  {%- assign unusable = true -%}
+{%- endif -%}
+
+<div class='gift-card panel pattern-plus'>
+  <p class='overline'>{{ shop.name }}</p>
+  <h1 class='gift-card__title h2'>{{ 'gift_card.title' | t: shop: shop.name }}</h1>
+
+  <div class='gift-card__balance'>
+    <span class='gift-card__label overline'>{{ 'gift_card.balance' | t }}</span>
+    <span class='gift-card__amount h1'>{{ gift_card.balance | money_with_currency }}</span>
+    {%- if gift_card.balance != gift_card.initial_value -%}
+      <span class='gift-card__label'>
+        {{- 'gift_card.initial_value' | t: value: gift_card.initial_value | money_with_currency -}}
+      </span>
+    {%- endif -%}
+  </div>
+
+  {%- if unusable -%}
+    <p class='gift-card__notice' role='status'>{{ 'gift_card.expired' | t }}</p>
+  {%- else -%}
+    <div class='gift-card__code-wrapper'>
+      <p class='gift-card__label'>{{ 'gift_card.use_at_checkout' | t }}</p>
+      <p class='gift-card__code'>{{ gift_card.code | format_code }}</p>
+      {%- if gift_card.expires_on -%}
+        {%- assign expires_on = gift_card.expires_on | date: '%-d %B %Y' -%}
+        <p class='gift-card__label'>{{ 'gift_card.expires_on' | t: date: expires_on }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+
+  <div class='gift-card__actions'>
+    {%- if gift_card.pass_url and unusable == false -%}
+      <a href='{{ gift_card.pass_url }}'>
+        <img
+          src='{{ 'gift-card/add-to-apple-wallet.svg' | shopify_asset_url }}'
+          alt='{{ 'gift_card.add_to_apple_wallet' | t }}'
+          width='120'
+          height='40'
+          loading='lazy'
+        >
+      </a>
+    {%- endif -%}
+    <a class='button overline' href='{{ routes.root_url }}'>{{ 'actions.continue_shopping' | t }}</a>
+  </div>
+</div>
+
+{% stylesheet %}
+  .gift-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xl);
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100dvh - 2 * var(--panel-inset));
+    padding: var(--content-inset);
+    text-align: center;
+  }
+
+  .gift-card__balance,
+  .gift-card__code-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    align-items: center;
+  }
+
+  .gift-card__label {
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground-muted);
+  }
+
+  .gift-card__code {
+    padding: 1rem 1.5rem;
+    border: 1px solid var(--color-foreground);
+    border-radius: var(--style-border-radius-pill);
+    background-color: var(--color-background);
+    font-size: var(--font-size--lg);
+    letter-spacing: var(--letter-spacing--overline);
+    user-select: all;
+  }
+
+  .gift-card__notice {
+    padding: var(--gap-sm) var(--gap-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-pill);
+    background-color: var(--color-background);
+  }
+
+  .gift-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-sm);
+    align-items: center;
+    justify-content: center;
+  }
+{% endstylesheet %}

@@ -1,3 +1,6 @@
+import { CartUpdateEvent } from '@theme/events';
+import { debounce } from '@theme/utilities';
+
 /**
  * @typedef {{ sections: Record<string, string>, item_count?: number }} CartResponse
  */
@@ -46,4 +49,72 @@ export function addToCart(formData, sections, signal) {
  */
 export function updateLines(updates, sections, signal) {
   return post(`${Theme.routes.cart_update_url}.js`, { updates }, sections, signal);
+}
+
+/**
+ * Every section a cart change re-renders: the drawer, the bubble and any section on the page that
+ * shows the cart (marked with `data-cart-section-id`).
+ * @returns {string[]}
+ */
+export function cartSections() {
+  const pageSections = [...document.querySelectorAll('[data-cart-section-id]')].map(
+    (element) => /** @type {HTMLElement} */ (element).dataset.cartSectionId ?? '',
+  );
+  return ['cart-drawer', 'cart-bubble', ...pageSections.filter(Boolean)];
+}
+
+/**
+ * Collects line quantity changes and sends them together after a pause in −/+ clicks, then
+ * publishes the result as a `CartUpdateEvent`. Requests aren't aborted (the server may already
+ * have applied them): only the newest response is used.
+ */
+export class LineUpdateQueue {
+  /** @type {Map<string, number>} */
+  #pending = new Map();
+  #latest = 0;
+  #flushSoon = debounce(() => this.flush(), 300);
+  #region;
+  #onError;
+
+  /**
+   * @param {() => HTMLElement} region - Marked `aria-busy` while a request runs.
+   * @param {(message: string) => void} onError
+   */
+  constructor(region, onError) {
+    this.#region = region;
+    this.#onError = onError;
+  }
+
+  /**
+   * @param {string} key - The line item key.
+   * @param {number} quantity - 0 removes the line.
+   * @param {boolean} [now] - Send without waiting for more changes.
+   */
+  set(key, quantity, now = false) {
+    this.#pending.set(key, quantity);
+    if (now) this.flush();
+    else this.#flushSoon();
+  }
+
+  async flush() {
+    if (this.#pending.size === 0) return;
+    const updates = Object.fromEntries(this.#pending);
+    this.#pending.clear();
+    const request = ++this.#latest;
+    const region = this.#region();
+
+    region.setAttribute('aria-busy', 'true');
+    try {
+      const cart = await updateLines(updates, cartSections());
+      if (request !== this.#latest) return;
+      document.dispatchEvent(
+        new CartUpdateEvent({ sections: cart.sections, itemCount: cart.item_count }),
+      );
+    } catch (error) {
+      if (request === this.#latest)
+        this.#onError(error instanceof Error ? error.message : String(error));
+    } finally {
+      if (request === this.#latest) region.removeAttribute('aria-busy');
+    }
+  }
 }

@@ -1,42 +1,153 @@
-{% capture children %}
-  <h1>{{ blog.title }}</h1>
+<script src='{{ 'load-more.js' | asset_url }}' type='module' fetchpriority='low'></script>
 
-  {% paginate blog.articles by 12 %}
-    <ul class="list-unstyled">
-      {% for article in blog.articles %}
+{%- liquid
+  assign title = blog.title
+  if current_tags
+    assign title = current_tags.first
+  endif
+-%}
+
+{% capture tags %}
+  {%- if section.settings.show_tags and blog.all_tags.size > 0 -%}
+    <nav class='main-blog__tags' aria-label='{{ 'blog.tags' | t }}'>
+      <ul class='main-blog__tag-list list-unstyled'>
         <li>
-          <article>
-            {% if article.image %}
-              {% render 'image', image: article.image, sizes: '(min-width: 750px) 33vw, 100vw' %}
-            {% endif %}
-            <h2><a href="{{ article.url }}">{{ article.title }}</a></h2>
-            <p>{{ article.published_at | time_tag: format: 'date' }}</p>
-            {% if article.excerpt != blank %}
-              <div class="rte">{{ article.excerpt }}</div>
-            {% endif %}
-          </article>
+          <a
+            class='main-blog__tag'
+            href='{{ blog.url }}'
+            {% unless current_tags %}
+              aria-current='page'
+            {% endunless %}
+          >
+            {{- 'blog.all' | t -}}
+          </a>
         </li>
-      {% endfor %}
-    </ul>
-
-    {% if paginate.pages > 1 %}
-      <nav aria-label="{{ 'accessibility.pagination' | t }}">{{ paginate | default_pagination }}</nav>
-    {% endif %}
-  {% endpaginate %}
+        {%- for tag in blog.all_tags -%}
+          <li>
+            <a
+              class='main-blog__tag'
+              href='{{ blog.url }}/tagged/{{ tag | handleize }}'
+              {% if current_tags contains tag %}
+                aria-current='page'
+              {% endif %}
+            >
+              {{- tag -}}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+  {%- endif -%}
 {% endcapture %}
 
-{% render 'section',
-  section: section,
-  children: children,
-  class: 'main-blog',
-  inset: true,
-  padding_top: 'md',
-  padding_bottom: 'md'
-%}
+{%- if current_tags -%}
+  {%- capture overline -%}<a href='{{ blog.url }}'>{{ blog.title }}</a>{%- endcapture -%}
+{%- endif -%}
+
+{% render 'page-header', section: section, title: title, overline: overline, children: tags %}
+
+{% paginate blog.articles by section.settings.posts_per_page %}
+  {% capture body %}
+    <load-more-component class='main-blog' data-section-id='{{ section.id }}'>
+      {%- if blog.articles.size > 0 -%}
+        <ul class='main-blog__grid grid-ruled grid-ruled--3 list-unstyled' ref='grid'>
+          {%- for article in blog.articles -%}
+            <li>
+              {% render 'blog-post-card',
+                article: article,
+                show_image: section.settings.show_image,
+                heading_tag: 'h2',
+                sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+              %}
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if paginate.pages > 1 -%}
+          {% render 'pagination-progress', paginate: paginate %}
+        {%- endif -%}
+      {%- else -%}
+        <p class='main-blog__empty'>{{ 'blog.empty' | t }}</p>
+      {%- endif -%}
+      <p class='visually-hidden' role='status' ref='status'></p>
+    </load-more-component>
+  {% endcapture %}
+  {% render 'section', section: section, children: body %}
+{% endpaginate %}
+
+{% stylesheet %}
+  .main-blog__tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+  }
+
+  .main-blog__tag {
+    display: inline-flex;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-pill);
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+    transition:
+      border-color var(--animation-speed-fast) ease,
+      background-color var(--animation-speed-fast) ease;
+  }
+
+  .main-blog__tag:hover {
+    border-color: var(--color-foreground);
+  }
+
+  .main-blog__tag[aria-current='page'] {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .main-blog[aria-busy='true'] {
+    cursor: progress;
+  }
+
+  .main-blog__empty {
+    padding: var(--gap-2xl) var(--content-inset);
+    color: var(--color-foreground-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .main-blog__tag {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:names.main_blog",
-  "tag": "section"
+  "tag": "section",
+  "class": "main-blog-section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "posts_per_page",
+      "label": "t:settings.posts_per_page",
+      "min": 6,
+      "max": 24,
+      "step": 3,
+      "default": 12
+    },
+    { "type": "checkbox", "id": "show_image", "label": "t:settings.show_image", "default": true },
+    { "type": "checkbox", "id": "show_tags", "label": "t:settings.show_tags", "default": true },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ]
 }
 {% endschema %}

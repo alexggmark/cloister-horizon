@@ -1,82 +1,283 @@
-{% capture children %}
-  <article>
-    {% if article.image %}
-      {% render 'image', image: article.image, loading: 'eager' %}
-    {% endif %}
+{%- capture overline -%}
+  <a href='{{ blog.url }}'>{{ blog.title }}</a>
+{%- endcapture -%}
 
-    <h1>{{ article.title }}</h1>
-    <p>
-      {{ article.published_at | time_tag: format: 'date' }}
-      &middot;
-      {{ article.author }}
-    </p>
-
-    <div class="rte">{{ article.content }}</div>
-  </article>
-
-  {% if blog.comments_enabled? %}
-    <section id="comments" aria-labelledby="comments-heading">
-      <h2 id="comments-heading">{{ 'blog.comments' | t }}</h2>
-
-      {% paginate article.comments by 20 %}
-        {% for comment in article.comments %}
-          <article>
-            <p>{{ comment.author }} &middot; {{ comment.created_at | time_tag: format: 'date' }}</p>
-            <div class="rte">{{ comment.content }}</div>
-          </article>
-        {% endfor %}
-
-        {% if paginate.pages > 1 %}
-          <nav aria-label="{{ 'accessibility.pagination' | t }}">
-            {{ paginate | default_pagination: anchor: 'comments' }}
-          </nav>
-        {% endif %}
-      {% endpaginate %}
-
-      {% form 'new_comment', article %}
-        <h3>{{ 'blog.leave_comment' | t }}</h3>
-        {{ form.errors | default_errors }}
-
-        {% if form.posted_successfully? %}
-          <p role="status">
-            {%- if blog.moderated? -%}
-              {{ 'blog.comment_awaiting_moderation' | t }}
-            {%- else -%}
-              {{ 'blog.comment_posted' | t }}
-            {%- endif -%}
-          </p>
-        {% endif %}
-
-        <p>
-          <label for="CommentAuthor">{{ 'blog.name' | t }}</label>
-          <input id="CommentAuthor" type="text" name="comment[author]" value="{{ form.author }}" autocomplete="name" required>
-        </p>
-        <p>
-          <label for="CommentEmail">{{ 'blog.email' | t }}</label>
-          <input id="CommentEmail" type="email" name="comment[email]" value="{{ form.email }}" autocomplete="email" required>
-        </p>
-        <p>
-          <label for="CommentBody">{{ 'blog.comment' | t }}</label>
-          <textarea id="CommentBody" name="comment[body]" rows="5" required>{{ form.body }}</textarea>
-        </p>
-        <button type="submit">{{ 'blog.post_comment' | t }}</button>
-      {% endform %}
-    </section>
-  {% endif %}
+{% capture meta %}
+  <p class='main-article__meta'>
+    {{- article.published_at | time_tag: '%-d %B %Y' -}}
+    {%- if section.settings.show_author and article.author != blank %}
+      · {{ 'blog.by_author' | t: author: article.author -}}
+    {%- endif -%}
+  </p>
 {% endcapture %}
 
-{% render 'section',
-  section: section,
-  children: children,
-  class: 'main-article',
-  inset: true,
-  padding_top: 'md',
-  padding_bottom: 'md'
-%}
+{%- liquid
+  if article.excerpt != blank
+    assign lead = article.excerpt | strip_html
+  endif
+-%}
+
+{% render 'page-header', section: section, title: article.title, overline: overline, lead: lead, children: meta %}
+
+{%- if section.settings.show_image and article.image -%}
+  {% capture media %}
+    <div class='inset'>
+      <div class='panel panel--fill' style='--ratio: 16 / 9;'>
+        {% render 'image', image: article.image, loading: 'eager', fetchpriority: 'high' %}
+      </div>
+    </div>
+  {% endcapture %}
+  {% render 'section', section: section, children: media %}
+{%- endif -%}
+
+{% capture content %}
+  <div class='main-article__content rte'>{{ article.content }}</div>
+
+  {%- if article.tags.size > 0 -%}
+    <ul class='main-article__tags list-unstyled' aria-label='{{ 'blog.tags' | t }}'>
+      {%- for tag in article.tags -%}
+        <li>
+          <a class='main-article__tag' href='{{ blog.url }}/tagged/{{ tag | handleize }}'>{{ tag }}</a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  {%- endif -%}
+{% endcapture %}
+
+{% render 'section', section: section, children: content, inset: true, padding_top: 'md', padding_bottom: 'lg' %}
+
+{%- if blog.previous_article or blog.next_article -%}
+  {% capture pager %}
+    <nav class='main-article__pager grid-ruled grid-ruled--2' aria-label='{{ 'blog.more_posts' | t }}'>
+      {%- if blog.next_article -%}
+        <a class='main-article__pager-link' href='{{ blog.next_article.url }}' rel='prev'>
+          <span class='overline'>{{ 'blog.newer_post' | t }}</span>
+          <span class='hover-underline'>{{ blog.next_article.title }}</span>
+        </a>
+      {%- else -%}
+        <span></span>
+      {%- endif -%}
+      {%- if blog.previous_article -%}
+        <a
+          class='main-article__pager-link main-article__pager-link--next'
+          href='{{ blog.previous_article.url }}'
+          rel='next'
+        >
+          <span class='overline'>{{ 'blog.older_post' | t }}</span>
+          <span class='hover-underline'>{{ blog.previous_article.title }}</span>
+        </a>
+      {%- endif -%}
+    </nav>
+  {% endcapture %}
+  {% render 'section', section: section, children: pager %}
+{%- endif -%}
+
+{%- if blog.comments_enabled? -%}
+  {% capture comments %}
+    <div id='comments' class='main-article__comments grid-ruled grid-ruled--2'>
+      <section class='main-article__comment-list' aria-labelledby='CommentsHeading'>
+        <h2 id='CommentsHeading' class='h4'>
+          {{- 'blog.comments' | t }} ({{ article.comments_count }})
+        </h2>
+
+        {% paginate article.comments by 20 %}
+          {%- if article.comments_count > 0 -%}
+            <ul class='list-unstyled'>
+              {%- for comment in article.comments -%}
+                <li class='main-article__comment'>
+                  <p class='main-article__meta'>
+                    {{- comment.author }} · {{ comment.created_at | time_tag: '%-d %b %Y' -}}
+                  </p>
+                  <div class='rte'>{{ comment.content }}</div>
+                </li>
+              {%- endfor -%}
+            </ul>
+          {%- else -%}
+            <p class='main-article__meta'>{{ 'blog.no_comments' | t }}</p>
+          {%- endif -%}
+
+          {%- if paginate.pages > 1 -%}
+            <nav class='main-article__comment-pages' aria-label='{{ 'accessibility.pagination' | t }}'>
+              {%- if paginate.previous -%}
+                <a class='button-secondary' href='{{ paginate.previous.url }}#comments'>
+                  {{- 'general.pagination.previous' | t -}}
+                </a>
+              {%- endif -%}
+              {%- if paginate.next -%}
+                <a class='button-secondary' href='{{ paginate.next.url }}#comments'>
+                  {{- 'general.pagination.next' | t -}}
+                </a>
+              {%- endif -%}
+            </nav>
+          {%- endif -%}
+        {% endpaginate %}
+      </section>
+
+      <div class='main-article__comment-form'>
+        {% form 'new_comment', article %}
+          <h2 class='h4'>{{ 'blog.leave_comment' | t }}</h2>
+
+          {%- if form.errors -%}
+            <div class='main-article__errors' role='alert'>{{ form.errors | default_errors }}</div>
+          {%- elsif form.posted_successfully? -%}
+            <p class='main-article__success' role='status'>
+              {%- if blog.moderated? -%}
+                {{ 'blog.comment_awaiting_moderation' | t }}
+              {%- else -%}
+                {{ 'blog.comment_posted' | t }}
+              {%- endif -%}
+            </p>
+          {%- endif -%}
+
+          <div class='field'>
+            <label class='field__label' for='CommentAuthor'>{{ 'blog.name' | t }}</label>
+            <input
+              id='CommentAuthor'
+              class='field__input'
+              type='text'
+              name='comment[author]'
+              value='{{ form.author }}'
+              autocomplete='name'
+              required
+            >
+          </div>
+          <div class='field'>
+            <label class='field__label' for='CommentEmail'>{{ 'blog.email' | t }}</label>
+            <input
+              id='CommentEmail'
+              class='field__input'
+              type='email'
+              name='comment[email]'
+              value='{{ form.email }}'
+              autocomplete='email'
+              required
+            >
+          </div>
+          <div class='field'>
+            <label class='field__label' for='CommentBody'>{{ 'blog.comment' | t }}</label>
+            <textarea id='CommentBody' class='field__input' name='comment[body]' rows='5' required>
+              {{- form.body -}}
+            </textarea>
+          </div>
+          {%- if blog.moderated? -%}
+            <p class='main-article__meta'>{{ 'blog.moderated_note' | t }}</p>
+          {%- endif -%}
+          <button class='button overline' type='submit'>{{ 'blog.post_comment' | t }}</button>
+        {% endform %}
+      </div>
+    </div>
+  {% endcapture %}
+  {% render 'section', section: section, children: comments %}
+{%- endif -%}
+
+{% stylesheet %}
+  .main-article__meta {
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+    color: var(--color-foreground-muted);
+  }
+
+  /* A comfortable reading measure */
+  .main-article__content {
+    max-width: 68ch;
+    font-size: var(--font-size--lg);
+    line-height: var(--line-height--lg);
+  }
+
+  .main-article__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+    margin-block-start: var(--gap-xl);
+  }
+
+  .main-article__tag {
+    display: inline-flex;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-pill);
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+  }
+
+  .main-article__tag:hover {
+    border-color: var(--color-foreground);
+  }
+
+  .main-article__pager-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+    padding: var(--gap-xl) var(--content-inset);
+    font-size: var(--font-size--xl);
+    line-height: var(--line-height--xl);
+  }
+
+  .main-article__pager-link .overline {
+    color: var(--color-foreground-muted);
+  }
+
+  @media (width >= 750px) {
+    .main-article__pager-link--next {
+      align-items: flex-end;
+      text-align: end;
+    }
+  }
+
+  .main-article__comment-list,
+  .main-article__comment-form form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    padding: var(--gap-xl) var(--content-inset);
+  }
+
+  .main-article__comment {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    padding-block: var(--gap-md);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .main-article__comment-pages {
+    display: flex;
+    gap: var(--gap-xs);
+  }
+
+  .main-article__comment-form .button {
+    align-self: flex-start;
+  }
+
+  .main-article__errors,
+  .main-article__success {
+    padding: var(--gap-sm) var(--gap-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--style-border-radius-panel);
+    font-size: var(--font-size--sm);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:names.main_article",
-  "tag": "section"
+  "tag": "section",
+  "class": "main-article-section",
+  "settings": [
+    { "type": "checkbox", "id": "show_image", "label": "t:settings.show_image", "default": true },
+    { "type": "checkbox", "id": "show_author", "label": "t:settings.show_author", "default": true },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ]
 }
 {% endschema %}

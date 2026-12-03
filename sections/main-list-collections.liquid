@@ -1,36 +1,102 @@
-{% capture children %}
-  <h1>{{ 'collections.title' | t }}</h1>
+<script src='{{ 'load-more.js' | asset_url }}' type='module' fetchpriority='low'></script>
 
-  {% paginate collections by 24 %}
-    <ul class="list-unstyled">
-      {% for collection in collections %}
-        <li>
-          {% if collection.featured_image %}
-            {% render 'image', image: collection.featured_image, sizes: '(min-width: 750px) 33vw, 100vw' %}
-          {% endif %}
-          <p><a href="{{ collection.url }}">{{ collection.title }}</a></p>
-        </li>
-      {% endfor %}
-    </ul>
+{%- assign title = 'collections.title' | t -%}
+{% render 'page-header', section: section, title: title %}
 
-    {% if paginate.pages > 1 %}
-      <nav aria-label="{{ 'accessibility.pagination' | t }}">{{ paginate | default_pagination }}</nav>
-    {% endif %}
-  {% endpaginate %}
-{% endcapture %}
+{% paginate collections by section.settings.collections_per_page %}
+  {% capture body %}
+    <load-more-component class='main-list-collections' data-section-id='{{ section.id }}'>
+      <ul class='main-list-collections__grid grid-ruled grid-ruled--3 list-unstyled' ref='grid'>
+        {%- for collection in collections -%}
+          <li>
+            <a class='main-list-collections__card' href='{{ collection.url }}'>
+              <div
+                class='main-list-collections__media panel panel--fill hover-zoom'
+                style='--ratio: {{ section.settings.ratio }};'
+              >
+                {% render 'image',
+                  image: collection.featured_image,
+                  ratio: section.settings.ratio,
+                  alt: '',
+                  sizes: '(min-width: 990px) 33vw, (min-width: 750px) 50vw, 100vw'
+                %}
+              </div>
+              <span class='main-list-collections__title h4'>
+                <span class='hover-underline'>{{ collection.title }}</span>
+              </span>
+              <span class='main-list-collections__count'>
+                {{- 'collections.facets.product_count' | t: count: collection.all_products_count -}}
+              </span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+      {%- if paginate.pages > 1 -%}
+        {% render 'pagination-progress', paginate: paginate %}
+      {%- endif -%}
+      <p class='visually-hidden' role='status' ref='status'></p>
+    </load-more-component>
+  {% endcapture %}
+  {% render 'section', section: section, children: body %}
+{% endpaginate %}
 
-{% render 'section',
-  section: section,
-  children: children,
-  class: 'main-list-collections',
-  inset: true,
-  padding_top: 'md',
-  padding_bottom: 'md'
-%}
+{% stylesheet %}
+  .main-list-collections__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    height: 100%;
+    padding: var(--panel-inset) var(--panel-inset) var(--gap-xl);
+  }
+
+  .main-list-collections__media {
+    margin-block-end: var(--gap-sm);
+  }
+
+  .main-list-collections__count {
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:names.main_list_collections",
-  "tag": "section"
+  "tag": "section",
+  "class": "main-list-collections-section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "collections_per_page",
+      "label": "t:settings.collections_per_page",
+      "min": 6,
+      "max": 48,
+      "step": 3,
+      "default": 24
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "t:settings.ratio",
+      "options": [
+        { "value": "1", "label": "t:options.ratio.square" },
+        { "value": "3 / 4", "label": "t:options.ratio.portrait" },
+        { "value": "4 / 3", "label": "t:options.ratio.landscape" }
+      ],
+      "default": "3 / 4"
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ]
 }
 {% endschema %}

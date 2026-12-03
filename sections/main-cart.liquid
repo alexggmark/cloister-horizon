@@ -1,57 +1,191 @@
-{% capture children %}
-  <h1>{{ 'cart.title' | t }}</h1>
+<script src='{{ 'quantity-selector.js' | asset_url }}' type='module' fetchpriority='low'></script>
+<script src='{{ 'cart-page.js' | asset_url }}' type='module' fetchpriority='low'></script>
 
-  {% if cart.item_count > 0 %}
-    <form action="{{ routes.cart_url }}" method="post" id="CartForm">
-      <ul class="list-unstyled">
-        {% for item in cart.items %}
-          <li>
-            {% if item.image %}
-              {% render 'image', image: item.image, sizes: '120px' %}
-            {% endif %}
+{%- liquid
+  assign title = 'cart.title' | t
+  assign title_id = 'CartTitle-' | append: section.id
+-%}
 
-            <p><a href="{{ item.url }}">{{ item.product.title }}</a></p>
-            {% unless item.product.has_only_default_variant %}
-              <p>{{ item.variant.title }}</p>
-            {% endunless %}
-            <p>{{ item.final_line_price | money }}</p>
+{% render 'page-header', section: section, title: title, title_id: title_id %}
 
-            <label for="CartQuantity-{{ forloop.index }}">{{ 'cart.quantity' | t }}</label>
-            <input
-              id="CartQuantity-{{ forloop.index }}"
-              type="number"
-              name="updates[]"
-              value="{{ item.quantity }}"
-              min="0"
-            >
-            <a href="{{ item.url_to_remove }}">{{ 'actions.remove' | t }}</a>
-          </li>
-        {% endfor %}
-      </ul>
+{% capture body %}
+  <cart-page-component
+    class='main-cart'
+    data-cart-section-id='{{ section.id }}'
+    data-title-id='{{ title_id }}'
+    data-updated-message='{{ 'cart.updated' | t }}'
+  >
+    <div class='main-cart__content' ref='content'>
+      {%- if cart.item_count > 0 -%}
+        <form
+          id='CartForm'
+          class='main-cart__layout grid-ruled'
+          action='{{ routes.cart_url }}'
+          method='post'
+          on:submit='/submit'
+        >
+          <ul class='main-cart__lines list-unstyled' ref='lines'>
+            {%- for item in cart.items -%}
+              {% render 'cart-line', item: item, name: 'updates[]' %}
+            {%- endfor -%}
+          </ul>
 
-      <p>{{ 'cart.subtotal' | t }}: {{ cart.total_price | money_with_currency }}</p>
+          <div class='main-cart__summary'>
+            <div class='main-cart__summary-inner'>
+              <h2 class='overline'>{{ 'cart.summary' | t }}</h2>
 
-      <button type="submit" name="update">{{ 'actions.update' | t }}</button>
-      <button type="submit" name="checkout">{{ 'actions.checkout' | t }}</button>
-    </form>
-  {% else %}
-    <p>{{ 'cart.empty' | t }}</p>
-    <a href="{{ routes.all_products_collection_url }}">{{ 'actions.continue_shopping' | t }}</a>
-  {% endif %}
+              <div class='main-cart__totals' ref='totals'>
+                {%- for discount in cart.cart_level_discount_applications -%}
+                  <p class='main-cart__row'>
+                    <span>{{ discount.title }}</span>
+                    <span>−{{ discount.total_allocated_amount | money }}</span>
+                  </p>
+                {%- endfor -%}
+                <p class='main-cart__row main-cart__total'>
+                  <span>
+                    {{- 'cart.subtotal' | t }}
+                    <span class='main-cart__count'>({{ 'cart.item_count' | t: count: cart.item_count }})</span>
+                  </span>
+                  <span>{{ cart.total_price | money_with_currency }}</span>
+                </p>
+              </div>
+              <p class='main-cart__taxes'>{{ 'cart.taxes_note' | t }}</p>
+
+              {%- if section.settings.show_note -%}
+                <div class='field'>
+                  <label class='field__label' for='CartNote'>{{ 'cart.note' | t }}</label>
+                  <textarea id='CartNote' class='field__input' name='note' rows='3'>{{ cart.note }}</textarea>
+                </div>
+              {%- endif -%}
+
+              <button class='main-cart__update button-secondary overline' type='submit' name='update'>
+                {{- 'actions.update' | t -}}
+              </button>
+              <button class='button overline' type='submit' name='checkout'>{{ 'actions.checkout' | t }}</button>
+
+              {%- if section.settings.show_dynamic_checkout and additional_checkout_buttons -%}
+                <div class='main-cart__additional'>{{ content_for_additional_checkout_buttons }}</div>
+              {%- endif -%}
+            </div>
+          </div>
+        </form>
+      {%- else -%}
+        <div class='main-cart__empty'>
+          <p class='paragraph--lead'>{{ 'cart.empty' | t }}</p>
+          <a class='button overline' href='{{ routes.all_products_collection_url }}'>
+            {{- 'actions.continue_shopping' | t -}}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+    <p class='visually-hidden' role='status' ref='status'></p>
+  </cart-page-component>
 {% endcapture %}
 
-{% render 'section',
-  section: section,
-  children: children,
-  class: 'main-cart',
-  inset: true,
-  padding_top: 'md',
-  padding_bottom: 'md'
-%}
+{% render 'section', section: section, children: body %}
+
+{% stylesheet %}
+  .main-cart__content[aria-busy='true'] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  /* The cart line snippet reads this for its trailing padding */
+  .main-cart__lines {
+    --drawer-padding: var(--panel-inset);
+  }
+
+  .main-cart__lines > li:last-child {
+    border-block-end: 0;
+  }
+
+  .main-cart__summary-inner {
+    position: sticky;
+    inset-block-start: var(--header-height, 73px);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    padding: var(--gap-xl) var(--content-inset);
+  }
+
+  .main-cart__totals {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+  }
+
+  .main-cart__row {
+    display: flex;
+    gap: var(--gap-md);
+    justify-content: space-between;
+  }
+
+  .main-cart__total {
+    font-size: var(--font-size--lg);
+    line-height: var(--line-height--lg);
+  }
+
+  .main-cart__count,
+  .main-cart__taxes {
+    color: var(--color-foreground-muted);
+  }
+
+  .main-cart__taxes {
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+  }
+
+  .main-cart__update {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .main-cart__update {
+      display: inline-flex;
+    }
+  }
+
+  .main-cart__empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    align-items: flex-start;
+    padding: var(--gap-2xl) var(--content-inset);
+  }
+
+  @media (width >= 990px) {
+    .main-cart__layout {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:names.main_cart",
-  "tag": "section"
+  "tag": "section",
+  "class": "main-cart-section",
+  "settings": [
+    { "type": "checkbox", "id": "show_note", "label": "t:settings.show_cart_note", "default": false },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:settings.show_dynamic_checkout",
+      "info": "t:info.show_dynamic_checkout",
+      "default": true
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ]
 }
 {% endschema %}

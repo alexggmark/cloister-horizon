@@ -13,26 +13,11 @@
     <ul class='featured-blog-posts grid-ruled list-unstyled'>
       {%- for article in blog.articles limit: limit -%}
         <li data-reveal>
-          <a class='blog-post-card' href='{{ article.url }}'>
-            <span class='blog-post-card__meta'>
-              {{- article.published_at | time_tag: '%-d %b %Y' -}}
-              {%- if article.tags.size > 0 %} · {{ article.tags.first }}{% endif -%}
-            </span>
-            <h3 class='blog-post-card__title'><span class='hover-underline'>{{ article.title }}</span></h3>
-            <p class='blog-post-card__excerpt'>
-              {{- article.excerpt_or_content | strip_html | truncatewords: 20 -}}
-            </p>
-            <span class='blog-post-card__more' aria-hidden='true'>{{ 'blog.read_more' | t }}</span>
-          </a>
+          {% render 'blog-post-card', article: article %}
         </li>
       {%- else -%}
         {%- for i in (1..limit) -%}
-          <li>
-            <div class='blog-post-card'>
-              <span class='blog-post-card__meta'>{{ 'now' | date: '%-d %b %Y' }}</span>
-              <h3 class='blog-post-card__title'>{{ 'blog.placeholder_title' | t }}</h3>
-            </div>
-          </li>
+          <li>{% render 'blog-post-card' %}</li>
         {%- endfor -%}
       {%- endfor -%}
     </ul>
@@ -48,48 +33,6 @@
   @media (width >= 750px) {
     .featured-blog-posts {
       --grid-columns: 3;
-    }
-  }
-
-  .blog-post-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-xs);
-    height: 100%;
-    min-height: 18rem;
-    padding: clamp(2rem, 3vw, 2.5rem) var(--content-inset);
-  }
-
-  .blog-post-card__meta {
-    font-size: var(--font-size--xs);
-    line-height: var(--line-height--xs);
-    color: var(--color-foreground-muted);
-  }
-
-  .blog-post-card__title {
-    margin-block-start: var(--gap-xs);
-    font-size: var(--font-size--xl);
-    font-weight: 500;
-    line-height: var(--line-height--xl);
-  }
-
-  .blog-post-card__excerpt {
-    color: var(--color-foreground-muted);
-  }
-
-  .blog-post-card__more {
-    margin-block-start: auto;
-    padding-block-start: var(--gap-xl);
-    transition: color var(--animation-speed-fast) ease;
-  }
-
-  .blog-post-card:hover .blog-post-card__more {
-    color: var(--color-foreground-muted);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .blog-post-card__more {
-      transition: none;
     }
   }
 {% endstylesheet %}

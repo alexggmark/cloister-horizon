@@ -1,10 +1,14 @@
 {% doc %}
   @param {object} item - A cart line item.
+  @param {string} [name] - The quantity input's name, when the line sits in a cart form.
 {% enddoc %}
 
 {%- liquid
   assign title = item.product.title | escape
-  assign meta = item.product.type
+  assign meta = ''
+  if item.product.type != blank
+    assign meta = ' · ' | append: item.product.type
+  endif
   unless item.product.has_only_default_variant
     for option in item.options_with_values
       assign meta = meta | append: ' · ' | append: option.value
@@ -38,17 +42,18 @@
         value: item.quantity,
         variant: item.variant,
         key: item.key,
-        id: quantity_id
+        id: quantity_id,
+        name: name
       %}
-      <button
-        class='cart-line__remove button-unstyled'
-        type='button'
+      <a
+        class='cart-line__remove'
+        href='{{ item.url_to_remove }}'
         data-key='{{ item.key }}'
         aria-label='{{ 'cart.remove_item' | t: title: title }}'
         on:click='/removeLine'
       >
         {{- 'actions.remove' | t -}}
-      </button>
+      </a>
     </div>
   </div>
 </li>

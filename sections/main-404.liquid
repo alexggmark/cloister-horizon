@@ -1,21 +1,79 @@
 {% capture children %}
-  <h1>{{ 'not_found.title' | t }}</h1>
-  <p>{{ 'not_found.text' | t }}</p>
-  <a href="{{ routes.all_products_collection_url }}">{{ 'actions.continue_shopping' | t }}</a>
+  <div class='inset'>
+    <div class='main-404 panel pattern-plus'>
+      <p class='overline'>{{ 'not_found.code' | t }}</p>
+      <h1 class='main-404__title h1'>{{ 'not_found.title' | t }}</h1>
+      <p class='main-404__text paragraph--lead'>{{ 'not_found.text' | t }}</p>
+
+      <form class='main-404__search' action='{{ routes.search_url }}' method='get' role='search'>
+        <input type='hidden' name='type' value='product'>
+        <label class='visually-hidden' for='NotFoundSearch'>{{ 'search.label' | t }}</label>
+        <input
+          id='NotFoundSearch'
+          class='main-404__input field__input'
+          type='search'
+          name='q'
+          placeholder='{{ 'search.placeholder' | t }}'
+        >
+        <button class='button overline' type='submit'>{{ 'actions.search' | t }}</button>
+      </form>
+
+      <a class='button-secondary overline' href='{{ routes.all_products_collection_url }}'>
+        {{- 'actions.continue_shopping' | t -}}
+      </a>
+    </div>
+  </div>
 {% endcapture %}
 
-{% render 'section',
-  section: section,
-  children: children,
-  class: 'main-404',
-  inset: true,
-  padding_top: 'md',
-  padding_bottom: 'md'
-%}
+{% render 'section', section: section, children: children %}
+
+{% stylesheet %}
+  .main-404 {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(420px, 60vh, 640px);
+    padding: var(--content-inset);
+    text-align: center;
+  }
+
+  .main-404__title {
+    max-width: 16ch;
+  }
+
+  .main-404__search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+    justify-content: center;
+    width: min(100%, 28rem);
+  }
+
+  .main-404__input {
+    flex: 1 1 14rem;
+    background-color: var(--color-background);
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
   "name": "t:names.main_404",
-  "tag": "section"
+  "tag": "section",
+  "class": "main-404-section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ]
 }
 {% endschema %}

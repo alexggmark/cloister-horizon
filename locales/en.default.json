@@ -33,7 +33,16 @@
     "name": "Name",
     "post_comment": "Post comment",
     "read_more": "Read →",
-    "placeholder_title": "Your post title"
+    "placeholder_title": "Your post title",
+    "all": "All posts",
+    "by_author": "By {{ author }}",
+    "empty": "There are no posts here yet.",
+    "moderated_note": "Comments are checked before they appear.",
+    "more_posts": "More posts",
+    "newer_post": "Newer post",
+    "older_post": "Older post",
+    "no_comments": "No comments yet.",
+    "tags": "Topics"
   },
   "cart": {
     "empty": "Your cart is empty.",
@@ -42,7 +51,13 @@
     "title": "Cart",
     "remove_item": "Remove {{ title }}",
     "taxes_note": "Shipping and taxes calculated at checkout.",
-    "updated": "Cart updated"
+    "updated": "Cart updated",
+    "summary": "Order summary",
+    "note": "Order note",
+    "item_count": {
+      "one": "{{ count }} item",
+      "other": "{{ count }} items"
+    }
   },
   "collections": {
     "empty": "There are no products in this collection yet.",
@@ -85,6 +100,10 @@
     "page_number": "Page {{ number }}",
     "breadcrumbs": {
       "home": "Shop"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next"
     }
   },
   "gift_card": {
@@ -92,7 +111,9 @@
     "expired": "This gift card has expired.",
     "expires_on": "Expires on {{ date }}",
     "title": "Your {{ shop }} gift card",
-    "use_at_checkout": "Use this code at checkout:"
+    "use_at_checkout": "Use this code at checkout:",
+    "balance": "Balance",
+    "initial_value": "Originally {{ value }}"
   },
   "header": {
     "featured": "Featured",
@@ -100,11 +121,14 @@
   },
   "not_found": {
     "text": "We couldn't find the page you were looking for.",
-    "title": "Page not found"
+    "title": "Page not found",
+    "code": "Error 404"
   },
   "password": {
     "enter": "Enter",
-    "label": "Password"
+    "label": "Password",
+    "opening_soon": "Opening soon",
+    "error": "That password isn’t right. Try again."
   },
   "product": {
     "badges": {
