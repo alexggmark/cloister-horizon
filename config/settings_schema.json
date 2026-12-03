@@ -44,10 +44,11 @@
         "info": "t:info.color_palette",
         "options": [
           { "value": "night", "label": "t:options.color_palette.night" },
-          { "value": "ember", "label": "t:options.color_palette.ember" },
-          { "value": "paper", "label": "t:options.color_palette.paper" },
           { "value": "gallery", "label": "t:options.color_palette.gallery" },
-          { "value": "blush", "label": "t:options.color_palette.blush" },
+          { "value": "paper", "label": "t:options.color_palette.paper" },
+          { "value": "olive", "label": "t:options.color_palette.olive" },
+          { "value": "cobalt", "label": "t:options.color_palette.cobalt" },
+          { "value": "acid", "label": "t:options.color_palette.acid" },
           { "value": "custom", "label": "t:options.color_palette.custom" }
         ],
         "default": "night"
@@ -71,7 +72,7 @@
         "visible_if": "{{ settings.color_palette == 'custom' }}",
         "id": "color_foreground_muted",
         "label": "t:settings.color_foreground_muted",
-        "default": "#808a9a",
+        "default": "#6f7988",
         "info": "t:info.color_foreground_muted"
       },
       {

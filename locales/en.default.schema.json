@@ -96,10 +96,11 @@
   "options": {
     "color_palette": {
       "night": "Night",
-      "ember": "Ember",
-      "paper": "Paper",
       "gallery": "Gallery",
-      "blush": "Blush",
+      "paper": "Paper",
+      "olive": "Olive",
+      "cobalt": "Cobalt",
+      "acid": "Acid",
       "custom": "Custom"
     },
     "accordion_source": {

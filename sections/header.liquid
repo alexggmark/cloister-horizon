@@ -162,6 +162,11 @@
     view-transition-name: site-header;
   }
 
+  /* Solid while a dropdown is open, so the page dimming behind it doesn't show through */
+  .header:has(.header__backdrop[data-open]) .header__bar {
+    background-color: var(--color-background);
+  }
+
   /* View transitions (collection filtering) draw above the page; this keeps the bar above the cards */
   ::view-transition-group(site-header) {
     z-index: 1;
