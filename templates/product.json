@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "breadcrumbs": {
@@ -9,18 +18,20 @@
       "blocks": {
         "media-gallery": {
           "type": "_product-media-gallery",
-          "static": true
+          "static": true,
+          "settings": {}
         },
         "details": {
           "type": "_product-details",
           "static": true,
+          "settings": {},
           "blocks": {
             "intro": {
               "type": "group",
               "settings": {
                 "direction": "column",
-                "gap": "md",
-                "alignment": "start"
+                "alignment": "start",
+                "gap": "md"
               },
               "blocks": {
                 "badges": {
@@ -30,7 +41,8 @@
                   }
                 },
                 "title": {
-                  "type": "product-title"
+                  "type": "product-title",
+                  "settings": {}
                 },
                 "rating": {
                   "type": "product-rating",
@@ -45,23 +57,33 @@
                   }
                 },
                 "description": {
-                  "type": "product-description"
+                  "type": "product-description",
+                  "settings": {}
                 },
                 "highlights": {
-                  "type": "product-highlights"
+                  "type": "product-highlights",
+                  "settings": {}
                 }
               },
-              "block_order": ["badges", "title", "rating", "price", "description", "highlights"]
+              "block_order": [
+                "badges",
+                "title",
+                "rating",
+                "price",
+                "description",
+                "highlights"
+              ]
             },
             "variant-picker": {
-              "type": "variant-picker"
+              "type": "variant-picker",
+              "settings": {}
             },
             "buy": {
               "type": "group",
               "settings": {
                 "direction": "column",
-                "gap": "md",
-                "alignment": "stretch"
+                "alignment": "stretch",
+                "gap": "md"
               },
               "blocks": {
                 "buy-buttons": {
@@ -96,13 +118,21 @@
                       }
                     }
                   },
-                  "block_order": ["repairs", "delivery", "returns"]
+                  "block_order": [
+                    "repairs",
+                    "delivery",
+                    "returns"
+                  ]
                 }
               },
-              "block_order": ["buy-buttons", "perks"]
+              "block_order": [
+                "buy-buttons",
+                "perks"
+              ]
             },
             "accordion": {
               "type": "accordion",
+              "settings": {},
               "blocks": {
                 "details": {
                   "type": "_accordion-row",
@@ -135,10 +165,20 @@
                   }
                 }
               },
-              "block_order": ["details", "materials", "delivery", "repairs"]
+              "block_order": [
+                "details",
+                "materials",
+                "delivery",
+                "repairs"
+              ]
             }
           },
-          "block_order": ["intro", "variant-picker", "buy", "accordion"]
+          "block_order": [
+            "intro",
+            "variant-picker",
+            "buy",
+            "accordion"
+          ]
         }
       },
       "settings": {}
@@ -149,6 +189,7 @@
         "header": {
           "type": "_section-header",
           "static": true,
+          "settings": {},
           "blocks": {
             "badge": {
               "type": "badge",
@@ -164,7 +205,10 @@
               }
             }
           },
-          "block_order": ["badge", "heading"]
+          "block_order": [
+            "badge",
+            "heading"
+          ]
         }
       },
       "settings": {}
@@ -188,12 +232,13 @@
         "text": {
           "type": "text",
           "settings": {
-            "style": "lead",
-            "text": "<p>Every piece comes with free repairs. Send it back with a torn pocket or a broken stud and it comes home mended and ready for another decade.</p>"
+            "text": "<p>Every piece comes with free repairs. Send it back with a torn pocket or a broken stud and it comes home mended and ready for another decade.</p>",
+            "style": "lead"
           }
         },
         "points": {
           "type": "feature-list",
+          "settings": {},
           "blocks": {
             "rewaxing": {
               "type": "_feature-list-item",
@@ -210,7 +255,10 @@
               }
             }
           },
-          "block_order": ["rewaxing", "postage"]
+          "block_order": [
+            "rewaxing",
+            "postage"
+          ]
         },
         "button": {
           "type": "button",
@@ -220,7 +268,13 @@
           }
         }
       },
-      "block_order": ["badge", "heading", "text", "points", "button"],
+      "block_order": [
+        "badge",
+        "heading",
+        "text",
+        "points",
+        "button"
+      ],
       "settings": {
         "media_source": "image",
         "media_position": "start"
@@ -243,10 +297,15 @@
           }
         },
         "fit-note": {
-          "type": "product-fit-note"
+          "type": "product-fit-note",
+          "settings": {}
         }
       },
-      "block_order": ["badge", "heading", "fit-note"],
+      "block_order": [
+        "badge",
+        "heading",
+        "fit-note"
+      ],
       "settings": {
         "media_source": "size_chart",
         "media_position": "end"
@@ -258,6 +317,7 @@
         "header": {
           "type": "_section-header",
           "static": true,
+          "settings": {},
           "blocks": {
             "badge": {
               "type": "badge",
@@ -266,10 +326,14 @@
               }
             },
             "summary": {
-              "type": "review-summary"
+              "type": "review-summary",
+              "settings": {}
             }
           },
-          "block_order": ["badge", "summary"]
+          "block_order": [
+            "badge",
+            "summary"
+          ]
         }
       },
       "settings": {}
@@ -280,6 +344,7 @@
         "header": {
           "type": "_section-header",
           "static": true,
+          "settings": {},
           "blocks": {
             "badge": {
               "type": "badge",
@@ -295,11 +360,15 @@
               }
             }
           },
-          "block_order": ["badge", "heading"]
+          "block_order": [
+            "badge",
+            "heading"
+          ]
         },
         "product-card": {
           "type": "_product-card",
-          "static": true
+          "static": true,
+          "settings": {}
         }
       },
       "settings": {

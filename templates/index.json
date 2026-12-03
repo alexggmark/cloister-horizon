@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -8,17 +17,19 @@
           "settings": {
             "label": "New season",
             "style": "subtle"
-          }
+          },
+          "blocks": {}
         },
         "heading": {
           "type": "heading",
           "settings": {
-            "heading": "Made to last. Made to be worn.",
-            "heading_aside": "",
+            "heading": "Made to last.",
+            "heading_aside": "Made to be worn.",
             "size": "display",
             "width": "normal",
             "tag": "h1"
-          }
+          },
+          "blocks": {}
         },
         "text": {
           "type": "text",
@@ -26,7 +37,8 @@
             "text": "<p>Outerwear in honest materials, made in small batches and repaired for free for as long as you own it.</p>",
             "style": "lead",
             "width": "normal"
-          }
+          },
+          "blocks": {}
         },
         "buttons": {
           "type": "group",
@@ -42,37 +54,55 @@
               "settings": {
                 "label": "Shop now",
                 "link": "shopify://collections/all",
-                "style": "button"
-              }
+                "style": "button",
+                "show_arrow": false
+              },
+              "blocks": {}
             },
             "secondary": {
               "type": "button",
               "settings": {
                 "label": "Learn more",
                 "link": "shopify://pages/about",
-                "style": "button-secondary"
-              }
+                "style": "button-secondary",
+                "show_arrow": false
+              },
+              "blocks": {}
             }
           },
-          "block_order": ["primary", "secondary"]
+          "block_order": [
+            "primary",
+            "secondary"
+          ]
         }
       },
-      "block_order": ["badge", "heading", "text", "buttons"],
+      "block_order": [
+        "badge",
+        "heading",
+        "text",
+        "buttons"
+      ],
       "settings": {
         "image": "shopify://shop_images/cloister-gradient-11.jpg",
-        "media_position": "end"
+        "media_position": "end",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "collection-links": {
       "type": "collection-links",
       "settings": {
-        "menu": "collection-links"
+        "menu": "collection-links",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "spacer-1": {
       "type": "spacer",
       "settings": {
-        "size": "md"
+        "size": "md",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "mission": {
@@ -83,7 +113,8 @@
           "settings": {
             "label": "Our mission",
             "style": "subtle"
-          }
+          },
+          "blocks": {}
         },
         "heading": {
           "type": "heading",
@@ -93,10 +124,14 @@
             "size": "h2",
             "width": "wide",
             "tag": "h2"
-          }
+          },
+          "blocks": {}
         }
       },
-      "block_order": ["badge", "heading"],
+      "block_order": [
+        "badge",
+        "heading"
+      ],
       "settings": {
         "alignment": "start",
         "section_width": "page-width",
@@ -113,36 +148,51 @@
           "settings": {
             "value": "38,000+",
             "label": "Customers in 40 countries"
-          }
+          },
+          "blocks": {}
         },
         "fibres": {
           "type": "_stat",
           "settings": {
             "value": "100%",
             "label": "Natural or recycled fibres"
-          }
+          },
+          "blocks": {}
         },
         "repairs": {
           "type": "_stat",
           "settings": {
             "value": "6,200",
             "label": "Garments repaired for free"
-          }
+          },
+          "blocks": {}
         },
         "rating": {
           "type": "_stat",
           "settings": {
             "value": "4.9",
             "label": "Average rating from 2,100 reviews"
-          }
+          },
+          "blocks": {}
         }
       },
-      "block_order": ["customers", "fibres", "repairs", "rating"]
+      "block_order": [
+        "customers",
+        "fibres",
+        "repairs",
+        "rating"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "divider": true
+      }
     },
     "spacer-2": {
       "type": "spacer",
       "settings": {
-        "size": "md"
+        "size": "md",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "new-arrivals": {
@@ -151,13 +201,15 @@
         "header": {
           "type": "_section-header",
           "static": true,
+          "settings": {},
           "blocks": {
             "badge": {
               "type": "badge",
               "settings": {
                 "label": "New arrivals",
                 "style": "subtle"
-              }
+              },
+              "blocks": {}
             },
             "heading": {
               "type": "heading",
@@ -167,19 +219,25 @@
                 "size": "h2",
                 "width": "normal",
                 "tag": "h2"
-              }
+              },
+              "blocks": {}
             },
             "button": {
               "type": "button",
               "settings": {
                 "label": "View all",
-                "show_arrow": true,
                 "link": "shopify://collections/all",
-                "style": "button-secondary"
-              }
+                "style": "button-secondary",
+                "show_arrow": true
+              },
+              "blocks": {}
             }
           },
-          "block_order": ["badge", "heading", "button"]
+          "block_order": [
+            "badge",
+            "heading",
+            "button"
+          ]
         },
         "product-card": {
           "type": "_product-card",
@@ -188,7 +246,8 @@
             "show_meta": true,
             "show_badges": true,
             "show_rating": false
-          }
+          },
+          "blocks": {}
         }
       },
       "settings": {
@@ -207,7 +266,8 @@
           "settings": {
             "label": "Bestseller",
             "style": "subtle"
-          }
+          },
+          "blocks": {}
         },
         "heading": {
           "type": "heading",
@@ -217,47 +277,101 @@
             "size": "h2",
             "width": "normal",
             "tag": "h2"
-          }
+          },
+          "blocks": {}
         },
         "price": {
           "type": "price",
-          "settings": {}
+          "settings": {
+            "size": "large"
+          },
+          "blocks": {}
         },
         "button": {
           "type": "button",
           "settings": {
             "label": "Shop the jacket",
             "link": "shopify://products/field-jacket",
-            "style": "button"
-          }
+            "style": "button",
+            "show_arrow": false
+          },
+          "blocks": {}
         }
       },
-      "block_order": ["badge", "heading", "price", "button"],
+      "block_order": [
+        "badge",
+        "heading",
+        "price",
+        "button"
+      ],
       "settings": {
+        "media_source": "image",
         "image": "shopify://shop_images/cloister-gradient-17.jpg",
         "product": "field-jacket",
-        "media_position": "end"
+        "media_position": "end",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "spacer-3": {
       "type": "spacer",
       "settings": {
-        "size": "md"
+        "size": "md",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "steps": {
       "type": "steps",
       "blocks": {
+        "sourced": {
+          "type": "_step",
+          "settings": {
+            "title": "Sourced",
+            "text": "<p>Organic cotton, British wool and recycled nylon, from mills we've visited ourselves.</p>",
+            "image": "shopify://shop_images/cloister-gradient-13.jpg"
+          },
+          "blocks": {}
+        },
+        "made": {
+          "type": "_step",
+          "settings": {
+            "title": "Made",
+            "text": "<p>Cut and sewn in small batches by family-run workshops in Portugal and Scotland.</p>",
+            "image": "shopify://shop_images/cloister-gradient-18.jpg"
+          },
+          "blocks": {}
+        },
+        "worn": {
+          "type": "_step",
+          "settings": {
+            "title": "Worn",
+            "text": "<p>Built to soften, fade and fit better with every wear, never to fall apart.</p>",
+            "image": "shopify://shop_images/cloister-gradient-19.jpg"
+          },
+          "blocks": {}
+        },
+        "repaired": {
+          "type": "_step",
+          "settings": {
+            "title": "Repaired",
+            "text": "<p>Rips, broken zips, worn cuffs: send it back and we'll fix it, free, for life.</p>",
+            "image": "shopify://shop_images/cloister-gradient-14.jpg"
+          },
+          "blocks": {}
+        },
         "header": {
           "type": "_section-header",
           "static": true,
+          "settings": {},
           "blocks": {
             "badge": {
               "type": "badge",
               "settings": {
                 "label": "How it's made",
                 "style": "subtle"
-              }
+              },
+              "blocks": {}
             },
             "heading": {
               "type": "heading",
@@ -267,47 +381,26 @@
                 "size": "h2",
                 "width": "normal",
                 "tag": "h2"
-              }
+              },
+              "blocks": {}
             }
           },
-          "block_order": ["badge", "heading"]
-        },
-        "sourced": {
-          "type": "_step",
-          "settings": {
-            "title": "Sourced",
-            "text": "<p>Organic cotton, British wool and recycled nylon, from mills we've visited ourselves.</p>",
-            "image": "shopify://shop_images/cloister-gradient-13.jpg"
-          }
-        },
-        "made": {
-          "type": "_step",
-          "settings": {
-            "title": "Made",
-            "text": "<p>Cut and sewn in small batches by family-run workshops in Portugal and Scotland.</p>",
-            "image": "shopify://shop_images/cloister-gradient-18.jpg"
-          }
-        },
-        "worn": {
-          "type": "_step",
-          "settings": {
-            "title": "Worn",
-            "text": "<p>Built to soften, fade and fit better with every wear, never to fall apart.</p>",
-            "image": "shopify://shop_images/cloister-gradient-19.jpg"
-          }
-        },
-        "repaired": {
-          "type": "_step",
-          "settings": {
-            "title": "Repaired",
-            "text": "<p>Rips, broken zips, worn cuffs: send it back and we'll fix it, free, for life.</p>",
-            "image": "shopify://shop_images/cloister-gradient-14.jpg"
-          }
+          "block_order": [
+            "badge",
+            "heading"
+          ]
         }
       },
-      "block_order": ["sourced", "made", "worn", "repaired"],
+      "block_order": [
+        "sourced",
+        "made",
+        "worn",
+        "repaired"
+      ],
       "settings": {
-        "duration": 6
+        "duration": 6,
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "testimonial": {
@@ -316,14 +409,18 @@
         "quote": {
           "type": "testimonial",
           "settings": {
+            "review": "",
             "quote": "The first jacket I've owned that looks better after three winters than it did out of the box.",
             "author": "Sam R.",
             "role": "Verified buyer · Field Jacket",
             "rating": 5
-          }
+          },
+          "blocks": {}
         }
       },
-      "block_order": ["quote"],
+      "block_order": [
+        "quote"
+      ],
       "settings": {
         "alignment": "start",
         "section_width": "page-width",
@@ -340,7 +437,8 @@
           "settings": {
             "label": "About us",
             "style": "subtle"
-          }
+          },
+          "blocks": {}
         },
         "heading": {
           "type": "heading",
@@ -350,7 +448,8 @@
             "size": "h2",
             "width": "normal",
             "tag": "h2"
-          }
+          },
+          "blocks": {}
         },
         "text": {
           "type": "text",
@@ -358,47 +457,68 @@
             "text": "<p>Cloister Horizon began in 2019 with one waxed jacket and a promise to fix anything we make. We're still small, still independent, and we still answer every email ourselves.</p>",
             "style": "lead",
             "width": "normal"
-          }
+          },
+          "blocks": {}
         },
         "points": {
           "type": "feature-list",
+          "settings": {},
           "blocks": {
             "independent": {
               "type": "_feature-list-item",
               "settings": {
                 "title": "Independent",
                 "text": "No investors, no shortcuts."
-              }
+              },
+              "blocks": {}
             },
             "shipping": {
               "type": "_feature-list-item",
               "settings": {
                 "title": "Carbon-neutral shipping",
                 "text": "On every order, offset and tracked."
-              }
+              },
+              "blocks": {}
             }
           },
-          "block_order": ["independent", "shipping"]
+          "block_order": [
+            "independent",
+            "shipping"
+          ]
         },
         "button": {
           "type": "button",
           "settings": {
             "label": "Read our story",
             "link": "shopify://pages/about",
-            "style": "button-secondary"
-          }
+            "style": "button-secondary",
+            "show_arrow": false
+          },
+          "blocks": {}
         }
       },
-      "block_order": ["badge", "heading", "text", "points", "button"],
+      "block_order": [
+        "badge",
+        "heading",
+        "text",
+        "points",
+        "button"
+      ],
       "settings": {
+        "media_source": "image",
         "image": "shopify://shop_images/cloister-gradient-15.jpg",
-        "media_position": "start"
+        "product": "",
+        "media_position": "start",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "spacer-4": {
       "type": "spacer",
       "settings": {
-        "size": "md"
+        "size": "md",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "journal": {
@@ -407,13 +527,15 @@
         "header": {
           "type": "_section-header",
           "static": true,
+          "settings": {},
           "blocks": {
             "badge": {
               "type": "badge",
               "settings": {
                 "label": "Journal",
                 "style": "subtle"
-              }
+              },
+              "blocks": {}
             },
             "heading": {
               "type": "heading",
@@ -423,24 +545,32 @@
                 "size": "h2",
                 "width": "normal",
                 "tag": "h2"
-              }
+              },
+              "blocks": {}
             },
             "button": {
               "type": "button",
               "settings": {
                 "label": "Read the journal",
-                "show_arrow": true,
                 "link": "shopify://blogs/news",
-                "style": "button-secondary"
-              }
+                "style": "button-secondary",
+                "show_arrow": true
+              },
+              "blocks": {}
             }
           },
-          "block_order": ["badge", "heading", "button"]
+          "block_order": [
+            "badge",
+            "heading",
+            "button"
+          ]
         }
       },
       "settings": {
         "blog": "news",
-        "limit": 3
+        "limit": 3,
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "newsletter": {
@@ -463,19 +593,26 @@
                 "size": "h3",
                 "width": "normal",
                 "tag": "h2"
-              }
+              },
+              "blocks": {}
             },
             "signup": {
               "type": "email-signup",
               "settings": {
                 "button_label": "Subscribe"
-              }
+              },
+              "blocks": {}
             }
           },
-          "block_order": ["heading", "signup"]
+          "block_order": [
+            "heading",
+            "signup"
+          ]
         }
       },
-      "block_order": ["row"],
+      "block_order": [
+        "row"
+      ],
       "settings": {
         "alignment": "start",
         "section_width": "page-width",
@@ -487,7 +624,9 @@
     "spacer-5": {
       "type": "spacer",
       "settings": {
-        "size": "md"
+        "size": "md",
+        "section_width": "page-width",
+        "divider": true
       }
     },
     "cta": {
@@ -501,7 +640,8 @@
             "size": "h1",
             "width": "full",
             "tag": "h2"
-          }
+          },
+          "blocks": {}
         },
         "buttons": {
           "type": "group",
@@ -517,22 +657,36 @@
               "settings": {
                 "label": "Our story",
                 "link": "shopify://pages/about",
-                "style": "button-secondary"
-              }
+                "style": "button-secondary",
+                "show_arrow": false
+              },
+              "blocks": {}
             },
             "primary": {
               "type": "button",
               "settings": {
                 "label": "Shop all",
                 "link": "shopify://collections/all",
-                "style": "button"
-              }
+                "style": "button",
+                "show_arrow": false
+              },
+              "blocks": {}
             }
           },
-          "block_order": ["secondary", "primary"]
+          "block_order": [
+            "secondary",
+            "primary"
+          ]
         }
       },
-      "block_order": ["heading", "buttons"]
+      "block_order": [
+        "heading",
+        "buttons"
+      ],
+      "settings": {
+        "section_width": "page-width",
+        "divider": true
+      }
     }
   },
   "order": [

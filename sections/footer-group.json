@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "footer",
   "name": "t:names.footer_group",
@@ -5,13 +14,41 @@
     "footer": {
       "type": "footer",
       "blocks": {
-        "shop": { "type": "_footer-menu", "settings": { "menu": "footer-shop" } },
-        "help": { "type": "_footer-menu", "settings": { "menu": "footer-help" } },
-        "company": { "type": "_footer-menu", "settings": { "menu": "footer-company" } }
+        "shop": {
+          "type": "_footer-menu",
+          "settings": {
+            "menu": "footer-shop"
+          },
+          "blocks": {}
+        },
+        "help": {
+          "type": "_footer-menu",
+          "settings": {
+            "menu": "footer-help"
+          },
+          "blocks": {}
+        },
+        "company": {
+          "type": "_footer-menu",
+          "settings": {
+            "menu": "footer-company"
+          },
+          "blocks": {}
+        }
       },
-      "block_order": ["shop", "help", "company"],
-      "settings": { "legal_menu": "footer-legal", "show_payment_icons": false }
+      "block_order": [
+        "shop",
+        "help",
+        "company"
+      ],
+      "settings": {
+        "legal_menu": "footer-legal",
+        "show_payment_icons": false,
+        "logo_width": 224
+      }
     }
   },
-  "order": ["footer"]
+  "order": [
+    "footer"
+  ]
 }
