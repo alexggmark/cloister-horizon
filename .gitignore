@@ -18,3 +18,14 @@ release
 
 ## Local listings
 listings/
+
+## Local design prototypes
+/design/
+
+## Claude instructions and working notes (local only)
+/AGENTS.md
+/CLAUDE.md
+/PLAN.md
+/BUILD.md
+/BUILD_PROGRESS.md
+.claude/

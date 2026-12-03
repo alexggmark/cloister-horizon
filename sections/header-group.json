@@ -1,0 +1,8 @@
+{
+  "type": "header",
+  "name": "t:names.header_group",
+  "sections": {
+    "header": { "type": "header", "settings": { "menu": "main-menu" } }
+  },
+  "order": ["header"]
+}

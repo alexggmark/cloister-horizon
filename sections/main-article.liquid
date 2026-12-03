@@ -1,0 +1,75 @@
+{% capture children %}
+  <article>
+    {% if article.image %}
+      {% render 'image', image: article.image, loading: 'eager' %}
+    {% endif %}
+
+    <h1>{{ article.title }}</h1>
+    <p>
+      {{ article.published_at | time_tag: format: 'date' }}
+      &middot;
+      {{ article.author }}
+    </p>
+
+    <div class="rte">{{ article.content }}</div>
+  </article>
+
+  {% if blog.comments_enabled? %}
+    <section id="comments" aria-labelledby="comments-heading">
+      <h2 id="comments-heading">{{ 'blog.comments' | t }}</h2>
+
+      {% paginate article.comments by 20 %}
+        {% for comment in article.comments %}
+          <article>
+            <p>{{ comment.author }} &middot; {{ comment.created_at | time_tag: format: 'date' }}</p>
+            <div class="rte">{{ comment.content }}</div>
+          </article>
+        {% endfor %}
+
+        {% if paginate.pages > 1 %}
+          <nav aria-label="{{ 'accessibility.pagination' | t }}">
+            {{ paginate | default_pagination: anchor: 'comments' }}
+          </nav>
+        {% endif %}
+      {% endpaginate %}
+
+      {% form 'new_comment', article %}
+        <h3>{{ 'blog.leave_comment' | t }}</h3>
+        {{ form.errors | default_errors }}
+
+        {% if form.posted_successfully? %}
+          <p role="status">
+            {%- if blog.moderated? -%}
+              {{ 'blog.comment_awaiting_moderation' | t }}
+            {%- else -%}
+              {{ 'blog.comment_posted' | t }}
+            {%- endif -%}
+          </p>
+        {% endif %}
+
+        <p>
+          <label for="CommentAuthor">{{ 'blog.name' | t }}</label>
+          <input id="CommentAuthor" type="text" name="comment[author]" value="{{ form.author }}" autocomplete="name" required>
+        </p>
+        <p>
+          <label for="CommentEmail">{{ 'blog.email' | t }}</label>
+          <input id="CommentEmail" type="email" name="comment[email]" value="{{ form.email }}" autocomplete="email" required>
+        </p>
+        <p>
+          <label for="CommentBody">{{ 'blog.comment' | t }}</label>
+          <textarea id="CommentBody" name="comment[body]" rows="5" required>{{ form.body }}</textarea>
+        </p>
+        <button type="submit">{{ 'blog.post_comment' | t }}</button>
+      {% endform %}
+    </section>
+  {% endif %}
+{% endcapture %}
+
+{% render 'section', children: children, class: 'main-article' %}
+
+{% schema %}
+{
+  "name": "t:names.main_article",
+  "tag": "section"
+}
+{% endschema %}

@@ -1,0 +1,89 @@
+{% capture children %}
+  <header class="header">
+    <a class="header__logo" href="{{ routes.root_url }}">{{ shop.name }}</a>
+
+    {% if section.settings.menu.links.size > 0 %}
+      <nav class="header__menu" aria-label="{{ section.settings.menu.title | escape }}">
+        <ul class="list-unstyled">
+          {% for link in section.settings.menu.links %}
+            <li>
+              <a
+                href="{{ link.url }}"
+                {% if link.current %}
+                  aria-current="page"
+                {% endif %}
+              >
+                {{- link.title -}}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+
+    <div class="header__actions">
+      {% if shop.customer_accounts_enabled %}
+        <a href="{{ routes.account_url }}">
+          {{ 'icon-account.svg' | inline_asset_content }}
+          <span class="visually-hidden">{{ 'accessibility.account' | t }}</span>
+        </a>
+      {% endif %}
+
+      <a href="{{ routes.cart_url }}">
+        {{ 'icon-cart.svg' | inline_asset_content }}
+        <span class="visually-hidden">
+          {{- 'accessibility.cart_count' | t: count: cart.item_count -}}
+        </span>
+        {% if cart.item_count > 0 %}
+          <span aria-hidden="true">{{ cart.item_count }}</span>
+        {% endif %}
+      </a>
+    </div>
+  </header>
+{% endcapture %}
+
+{% render 'section', children: children, class: 'header-section' %}
+
+{% stylesheet %}
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header__logo {
+    text-decoration: none;
+  }
+
+  .header__menu ul,
+  .header__actions {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .header__actions a {
+    display: flex;
+    gap: 0.25rem;
+    align-items: center;
+    text-decoration: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.header",
+  "tag": "div",
+  "enabled_on": { "groups": ["header"] },
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:settings.menu",
+      "default": "main-menu"
+    }
+  ]
+}
+{% endschema %}

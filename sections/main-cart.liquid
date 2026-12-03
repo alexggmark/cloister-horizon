@@ -1,0 +1,50 @@
+{% capture children %}
+  <h1>{{ 'cart.title' | t }}</h1>
+
+  {% if cart.item_count > 0 %}
+    <form action="{{ routes.cart_url }}" method="post" id="CartForm">
+      <ul class="list-unstyled">
+        {% for item in cart.items %}
+          <li>
+            {% if item.image %}
+              {% render 'image', image: item.image, sizes: '120px' %}
+            {% endif %}
+
+            <p><a href="{{ item.url }}">{{ item.product.title }}</a></p>
+            {% unless item.product.has_only_default_variant %}
+              <p>{{ item.variant.title }}</p>
+            {% endunless %}
+            <p>{{ item.final_line_price | money }}</p>
+
+            <label for="CartQuantity-{{ forloop.index }}">{{ 'cart.quantity' | t }}</label>
+            <input
+              id="CartQuantity-{{ forloop.index }}"
+              type="number"
+              name="updates[]"
+              value="{{ item.quantity }}"
+              min="0"
+            >
+            <a href="{{ item.url_to_remove }}">{{ 'actions.remove' | t }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <p>{{ 'cart.subtotal' | t }}: {{ cart.total_price | money_with_currency }}</p>
+
+      <button type="submit" name="update">{{ 'actions.update' | t }}</button>
+      <button type="submit" name="checkout">{{ 'actions.checkout' | t }}</button>
+    </form>
+  {% else %}
+    <p>{{ 'cart.empty' | t }}</p>
+    <a href="{{ routes.all_products_collection_url }}">{{ 'actions.continue_shopping' | t }}</a>
+  {% endif %}
+{% endcapture %}
+
+{% render 'section', children: children, class: 'main-cart' %}
+
+{% schema %}
+{
+  "name": "t:names.main_cart",
+  "tag": "section"
+}
+{% endschema %}

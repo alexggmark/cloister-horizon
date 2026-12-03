@@ -1,0 +1,34 @@
+{% capture children %}
+  <h1>{{ collection.title }}</h1>
+
+  {% paginate collection.products by 24 %}
+    {% if collection.products.size > 0 %}
+      <ul class="list-unstyled">
+        {% for product in collection.products %}
+          <li>
+            {% if product.featured_image %}
+              {% render 'image', image: product.featured_image, sizes: '(min-width: 750px) 25vw, 50vw' %}
+            {% endif %}
+            <p><a href="{{ product.url }}">{{ product.title }}</a></p>
+            <p>{{ product.price | money }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>{{ 'collections.empty' | t }}</p>
+    {% endif %}
+
+    {% if paginate.pages > 1 %}
+      <nav aria-label="{{ 'accessibility.pagination' | t }}">{{ paginate | default_pagination }}</nav>
+    {% endif %}
+  {% endpaginate %}
+{% endcapture %}
+
+{% render 'section', children: children, class: 'main-collection' %}
+
+{% schema %}
+{
+  "name": "t:names.main_collection",
+  "tag": "section"
+}
+{% endschema %}

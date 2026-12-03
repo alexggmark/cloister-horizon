@@ -1,0 +1,68 @@
+{% capture children %}
+  <footer class="footer">
+    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+
+    {% if section.settings.menu.links.size > 0 %}
+      <nav aria-label="{{ section.settings.menu.title | escape }}">
+        <ul class="footer__menu list-unstyled">
+          {% for link in section.settings.menu.links %}
+            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+
+    {% if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 %}
+      <ul class="footer__payment list-unstyled">
+        {% for type in shop.enabled_payment_types %}
+          <li>{{ type | payment_type_svg_tag }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </footer>
+{% endcapture %}
+
+{% render 'section', children: children, class: 'footer-section' %}
+
+{% stylesheet %}
+  .footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer__menu,
+  .footer__payment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .footer__payment svg {
+    width: 38px; /* native payment icon width */
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.footer",
+  "tag": "div",
+  "enabled_on": { "groups": ["footer"] },
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "t:settings.menu",
+      "default": "footer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "t:settings.show_payment_icons",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

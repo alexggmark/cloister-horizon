@@ -1,24 +1,11 @@
-# Contributing to Skeleton Theme
+# Contributing
 
-## How to contribute
+1. Work on a branch from `development`.
+2. Run `npm install` once, then `npm run dev` to preview on the dev store.
+3. Before pushing, run `npm test`. It must pass: formatting, linting, type checking and Theme Check.
+4. `.theme-check.yml` extends `theme-check:recommended` with no overrides. Fix the code, not the
+   config.
+5. Never push to or publish the live theme.
 
-We ❤️ pull requests. If you'd like to fix a bug, contribute a feature, or just correct a typo, feel free to do so, as long as you follow our [Code of Conduct](./CODE_OF_CONDUCT.md).
-
-If you're thinking of adding a new feature or proposing a new pattern across the theme, please consider opening an issue first. This will allow us to discuss your idea, ensure it aligns with the project's direction, and potentially save you some time.
-
-For your contribution to be accepted, you'll need to sign the [Shopify Contributor License Agreement (CLA)](https://cla.shopify.com/).
-
-## Standards
-
-* This codebase must be minimalist, not a fully featured theme.
-* This theme must provide a common foundational starting point for most developers.
-* Do not include or reference legacy or non-recommended features.
-* All changes must preserve the principles defined in the README.
-
-## Steps to contribute
-
-1. Fork the repository: [https://github.com/Shopify/skeleton-theme/fork](https://github.com/Shopify/skeleton-theme/fork)
-2. Create your feature branch: `git checkout -b my-new-feature`
-3. Commit your changes: `git commit -am 'Add some feature'`
-4. Push to your branch: `git push origin my-new-feature`
-5. Create a new Pull Request
+Code from other themes (including Shopify's Horizon and Dawn) must not be copied into this
+repository. Learn the pattern, then write it fresh.

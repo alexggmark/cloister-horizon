@@ -1,0 +1,35 @@
+{% capture children %}
+  <h1>{{ blog.title }}</h1>
+
+  {% paginate blog.articles by 12 %}
+    <ul class="list-unstyled">
+      {% for article in blog.articles %}
+        <li>
+          <article>
+            {% if article.image %}
+              {% render 'image', image: article.image, sizes: '(min-width: 750px) 33vw, 100vw' %}
+            {% endif %}
+            <h2><a href="{{ article.url }}">{{ article.title }}</a></h2>
+            <p>{{ article.published_at | time_tag: format: 'date' }}</p>
+            {% if article.excerpt != blank %}
+              <div class="rte">{{ article.excerpt }}</div>
+            {% endif %}
+          </article>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if paginate.pages > 1 %}
+      <nav aria-label="{{ 'accessibility.pagination' | t }}">{{ paginate | default_pagination }}</nav>
+    {% endif %}
+  {% endpaginate %}
+{% endcapture %}
+
+{% render 'section', children: children, class: 'main-blog' %}
+
+{% schema %}
+{
+  "name": "t:names.main_blog",
+  "tag": "section"
+}
+{% endschema %}

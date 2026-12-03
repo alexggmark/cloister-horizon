@@ -1,0 +1,29 @@
+{% capture children %}
+  <h1>{{ 'collections.title' | t }}</h1>
+
+  {% paginate collections by 24 %}
+    <ul class="list-unstyled">
+      {% for collection in collections %}
+        <li>
+          {% if collection.featured_image %}
+            {% render 'image', image: collection.featured_image, sizes: '(min-width: 750px) 33vw, 100vw' %}
+          {% endif %}
+          <p><a href="{{ collection.url }}">{{ collection.title }}</a></p>
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if paginate.pages > 1 %}
+      <nav aria-label="{{ 'accessibility.pagination' | t }}">{{ paginate | default_pagination }}</nav>
+    {% endif %}
+  {% endpaginate %}
+{% endcapture %}
+
+{% render 'section', children: children, class: 'main-list-collections' %}
+
+{% schema %}
+{
+  "name": "t:names.main_list_collections",
+  "tag": "section"
+}
+{% endschema %}

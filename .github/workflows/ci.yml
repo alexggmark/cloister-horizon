@@ -1,5 +1,6 @@
 name: CI
-on: [push]
+on: [push, pull_request]
+
 jobs:
   theme-check:
     name: Theme Check
@@ -10,3 +11,17 @@ jobs:
         uses: shopify/theme-check-action@v2
         with:
           token: ${{ github.token }}
+
+  lint:
+    name: Format, lint and type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck

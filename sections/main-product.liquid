@@ -1,0 +1,63 @@
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+
+{% capture children %}
+  {% for media in product.media %}
+    {% if media.preview_image %}
+      {% liquid
+        assign loading = 'lazy'
+        if forloop.first
+          assign loading = 'eager'
+        endif
+      %}
+      {% render 'image', image: media.preview_image, sizes: '(min-width: 900px) 50vw, 100vw', loading: loading %}
+    {% endif %}
+  {% endfor %}
+
+  <h1>{{ product.title }}</h1>
+  <p>{{ current_variant.price | money }}</p>
+  <div class="rte">{{ product.description }}</div>
+
+  {% form 'product', product %}
+    {% unless product.has_only_default_variant %}
+      <label for="ProductVariant-{{ section.id }}">{{ 'product.option' | t }}</label>
+      <select id="ProductVariant-{{ section.id }}" name="id">
+        {% for variant in product.variants %}
+          <option
+            value="{{ variant.id }}"
+            {% if variant == current_variant %}
+              selected
+            {% endif %}
+            {% unless variant.available %}
+              disabled
+            {% endunless %}
+          >
+            {{ variant.title }} &ndash; {{ variant.price | money }}
+          </option>
+        {% endfor %}
+      </select>
+    {% else %}
+      <input type="hidden" name="id" value="{{ current_variant.id }}">
+    {% endunless %}
+
+    <label for="ProductQuantity-{{ section.id }}">{{ 'product.quantity' | t }}</label>
+    <input id="ProductQuantity-{{ section.id }}" type="number" name="quantity" value="1" min="1">
+
+    <button type="submit" {% unless current_variant.available %}disabled{% endunless %}>
+      {%- if current_variant.available -%}
+        {{ 'actions.add_to_cart' | t }}
+      {%- else -%}
+        {{ 'product.sold_out' | t }}
+      {%- endif -%}
+    </button>
+    {{ form | payment_button }}
+  {% endform %}
+{% endcapture %}
+
+{% render 'section', children: children, class: 'main-product' %}
+
+{% schema %}
+{
+  "name": "t:names.main_product",
+  "tag": "section"
+}
+{% endschema %}

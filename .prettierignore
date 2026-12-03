@@ -1,0 +1,14 @@
+# Generated or not ours to format
+node_modules/
+.shopify/
+package-lock.json
+config/settings_data.json
+
+# Local only (design prototypes and working notes)
+design/
+AGENTS.md
+CLAUDE.md
+PLAN.md
+BUILD.md
+BUILD_PROGRESS.md
+.claude/

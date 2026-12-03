@@ -1,0 +1,12 @@
+{% doc %}
+  Shared band for every section: bottom rule, and content between two rails.
+
+  @param {string} children
+  @param {string} [class]
+{% enddoc %}
+
+<div class='section{% if class != blank %} {{ class }}{% endif %}'>
+  <div class='section__content'>
+    {{ children }}
+  </div>
+</div>
