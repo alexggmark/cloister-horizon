@@ -1,3 +1,7 @@
+{% doc %}
+  @param {object} [suggestions] - A collection whose first three products show before anything is typed.
+{% enddoc %}
+
 <predictive-search-component class='predictive-search' data-limit='3'>
   {% capture form %}
     <form class="predictive-search__form" action="{{ routes.search_url }}" method="get" role="search">
@@ -19,7 +23,20 @@
   {% render 'section', children: form, class: 'predictive-search__bar' %}
 
   {% capture results %}
-    <div class="predictive-search__results grid-ruled" ref="results" hidden></div>
+    <div class="predictive-search__body">
+      <div
+        class="predictive-search__results grid-ruled"
+        ref="results"
+        {% if suggestions.products_count == 0 or suggestions == blank %}
+          hidden
+        {% endif %}
+      >
+        {%- for product in suggestions.products limit: 3 -%}
+          {% render 'search-result', product: product %}
+        {%- endfor -%}
+      </div>
+      <span class="predictive-search__spinner" aria-hidden="true"></span>
+    </div>
   {% endcapture %}
   {% render 'section', children: results, class: 'predictive-search__results-band' %}
 
@@ -49,8 +66,46 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .predictive-search__body {
+    position: relative;
+  }
+
   .predictive-search[aria-busy='true'] .predictive-search__results {
-    opacity: 0.6;
+    min-height: 8rem;
+  }
+
+  .predictive-search[aria-busy='true'] .predictive-search__results > * {
+    visibility: hidden;
+  }
+
+  .predictive-search__spinner {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    display: none;
+    width: 2rem;
+    height: 2rem;
+    margin: -1rem 0 0 -1rem;
+    border: 1px solid var(--color-border);
+    border-block-start-color: var(--color-foreground);
+    border-radius: 50%;
+    animation: predictive-search-spin 0.8s linear infinite;
+  }
+
+  .predictive-search[aria-busy='true'] .predictive-search__spinner {
+    display: block;
+  }
+
+  @keyframes predictive-search-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  /* Slower, not still: a frozen ring wouldn't read as loading */
+  @media (prefers-reduced-motion: reduce) {
+    .predictive-search__spinner {
+      animation-duration: 2.4s;
+    }
   }
 
   @media (width < 750px) {

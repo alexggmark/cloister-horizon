@@ -12,28 +12,45 @@ class PredictiveSearchComponent extends Component {
   /** @type {AbortController | null} */
   #request = null;
 
-  search = debounce(() => this.#search(), 250);
+  /** @type {Node[]} */
+  #suggestions = [];
+
+  #debouncedSearch = debounce(() => this.#search(), 250);
+
+  search() {
+    if (this.refs.input.value.trim()) {
+      this.setAttribute('aria-busy', 'true');
+      this.refs.results.hidden = false;
+    }
+    this.#debouncedSearch();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.#suggestions = [...this.refs.results.children].map((node) => node.cloneNode(true));
+  }
 
   async #search() {
     const query = this.refs.input.value.trim();
     this.#request?.abort();
 
     if (!query) {
-      this.refs.results.replaceChildren();
-      this.refs.results.hidden = true;
+      this.removeAttribute('aria-busy');
+      this.refs.results.replaceChildren(...this.#suggestions.map((node) => node.cloneNode(true)));
+      this.refs.results.hidden = this.#suggestions.length === 0;
       this.refs.status.textContent = '';
       return;
     }
 
-    this.#request = new AbortController();
+    const request = new AbortController();
+    this.#request = request;
     const url = new URL(Theme.routes.predictive_search_url, location.origin);
     url.searchParams.set('q', query);
     url.searchParams.set('resources[type]', 'product');
     url.searchParams.set('resources[limit]', this.dataset.limit ?? '3');
 
-    this.setAttribute('aria-busy', 'true');
     try {
-      const html = await fetchSection(url.toString(), 'predictive-search', this.#request.signal);
+      const html = await fetchSection(url.toString(), 'predictive-search', request.signal);
       replaceContent(this.refs.results, html, '[data-predictive-search-results]');
       this.refs.results.hidden = this.refs.results.childElementCount === 0;
       const summary = new DOMParser()
@@ -43,7 +60,7 @@ class PredictiveSearchComponent extends Component {
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) console.error(error);
     } finally {
-      this.removeAttribute('aria-busy');
+      if (this.#request === request) this.removeAttribute('aria-busy');
     }
   }
 }

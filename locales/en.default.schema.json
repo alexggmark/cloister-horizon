@@ -7,6 +7,7 @@
     "color_input_border": "Outlines on buttons, quantity selectors and size options",
     "color_pattern": "Colour of the + marks used behind panels and for missing images",
     "enable_reveal_animations": "Content fades in as visitors scroll. Always off for visitors who prefer reduced motion.",
+    "search_collection": "Its first three products show when search opens, before anything is typed. Leave blank to use your first three products.",
     "header_menu": "Items with sub-links open a mega menu: second-level links list on the left, third-level links show on the right.",
     "heading_aside": "Shown after the heading in a muted colour",
     "heading_tag": "Only one H1 per page, usually the page title",
@@ -259,6 +260,7 @@
     "posts_per_page": "Posts per page",
     "show_image": "Show image",
     "show_tags": "Show topic links",
+    "search_collection": "Suggested products",
     "show_arrow": "Show arrow",
     "show_author": "Show author",
     "collections_per_page": "Collections per page",
@@ -272,6 +274,7 @@
     "layout": "Layout",
     "logo": "Logo",
     "motion": "Animation",
+    "search": "Search",
     "typography": "Typography"
   }
 }

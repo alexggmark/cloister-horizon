@@ -2,22 +2,9 @@
 
 <div data-predictive-search-results>
   {%- for product in products -%}
-    <a class='search-result' href='{{ product.url }}'>
-      <div class='inset'>
-        <div class='panel panel--fill' style='--ratio: 1;'>
-          {% render 'image', image: product.featured_image, sizes: '(width >= 750px) 33vw, 82vw' %}
-        </div>
-      </div>
-      <span class='search-result__body'>
-        {%- if product.type != blank -%}
-          <span class='search-result__meta'>{{ product.type }}</span>
-        {%- endif -%}
-        <span class='search-result__title'>{{ product.title }}</span>
-        <span class='search-result__price'>{{ product.price | money }}</span>
-      </span>
-    </a>
+    {% render 'search-result', product: product %}
   {%- else -%}
-    <p class='search-result__empty'>{{ 'search.no_results' | t: terms: predictive_search.terms }}</p>
+    <p class='predictive-search-empty'>{{ 'search.no_results' | t: terms: predictive_search.terms }}</p>
   {%- endfor -%}
 </div>
 
@@ -26,30 +13,7 @@
 </p>
 
 {% stylesheet %}
-  .search-result {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .search-result__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-2xs);
-    padding: var(--gap-2xs) calc(var(--panel-inset) + var(--gap-2xs)) var(--gap-xl);
-  }
-
-  .search-result__meta {
-    font-size: var(--font-size--xs);
-    line-height: var(--line-height--xs);
-    color: var(--color-foreground-muted);
-  }
-
-  .search-result__title {
-    font-size: var(--font-size--lg);
-    line-height: var(--line-height--lg);
-  }
-
-  .search-result__empty {
+  .predictive-search-empty {
     grid-column: 1 / -1;
     padding: var(--gap-xl) var(--content-inset);
     color: var(--color-foreground-muted);

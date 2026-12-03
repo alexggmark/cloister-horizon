@@ -124,7 +124,8 @@
 
   <div class='header-panel' id='HeaderSearch' ref='panels[]' inert>
     <div class='header-panel__inner'>
-      {% render 'predictive-search-form' %}
+      {%- assign suggestions = section.settings.search_collection | default: collections.all -%}
+      {% render 'predictive-search-form', suggestions: suggestions %}
     </div>
   </div>
 
@@ -370,6 +371,13 @@
       "label": "t:settings.menu",
       "info": "t:info.header_menu",
       "default": "main-menu"
+    },
+    { "type": "header", "content": "t:settings_groups.search" },
+    {
+      "type": "collection",
+      "id": "search_collection",
+      "label": "t:settings.search_collection",
+      "info": "t:info.search_collection"
     }
   ]
 }
