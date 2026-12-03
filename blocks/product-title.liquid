@@ -1,0 +1,16 @@
+<h1 class='product-title h1' {{ block.shopify_attributes }}>{{ closest.product.title }}</h1>
+
+{% stylesheet %}
+  .product-title {
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_title",
+  "tag": null,
+  "presets": [{ "name": "t:names.product_title" }]
+}
+{% endschema %}

@@ -1,0 +1,39 @@
+{%- liquid
+  assign rating = closest.product.metafields.reviews.rating.value
+  assign count = closest.product.metafields.reviews.rating_count.value
+  assign link = null
+  if block.settings.link_to_reviews
+    assign link = '#Reviews'
+  endif
+-%}
+
+{%- if rating != blank -%}
+  <div class='product-rating' {{ block.shopify_attributes }}>
+    {% render 'rating', rating: rating.rating, scale: rating.scale_max, count: count, link: link %}
+  </div>
+{%- else -%}
+  {%- assign hint = 'content.hints.product_rating' | t -%}
+  {% render 'editor-hint', text: hint %}
+{%- endif -%}
+
+{% stylesheet %}
+  .product-rating .rating__stars {
+    color: var(--color-foreground);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_rating",
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "link_to_reviews",
+      "label": "t:settings.link_to_reviews",
+      "default": true
+    }
+  ],
+  "presets": [{ "name": "t:names.product_rating" }]
+}
+{% endschema %}

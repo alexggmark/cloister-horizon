@@ -1,0 +1,31 @@
+<div class='product-details' {{ block.shopify_attributes }}>
+  {% content_for 'blocks' %}
+</div>
+
+{% stylesheet %}
+  .product-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .product-details > * {
+    padding: calc(var(--gap-lg) + var(--gap-2xs)) var(--content-inset);
+  }
+
+  .product-details > * + * {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .product-details > .accordion {
+    padding: 0;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_details",
+  "tag": null,
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }]
+}
+{% endschema %}

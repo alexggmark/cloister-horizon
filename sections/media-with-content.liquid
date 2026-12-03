@@ -1,0 +1,147 @@
+{%- liquid
+  assign source = section.settings.media_source
+  assign size_chart = product.metafields.custom.size_chart.value
+  assign show = true
+  if source == 'size_chart' and size_chart == blank
+    assign show = false
+  endif
+-%}
+
+{%- if show -%}
+  {% capture children %}
+    <div class='media-with-content media-with-content--media-{{ section.settings.media_position }} grid-ruled'>
+      <div class='media-with-content__media'>
+        {%- if source == 'size_chart' -%}
+          {% render 'size-chart', chart: size_chart %}
+        {%- else -%}
+          <div class='inset media-with-content__image'>
+            <div class='panel'>
+              {% render 'image', image: section.settings.image, sizes: '(width >= 750px) 50vw, 100vw' %}
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+      <div class='media-with-content__content'>
+        {% content_for 'blocks' %}
+      </div>
+    </div>
+  {% endcapture %}
+
+  {% render 'section', section: section, children: children %}
+{%- elsif request.design_mode -%}
+  {% capture hint %}
+    {%- assign hint_text = 'content.hints.size_chart' | t -%}
+    {% render 'editor-hint', text: hint_text %}
+  {% endcapture %}
+  {% render 'section', section: section, children: hint, inset: true, padding_top: 'sm', padding_bottom: 'sm' %}
+{%- endif -%}
+
+{% stylesheet %}
+  @media (width >= 750px) {
+    .media-with-content {
+      --grid-columns: 2;
+    }
+  }
+
+  .media-with-content__media {
+    display: flex;
+    min-width: 0;
+  }
+
+  .media-with-content--media-end .media-with-content__media {
+    order: 1;
+  }
+
+  .media-with-content__image {
+    display: flex;
+    flex: 1;
+  }
+
+  .media-with-content__image .panel {
+    flex: 1;
+    min-height: 320px;
+  }
+
+  .media-with-content__image :is(img, .placeholder) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .media-with-content__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    align-items: flex-start;
+    justify-content: flex-end;
+    min-height: clamp(420px, 50vw, 600px);
+    padding: var(--content-inset);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.media_with_content",
+  "tag": "section",
+  "class": "media-with-content-section",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "media_source",
+      "label": "t:settings.media_source",
+      "options": [
+        { "value": "image", "label": "t:options.media_source.image" },
+        { "value": "size_chart", "label": "t:options.media_source.size_chart" }
+      ],
+      "default": "image",
+      "info": "t:info.media_source"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:settings.image",
+      "visible_if": "{{ section.settings.media_source == 'image' }}"
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "t:settings.media_position",
+      "options": [
+        { "value": "start", "label": "t:options.media_position.start" },
+        { "value": "end", "label": "t:options.media_position.end" }
+      ],
+      "default": "start"
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.media_with_content",
+      "blocks": {
+        "badge": { "type": "badge", "settings": { "label": "Made to last" } },
+        "heading": {
+          "type": "heading",
+          "settings": { "heading": "Wear it out.", "heading_aside": "We'll fix it, free, for as long as you own it." }
+        },
+        "text": { "type": "text", "settings": { "style": "lead" } },
+        "button": { "type": "button", "settings": { "label": "Learn more", "style": "button-secondary" } }
+      },
+      "block_order": ["badge", "heading", "text", "button"]
+    }
+  ]
+}
+{% endschema %}

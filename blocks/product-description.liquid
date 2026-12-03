@@ -1,0 +1,22 @@
+{%- assign description = closest.product.description -%}
+
+{%- if description != blank -%}
+  <div class='product-description rte' {{ block.shopify_attributes }}>
+    {{ description }}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .product-description {
+    max-width: 52ch;
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_description",
+  "tag": null,
+  "presets": [{ "name": "t:names.product_description" }]
+}
+{% endschema %}

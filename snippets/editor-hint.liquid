@@ -1,0 +1,20 @@
+{% doc %}
+  A short note shown only in the theme editor, where a block or section has no content to show.
+
+  @param {string} text
+{% enddoc %}
+
+{%- if request.design_mode -%}
+  <p class='editor-hint'>{{ text }}</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .editor-hint {
+    padding: var(--gap-sm) var(--gap-md);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--style-border-radius-panel);
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}

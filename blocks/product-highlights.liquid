@@ -1,0 +1,21 @@
+{%- assign highlights = closest.product.metafields.custom.highlights.value -%}
+
+{%- if highlights != blank -%}
+  {%- capture items -%}
+    {%- for highlight in highlights -%}
+      <li>{{ highlight }}</li>
+    {%- endfor -%}
+  {%- endcapture -%}
+  {% render 'icon-list', children: items, style: 'check', attributes: block.shopify_attributes %}
+{%- else -%}
+  {%- assign hint = 'content.hints.product_highlights' | t -%}
+  {% render 'editor-hint', text: hint %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.product_highlights",
+  "tag": null,
+  "presets": [{ "name": "t:names.product_highlights" }]
+}
+{% endschema %}

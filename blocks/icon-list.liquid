@@ -1,0 +1,34 @@
+{% capture items %}
+  {% content_for 'blocks' %}
+{% endcapture %}
+{% render 'icon-list', children: items, style: block.settings.style, attributes: block.shopify_attributes %}
+
+{% schema %}
+{
+  "name": "t:names.icon_list",
+  "tag": null,
+  "blocks": [{ "type": "_icon-list-item" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:settings.style",
+      "options": [
+        { "value": "plus", "label": "t:options.icon_list_style.plus" },
+        { "value": "check", "label": "t:options.icon_list_style.check" }
+      ],
+      "default": "plus"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.icon_list",
+      "blocks": [
+        { "type": "_icon-list-item", "settings": { "text": "Free repairs, for as long as you own it" } },
+        { "type": "_icon-list-item", "settings": { "text": "Free delivery over £100, ships in 1–2 days" } },
+        { "type": "_icon-list-item", "settings": { "text": "30-day returns" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

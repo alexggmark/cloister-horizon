@@ -41,12 +41,13 @@
     {%- liquid
       assign measurement = unit_source.unit_price_measurement
       assign reference = measurement.reference_unit
+      assign unit_money = unit_source.unit_price | money
       if measurement.reference_value != 1
         assign reference = measurement.reference_value | append: measurement.reference_unit
       endif
     -%}
     <small class='price__unit'>
-      {{- 'product.price.unit' | t: price: unit_source.unit_price, unit: reference -}}
+      {{- 'product.price.unit' | t: price: unit_money, unit: reference -}}
     </small>
   {%- endif -%}
 </span>

@@ -1,0 +1,91 @@
+{% doc %}
+  A size_chart metaobject as a table: sizes down the side, measurements across.
+
+  @param {object} chart - The size_chart metaobject.
+{% enddoc %}
+
+{%- liquid
+  assign columns = chart.columns.value
+  assign unit = chart.unit.value
+-%}
+
+<div class='size-chart' id='SizeChart'>
+  <table class='size-chart__table'>
+    <caption class='visually-hidden'>
+      {{ 'product.size_chart.caption' | t: unit: unit }}
+    </caption>
+    <thead>
+      <tr>
+        <th class='overline' scope='col'>{{ 'product.size_chart.size' | t }}</th>
+        {%- for column in columns -%}
+          <th class='overline' scope='col'>{{ column }}</th>
+        {%- endfor -%}
+      </tr>
+    </thead>
+    <tbody>
+      {%- for row in chart.rows.value -%}
+        <tr>
+          <th scope='row'>{{ row.size }}</th>
+          {%- for measurement in row.values.value -%}
+            <td>
+              {{ measurement -}}
+              {{- unit }}
+            </td>
+          {%- endfor -%}
+        </tr>
+      {%- endfor -%}
+    </tbody>
+  </table>
+  {%- if chart.note != blank -%}
+    <p class='size-chart__note'>{{ chart.note }}</p>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .size-chart {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--gap-md);
+    justify-content: center;
+    min-width: 0;
+    padding: var(--content-inset);
+    overflow-x: auto;
+  }
+
+  .size-chart__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .size-chart__table :is(th, td) {
+    padding-block: 0.875rem;
+    border-block-end: 1px solid var(--color-border);
+    text-align: start;
+  }
+
+  .size-chart__table thead th {
+    color: var(--color-foreground-muted);
+  }
+
+  .size-chart__table tbody :is(th, td) {
+    font-size: var(--font-size--sm);
+    font-weight: inherit;
+    line-height: var(--line-height--sm);
+  }
+
+  .size-chart__table td {
+    color: var(--color-foreground-muted);
+  }
+
+  .size-chart__table tbody tr:last-child :is(th, td) {
+    border-block-end: 0;
+  }
+
+  .size-chart__note {
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}

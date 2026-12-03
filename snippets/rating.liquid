@@ -5,12 +5,14 @@
   @param {number} [scale] - Defaults to 5.
   @param {number} [count]
   @param {string} [link] - Makes the rating a link, e.g. to the reviews section. Not inside another link (cards).
+  @param {boolean} [show_text] - The number and count after the stars. Defaults to true.
 {% enddoc %}
 
 {%- liquid
   assign max = scale | default: 5
   assign value = rating | round: 1
   assign percent = rating | times: 100.0 | divided_by: max | round: 1
+  assign text = show_text | default: true, allow_false: true
   assign tag = 'span'
   if link != blank
     assign tag = 'a'
@@ -31,10 +33,12 @@
   >
     <span aria-hidden='true'>★★★★★</span>
   </span>
-  <span class='rating__text'>
-    {{- value -}}
-    {%- if count != blank %} · {{ 'product.rating.count' | t: count: count }}{% endif -%}
-  </span>
+  {%- if text -%}
+    <span class='rating__text'>
+      {{- value -}}
+      {%- if count != blank %} · {{ 'product.rating.count' | t: count: count }}{% endif -%}
+    </span>
+  {%- endif -%}
 </{{ tag }}>
 
 {% stylesheet %}

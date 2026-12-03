@@ -1,0 +1,72 @@
+{% doc %}
+  A colour or image swatch from the option value's native swatch. Place it right after a radio
+  input so the checked and focus rings apply.
+
+  @param {object} option_value - A product_option_value.
+{% enddoc %}
+
+{%- liquid
+  assign swatch = option_value.swatch
+  assign fill = swatch.color | default: 'transparent'
+  if swatch.image
+    assign image_url = swatch.image | image_url: width: 64
+  endif
+-%}
+
+<span
+  class='swatch{% if swatch == blank %} swatch--empty{% endif %}'
+  style='--swatch-color: {{ fill }};{% if image_url %} --swatch-image: url({{ image_url }});{% endif %}'
+  title='{{ option_value.name | escape }}'
+></span>
+
+{% stylesheet %}
+  .swatch {
+    display: block;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--swatch-image, none) center / cover var(--swatch-color);
+
+    /* Keeps black visible on the black page */
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+    outline: 1px solid transparent;
+    outline-offset: 3px;
+    cursor: pointer;
+    transition: outline-color var(--animation-speed-fast) ease;
+  }
+
+  .swatch--empty {
+    background-color: var(--color-surface);
+  }
+
+  .swatch:hover {
+    outline-color: var(--color-foreground-muted);
+  }
+
+  /* Sold out: faded, with a diagonal strike */
+  [data-unavailable] > .swatch {
+    background-image:
+      linear-gradient(
+        to top right,
+        transparent calc(50% - 0.5px),
+        var(--color-foreground) calc(50% - 0.5px) calc(50% + 0.5px),
+        transparent calc(50% + 0.5px)
+      ),
+      var(--swatch-image, none);
+    opacity: 0.5;
+  }
+
+  :checked + .swatch {
+    outline-color: var(--color-foreground);
+  }
+
+  :focus-visible + .swatch {
+    outline: 2px solid var(--color-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .swatch {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

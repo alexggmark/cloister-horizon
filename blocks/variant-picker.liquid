@@ -1,0 +1,238 @@
+{%- liquid
+  assign product = closest.product
+  assign size_note = product.metafields.custom.size_note.value
+  assign has_size_chart = false
+  if product.metafields.custom.size_chart != blank
+    assign has_size_chart = true
+  endif
+-%}
+
+{%- unless product.has_only_default_variant -%}
+  <noscript>
+    <style>
+      .variant-picker {
+        display: none;
+      }
+    </style>
+  </noscript>
+
+  <variant-picker-component
+    class='variant-picker'
+    data-section-id='{{ section.id }}'
+    data-product-url='{{ product.url }}'
+    {{ block.shopify_attributes }}
+  >
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign option_name = option.name | downcase
+        assign is_size = false
+        if option_name contains 'size'
+          assign is_size = true
+        endif
+        assign swatches = false
+        if option.values.first.swatch != blank
+          assign swatches = true
+        endif
+        assign last_option = forloop.last
+        assign region = block.id | append: '-' | append: option.position
+      -%}
+      <fieldset class='variant-picker__option'>
+        <legend class='variant-picker__legend'>
+          <span class='variant-picker__name overline'>{{ option.name }}</span>
+          {%- if swatches -%}
+            <span class='variant-picker__value'
+              ><span>{{ option.selected_value }}</span></span
+            >
+          {%- endif -%}
+          {%- if is_size and has_size_chart -%}
+            <a class='variant-picker__link' href='#SizeChart'>{{ 'product.size_guide' | t }}</a>
+          {%- endif -%}
+        </legend>
+
+        <div
+          class='variant-picker__values variant-picker__values--{% if swatches %}swatches{% else %}pills{% endif %}'
+          data-variant-region='{{ region }}'
+        >
+          {%- for value in option.values -%}
+            {%- liquid
+              assign input_id = region | append: '-' | append: forloop.index
+              assign disabled = false
+              if last_option and value.available == false
+                assign disabled = true
+              endif
+            -%}
+            <label
+              class='variant-picker__{% if swatches %}swatch{% else %}pill{% endif %}'
+              {% unless value.available %}
+                data-unavailable
+              {% endunless %}
+            >
+              <input
+                class='visually-hidden'
+                type='radio'
+                id='{{ input_id }}'
+                name='{{ region }}'
+                value='{{ value.name | escape }}'
+                data-option-value-id='{{ value.id }}'
+                {% if value.selected %}
+                  checked
+                {% endif %}
+                {% if disabled %}
+                  disabled
+                {% endif %}
+                on:change='/select'
+              >
+              {%- if swatches -%}
+                {% render 'swatch', option_value: value %}
+                <span class='visually-hidden'>{{ value.name }}</span>
+              {%- else -%}
+                <span>{{ value.name }}</span>
+              {%- endif -%}
+              {%- unless value.available -%}
+                <span class='visually-hidden'> ({{ 'product.unavailable' | t }})</span>
+              {%- endunless -%}
+            </label>
+          {%- endfor -%}
+        </div>
+
+        {%- if is_size and size_note != blank -%}
+          <p class='variant-picker__note'>{{ size_note }}</p>
+        {%- endif -%}
+      </fieldset>
+    {%- endfor -%}
+  </variant-picker-component>
+{%- endunless -%}
+
+{% stylesheet %}
+  .variant-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+  }
+
+  .variant-picker__option {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .variant-picker__legend {
+    display: flex;
+    gap: var(--gap-md);
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+    margin-block-end: var(--gap-md);
+    padding: 0;
+  }
+
+  .variant-picker__name {
+    color: var(--color-foreground-muted);
+  }
+
+  .variant-picker__value,
+  .variant-picker__link {
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+  }
+
+  /* Old and new names share one cell while they swap */
+  .variant-picker__value {
+    display: inline-grid;
+    justify-items: end;
+  }
+
+  .variant-picker__value > span {
+    grid-area: 1 / 1;
+    white-space: nowrap;
+  }
+
+  .variant-picker__link {
+    color: var(--color-foreground-muted);
+  }
+
+  .variant-picker__link:hover {
+    color: var(--color-foreground);
+  }
+
+  .variant-picker__values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+  }
+
+  .variant-picker__values--swatches {
+    gap: var(--gap-md);
+  }
+
+  .variant-picker[aria-busy='true'] .variant-picker__values {
+    cursor: progress;
+  }
+
+  .variant-picker__pill {
+    display: grid;
+    place-items: center;
+    min-width: 3.5rem;
+    height: 44px;
+    padding-inline: var(--gap-md);
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--style-border-radius-pill);
+    font-size: var(--font-size--sm);
+    cursor: pointer;
+    transition:
+      border-color var(--animation-speed-fast) ease,
+      background-color var(--animation-speed-fast) ease,
+      color var(--animation-speed-fast) ease;
+  }
+
+  .variant-picker__pill:hover {
+    background-color: var(--color-tint);
+  }
+
+  .variant-picker__pill:has(:checked) {
+    border-color: var(--color-foreground);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+  }
+
+  .variant-picker__pill[data-unavailable] {
+    border-color: var(--color-border);
+    color: var(--color-foreground-muted);
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  .variant-picker__pill:has(:focus-visible) {
+    outline: 2px solid var(--color-foreground);
+    outline-offset: 2px;
+  }
+
+  .variant-picker__pill:has(:disabled) {
+    cursor: not-allowed;
+  }
+
+  .variant-picker__pill:has(:disabled):hover {
+    background-color: transparent;
+  }
+
+  .variant-picker__note {
+    margin-block-start: var(--gap-md);
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    color: var(--color-foreground-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .variant-picker__pill {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.variant_picker",
+  "tag": null,
+  "presets": [{ "name": "t:names.variant_picker" }]
+}
+{% endschema %}

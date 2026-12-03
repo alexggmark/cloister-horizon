@@ -1,0 +1,32 @@
+{%- assign product = closest.product -%}
+
+<div
+  class='price-block'
+  data-variant-region='{{ block.id }}'
+  aria-live='polite'
+  {{ block.shopify_attributes }}
+>
+  {%- if product != blank -%}
+    {% render 'price', variant: product.selected_or_first_available_variant, size: block.settings.size %}
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "t:names.price",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:settings.size",
+      "options": [
+        { "value": "large", "label": "t:options.size.lg" },
+        { "value": "normal", "label": "t:options.size.md" }
+      ],
+      "default": "large"
+    }
+  ],
+  "presets": [{ "name": "t:names.price" }]
+}
+{% endschema %}

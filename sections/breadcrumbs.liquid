@@ -1,0 +1,68 @@
+{%- liquid
+  assign crumb_collection = collection
+  if product and crumb_collection == blank
+    assign crumb_collection = product.collections.first
+  endif
+-%}
+
+{% capture children %}
+  <nav aria-label='{{ 'accessibility.breadcrumbs' | t }}'>
+    <ol class='breadcrumbs overline list-unstyled'>
+      <li><a href='{{ routes.root_url }}'>{{ 'general.breadcrumbs.home' | t }}</a></li>
+      {%- if product -%}
+        {%- if crumb_collection != blank -%}
+          <li><a href='{{ crumb_collection.url }}'>{{ crumb_collection.title }}</a></li>
+        {%- endif -%}
+        <li><a href='{{ product.url }}' aria-current='page'>{{ product.title }}</a></li>
+      {%- elsif collection -%}
+        <li><a href='{{ collection.url }}' aria-current='page'>{{ collection.title }}</a></li>
+      {%- else -%}
+        <li><span aria-current='page'>{{ page_title }}</span></li>
+      {%- endif -%}
+    </ol>
+  </nav>
+{% endcapture %}
+
+{% render 'section', section: section, children: children, inset: true %}
+
+{% stylesheet %}
+  .breadcrumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+    padding-block: calc(var(--gap-md) + var(--gap-2xs));
+    color: var(--color-foreground-muted);
+  }
+
+  .breadcrumbs li + li::before {
+    content: '/' / '';
+    margin-inline-end: var(--gap-xs);
+  }
+
+  .breadcrumbs a:hover,
+  .breadcrumbs [aria-current] {
+    color: var(--color-foreground);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.breadcrumbs",
+  "tag": "div",
+  "class": "breadcrumbs-section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [{ "name": "t:names.breadcrumbs" }]
+}
+{% endschema %}

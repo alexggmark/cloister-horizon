@@ -1,0 +1,142 @@
+{%- assign features = product.metafields.custom.features.value -%}
+
+{%- if features != blank -%}
+  {% capture header %}
+    {% content_for 'block', type: '_section-header', id: 'header' %}
+  {% endcapture %}
+  {% render 'section', children: header, inset: true, padding_top: 'lg', padding_bottom: 'sm' %}
+
+  {% capture grid %}
+    <div class='product-features grid-ruled'>
+      {%- for feature in features -%}
+        <div class='product-feature' data-reveal>
+          <div class='inset'>
+            <div class='product-feature__media panel panel--fill'>
+              {% render 'image',
+                image: feature.image.value,
+                sizes: '(width >= 990px) 25vw, (width >= 600px) 50vw, 100vw',
+                ratio: '4 / 3'
+              %}
+            </div>
+          </div>
+          <div class='product-feature__body'>
+            <span class='product-feature__number'>
+              {%- if forloop.index < 10 %}0{% endif %}{{ forloop.index -}}
+            </span>
+            <h3 class='product-feature__title'>{{ feature.title }}</h3>
+            <p class='product-feature__text'>{{ feature.text | newline_to_br }}</p>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  {% endcapture %}
+  {% render 'section', section: section, children: grid %}
+{%- elsif request.design_mode -%}
+  {% capture hint %}
+    {%- assign hint_text = 'content.hints.product_features' | t -%}
+    {% render 'editor-hint', text: hint_text %}
+  {% endcapture %}
+  {% render 'section', section: section, children: hint, inset: true, padding_top: 'sm', padding_bottom: 'sm' %}
+{%- endif -%}
+
+{% stylesheet %}
+  .product-features {
+    --grid-columns: 1;
+  }
+
+  @media (width >= 600px) {
+    .product-features {
+      --grid-columns: 2;
+    }
+  }
+
+  @media (width >= 990px) {
+    .product-features {
+      --grid-columns: 4;
+    }
+  }
+
+  .product-feature {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .product-feature__media {
+    --ratio: 4 / 3;
+  }
+
+  .product-feature__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: var(--gap-2xs) calc(var(--panel-inset) + var(--gap-2xs)) 2.5rem;
+  }
+
+  .product-feature__number {
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-foreground-muted);
+  }
+
+  .product-feature__title {
+    font-size: var(--font-size--lg);
+    font-weight: inherit;
+    line-height: var(--line-height--lg);
+  }
+
+  .product-feature__text {
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_features",
+  "tag": "section",
+  "class": "product-features-section",
+  "enabled_on": { "templates": ["product"] },
+  "blocks": [{ "type": "_section-header" }],
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:info.product_features"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_features",
+      "blocks": {
+        "header": {
+          "type": "_section-header",
+          "static": true,
+          "blocks": {
+            "badge": { "type": "badge", "settings": { "label": "The details" } },
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "Built like workwear.",
+                "heading_aside": "Finished like something you'll keep for decades."
+              }
+            }
+          },
+          "block_order": ["badge", "heading"]
+        }
+      }
+    }
+  ]
+}
+{% endschema %}

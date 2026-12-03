@@ -1,0 +1,53 @@
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign media_id = variant.featured_media.id | default: null
+-%}
+
+<script src='{{ 'media-gallery.js' | asset_url }}' type='module' fetchpriority='low'></script>
+<script src='{{ 'variant-picker.js' | asset_url }}' type='module' fetchpriority='low'></script>
+<script src='{{ 'quantity-selector.js' | asset_url }}' type='module' fetchpriority='low'></script>
+<script src='{{ 'product-form.js' | asset_url }}' type='module' fetchpriority='low'></script>
+
+{% capture children %}
+  <div class='product-information grid-ruled'>
+    {% content_for 'block', type: '_product-media-gallery', id: 'media-gallery' %}
+    {% content_for 'block', type: '_product-details', id: 'details' %}
+  </div>
+{% endcapture %}
+
+{% render 'section', section: section, children: children %}
+
+<script type='application/json' data-selected-variant='{{ section.id }}'>
+  { "id": {{ variant.id | json }}, "media": {{ media_id | json }} }
+</script>
+
+{% stylesheet %}
+  @media (width >= 990px) {
+    .product-information {
+      --grid-columns: 2;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_information",
+  "tag": "section",
+  "class": "product-information-section",
+  "enabled_on": { "templates": ["product"] },
+  "blocks": [{ "type": "_product-media-gallery" }, { "type": "_product-details" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,27 @@
+{%- capture badges -%}
+  {% render 'product-badges', product: closest.product, style: block.settings.style %}
+{%- endcapture -%}
+
+{%- if badges != blank -%}
+  <div {{ block.shopify_attributes }}>{{ badges }}</div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.product_badges",
+  "tag": null,
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "t:settings.style",
+      "options": [
+        { "value": "subtle", "label": "t:options.badge_style.subtle" },
+        { "value": "solid", "label": "t:options.badge_style.solid" }
+      ],
+      "default": "subtle"
+    }
+  ],
+  "presets": [{ "name": "t:names.product_badges" }]
+}
+{% endschema %}

@@ -1,0 +1,16 @@
+{%- assign fit_note = closest.product.metafields.custom.fit_note.value -%}
+
+{%- if fit_note != blank -%}
+  <p class='paragraph--lead' data-reveal {{ block.shopify_attributes }}>{{ fit_note | newline_to_br }}</p>
+{%- else -%}
+  {%- assign hint = 'content.hints.product_fit_note' | t -%}
+  {% render 'editor-hint', text: hint %}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.product_fit_note",
+  "tag": null,
+  "presets": [{ "name": "t:names.product_fit_note" }]
+}
+{% endschema %}

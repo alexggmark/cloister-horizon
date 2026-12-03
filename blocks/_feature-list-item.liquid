@@ -1,0 +1,15 @@
+<div {{ block.shopify_attributes }}>
+  <h3 class='feature-list__title'>{{ block.settings.title }}</h3>
+  <p class='feature-list__text'>{{ block.settings.text }}</p>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.feature_list_item",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:settings.heading", "default": "Free rewaxing" },
+    { "type": "inline_richtext", "id": "text", "label": "t:settings.text", "default": "Once a year, on us." }
+  ]
+}
+{% endschema %}

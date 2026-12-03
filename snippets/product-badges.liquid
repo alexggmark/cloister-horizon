@@ -2,11 +2,13 @@
   Up to two badges: sold out, then sale, then tags (best-seller, new, limited, back-in-stock).
 
   @param {object} product
+  @param {string} [style] - solid (default) or subtle.
 {% enddoc %}
 
 {%- liquid
   assign tags = product.tags | join: ',' | downcase | split: ','
   assign labels = ''
+  assign badge_style = style | default: 'solid'
 
   unless product.available
     assign labels = labels | append: '|' | append: 'product.badges.sold_out'
@@ -30,7 +32,7 @@
   <span class='product-badges'>
     {%- for key in labels limit: 2 -%}
       {%- assign label = key | t -%}
-      {% render 'badge', label: label, style: 'solid' %}
+      {% render 'badge', label: label, style: badge_style %}
     {%- endfor -%}
   </span>
 {%- endif -%}

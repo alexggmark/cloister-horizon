@@ -67,6 +67,8 @@
 }
 
 html {
+  /* Anchor jumps clear the sticky header (72px bar + its rule) */
+  scroll-padding-top: 73px;
   color-scheme: dark;
   text-size-adjust: none;
 }
@@ -303,6 +305,22 @@ a {
     font-size: var(--font-size--h2);
     line-height: var(--line-height--h2);
   }
+}
+
+.heading--normal {
+  max-width: 28ch;
+}
+
+.heading--wide {
+  max-width: 34ch;
+}
+
+.heading--normal.display {
+  max-width: 14ch;
+}
+
+.heading__aside {
+  color: var(--color-foreground-muted);
 }
 
 .paragraph--lead {

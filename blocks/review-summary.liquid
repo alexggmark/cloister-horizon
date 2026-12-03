@@ -1,0 +1,31 @@
+{%- liquid
+  assign rating = closest.product.metafields.reviews.rating.value
+  assign count = closest.product.metafields.reviews.rating_count.value | default: 0
+  assign value = rating.rating | round: 1
+-%}
+
+{%- if rating != blank -%}
+  <h2 class='heading h2 heading--normal' data-reveal {{ block.shopify_attributes }}>
+    {{- 'product.reviews.summary' | t: rating: value, max: rating.scale_max }}
+    {% if block.settings.aside != blank -%}
+      <span class='heading__aside'>{{ block.settings.aside | replace: '[count]', count }}</span>
+    {%- endif -%}
+  </h2>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:names.review_summary",
+  "tag": null,
+  "settings": [
+    {
+      "type": "text",
+      "id": "aside",
+      "label": "t:settings.heading_aside",
+      "info": "t:info.review_summary_aside",
+      "default": "From [count] people who've worn it through at least one winter."
+    }
+  ],
+  "presets": [{ "name": "t:names.review_summary" }]
+}
+{% endschema %}

@@ -1,0 +1,92 @@
+{%- liquid
+  assign reviews = product.metafields.custom.featured_reviews.value
+  assign rating = product.metafields.reviews.rating.value
+  assign has_apps = false
+  for block in section.blocks
+    if block.type == '@app'
+      assign has_apps = true
+      break
+    endif
+  endfor
+-%}
+
+{%- if reviews != blank or rating != blank or has_apps -%}
+  <div id='Reviews'>
+    {% capture header %}
+      {% content_for 'block', type: '_section-header', id: 'header' %}
+    {% endcapture %}
+    {% render 'section', children: header, inset: true, padding_top: 'lg', padding_bottom: 'sm' %}
+
+    {%- if reviews != blank -%}
+      {% capture grid %}
+        <div class='product-reviews grid-ruled'>
+          {%- for review in reviews -%}
+            {% render 'review-card', review: review %}
+          {%- endfor -%}
+        </div>
+      {% endcapture %}
+      {% render 'section', children: grid %}
+    {%- endif -%}
+
+    {%- if has_apps -%}
+      {% capture apps %}
+        {% content_for 'blocks' %}
+      {% endcapture %}
+      {% render 'section', section: section, children: apps, inset: true, padding_top: 'md', padding_bottom: 'md' %}
+    {%- endif -%}
+  </div>
+{%- elsif request.design_mode -%}
+  {% capture hint %}
+    {%- assign hint_text = 'content.hints.product_reviews' | t -%}
+    {% render 'editor-hint', text: hint_text %}
+  {% endcapture %}
+  {% render 'section', section: section, children: hint, inset: true, padding_top: 'sm', padding_bottom: 'sm' %}
+{%- endif -%}
+
+{% stylesheet %}
+  @media (width >= 990px) {
+    .product-reviews {
+      --grid-columns: 3;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_reviews",
+  "tag": "section",
+  "class": "product-reviews-section",
+  "enabled_on": { "templates": ["product"] },
+  "blocks": [{ "type": "_section-header" }, { "type": "@app" }],
+  "settings": [
+    { "type": "paragraph", "content": "t:info.product_reviews" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_reviews",
+      "blocks": {
+        "header": {
+          "type": "_section-header",
+          "static": true,
+          "blocks": {
+            "badge": { "type": "badge", "settings": { "label": "Reviews" } },
+            "summary": { "type": "review-summary" }
+          },
+          "block_order": ["badge", "summary"]
+        }
+      }
+    }
+  ]
+}
+{% endschema %}

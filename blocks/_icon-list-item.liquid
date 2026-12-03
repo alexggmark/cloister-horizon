@@ -1,0 +1,16 @@
+<li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>
+
+{% schema %}
+{
+  "name": "t:names.icon_list_item",
+  "tag": null,
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "Free repairs, for as long as you own it"
+    }
+  ]
+}
+{% endschema %}

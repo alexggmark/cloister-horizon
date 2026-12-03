@@ -1,0 +1,112 @@
+{%- liquid
+  assign product = closest.product
+  assign variant = product.selected_or_first_available_variant
+  assign form_id = 'ProductForm-' | append: block.id
+  assign quantity_id = 'Quantity-' | append: block.id
+-%}
+
+<product-form-component class='buy-buttons' on:submit='/submit' {{ block.shopify_attributes }}>
+  {%- form 'product', product, id: form_id, class: 'buy-buttons__form', ref: 'form', novalidate: 'novalidate' -%}
+    <div class='buy-buttons__row'>
+      {%- if block.settings.show_quantity -%}
+        {% render 'quantity-selector', title: product.title, variant: variant, size: 'large', id: quantity_id %}
+      {%- endif -%}
+
+      <div class='buy-buttons__submit' data-variant-region='{{ block.id }}'>
+        <input type='hidden' name='id' value='{{ variant.id }}'>
+        <button
+          class='button overline'
+          type='submit'
+          ref='submit'
+          {% unless variant.available %}
+            disabled
+          {% endunless %}
+        >
+          {%- if variant.available -%}
+            {{ 'actions.add_to_cart' | t }}
+          {%- else -%}
+            {{ 'product.sold_out' | t }}
+          {%- endif -%}
+        </button>
+      </div>
+    </div>
+
+    {%- unless product.has_only_default_variant -%}
+      <noscript>
+        <label class='field'>
+          <span class='overline'>{{ 'product.option' | t }}</span>
+          <select class='field__input' name='id'>
+            {%- for option_variant in product.variants -%}
+              <option
+                value='{{ option_variant.id }}'
+                {% if option_variant == variant %}
+                  selected
+                {% endif %}
+                {% unless option_variant.available %}
+                  disabled
+                {% endunless %}
+              >
+                {{ option_variant.title }} – {{ option_variant.price | money }}
+              </option>
+            {%- endfor -%}
+          </select>
+        </label>
+      </noscript>
+    {%- endunless -%}
+
+    {%- if block.settings.show_dynamic_checkout -%}
+      {{ form | payment_button }}
+    {%- endif -%}
+
+    <p class='buy-buttons__error' role='alert' ref='error'></p>
+  {%- endform -%}
+</product-form-component>
+
+{% stylesheet %}
+  .buy-buttons__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-sm);
+  }
+
+  .buy-buttons__row {
+    display: flex;
+    gap: var(--gap-xs);
+  }
+
+  .buy-buttons__submit {
+    display: flex;
+    flex: 1;
+  }
+
+  .buy-buttons__submit .button {
+    flex: 1;
+  }
+
+  .buy-buttons__error {
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+  }
+
+  .buy-buttons__error:empty {
+    display: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.buy_buttons",
+  "tag": null,
+  "settings": [
+    { "type": "checkbox", "id": "show_quantity", "label": "t:settings.show_quantity", "default": true },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:settings.show_dynamic_checkout",
+      "info": "t:info.show_dynamic_checkout",
+      "default": false
+    }
+  ],
+  "presets": [{ "name": "t:names.buy_buttons" }]
+}
+{% endschema %}

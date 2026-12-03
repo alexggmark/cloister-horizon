@@ -1,0 +1,72 @@
+{% doc %}
+  One product_review metaobject: stars, title, text, then the author.
+
+  @param {object} review - A product_review metaobject.
+{% enddoc %}
+
+{%- assign rating = review.rating.value -%}
+
+<article class='review-card' data-reveal>
+  {% render 'rating', rating: rating.rating, scale: rating.scale_max, show_text: false %}
+  <h3 class='review-card__title'>{{ review.title }}</h3>
+  <p class='review-card__body'>{{ review.body | newline_to_br }}</p>
+  <footer class='review-card__author'>
+    <span class='review-card__avatar' aria-hidden='true'></span>
+    <span>
+      {{- review.author -}}
+      {%- if review.verified.value or review.variant_label != blank -%}
+        <span class='review-card__meta'>
+          {%- if review.verified.value -%}
+            {{ 'product.reviews.verified' | t }}
+            {%- if review.variant_label != blank %} · {% endif -%}
+          {%- endif -%}
+          {{- review.variant_label -}}
+        </span>
+      {%- endif -%}
+    </span>
+  </footer>
+</article>
+
+{% stylesheet %}
+  .review-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: clamp(2rem, 4vw, 3rem) var(--content-inset);
+  }
+
+  .review-card__title {
+    font-size: var(--font-size--lg);
+    font-weight: 500;
+    line-height: var(--line-height--lg);
+  }
+
+  .review-card__body {
+    color: var(--color-foreground-muted);
+  }
+
+  .review-card__author {
+    display: flex;
+    gap: var(--gap-sm);
+    align-items: center;
+    margin-block-start: auto;
+    padding-block-start: var(--gap-md);
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+  }
+
+  .review-card__avatar {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--style-border-radius-pill);
+    background-color: var(--color-surface);
+  }
+
+  .review-card__meta {
+    display: block;
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}

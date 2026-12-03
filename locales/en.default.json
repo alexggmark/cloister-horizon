@@ -11,7 +11,8 @@
     "close_menu": "Close menu",
     "main_navigation": "Main",
     "menu": "Menu",
-    "open_menu": "Open menu"
+    "open_menu": "Open menu",
+    "breadcrumbs": "Breadcrumbs"
   },
   "actions": {
     "add_to_cart": "Add to cart",
@@ -50,7 +51,10 @@
     "payment_methods": "Payment methods"
   },
   "general": {
-    "page_number": "Page {{ number }}"
+    "page_number": "Page {{ number }}",
+    "breadcrumbs": {
+      "home": "Shop"
+    }
   },
   "gift_card": {
     "add_to_apple_wallet": "Add to Apple Wallet",
@@ -107,7 +111,26 @@
       },
       "label": "{{ rating }} out of {{ max }} stars"
     },
-    "sold_out": "Sold out"
+    "sold_out": "Sold out",
+    "care": {
+      "rewax_interval": "Rewax: {{ interval }}"
+    },
+    "media": {
+      "next": "Next image",
+      "previous": "Previous image",
+      "show": "Show image {{ index }} of {{ count }}",
+      "thumbnails": "Product images"
+    },
+    "reviews": {
+      "summary": "{{ rating }} out of {{ max }}.",
+      "verified": "Verified buyer"
+    },
+    "size_chart": {
+      "caption": "Size chart, measurements in {{ unit }}",
+      "size": "Size"
+    },
+    "size_guide": "Size guide",
+    "unavailable": "sold out"
   },
   "search": {
     "results_count": {
@@ -119,5 +142,16 @@
     "label": "Search products",
     "no_results": "No products found for “{{ terms }}”",
     "placeholder": "Search products"
+  },
+  "content": {
+    "hints": {
+      "accordion_row": "“{{ heading }}” is hidden: it has nothing to show for this product.",
+      "product_features": "Product features: add cards to this product’s “Features” metafield.",
+      "product_fit_note": "Fit note: fill in this product’s “Fit note” metafield.",
+      "product_highlights": "Highlights: fill in this product’s “Highlights” metafield.",
+      "product_rating": "Rating: shows when this product has a rating (reviews.rating metafield).",
+      "product_reviews": "Reviews: add a rating, “Featured reviews” or a reviews app block.",
+      "size_chart": "Size & fit: pick a size chart in this product’s “Size chart” metafield."
+    }
   }
 }

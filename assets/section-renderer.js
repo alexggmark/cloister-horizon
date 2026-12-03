@@ -15,11 +15,12 @@ export async function fetchSection(url, sectionId, signal) {
  * Replaces `target`'s children with those of the element matching `selector` in `html`,
  * keeping keyboard focus on the element with the same id when there is one.
  * @param {Element} target
- * @param {string} html
+ * @param {string | Document} html - Pass a parsed Document when replacing several parts.
  * @param {string} selector
  */
 export function replaceContent(target, html, selector) {
-  const source = new DOMParser().parseFromString(html, 'text/html').querySelector(selector);
+  const doc = typeof html === 'string' ? new DOMParser().parseFromString(html, 'text/html') : html;
+  const source = doc.querySelector(selector);
   if (!source) return;
 
   const focusedId = target.contains(document.activeElement) ? document.activeElement?.id : null;

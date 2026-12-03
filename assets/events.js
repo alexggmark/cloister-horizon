@@ -1,6 +1,7 @@
 export const ThemeEvents = {
   cartUpdate: 'theme:cart-update',
   quantityChange: 'theme:quantity-change',
+  variantUpdate: 'theme:variant-update',
 };
 
 /**
@@ -22,6 +23,15 @@ export class QuantityChangeEvent extends Event {
   /** @param {{ quantity: number, key?: string }} detail - `key` is the cart line's, when in the cart. */
   constructor(detail) {
     super(ThemeEvents.quantityChange, { bubbles: true });
+    this.detail = detail;
+  }
+}
+
+/** Fired on `document` after a variant picker has swapped in the new variant's markup. */
+export class VariantUpdateEvent extends Event {
+  /** @param {{ sectionId: string, variantId: number | null, mediaId: number | null }} detail */
+  constructor(detail) {
+    super(ThemeEvents.variantUpdate);
     this.detail = detail;
   }
 }

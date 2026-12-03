@@ -1,0 +1,107 @@
+{%- liquid
+  assign pairs = product.metafields.custom.pairs_with.value
+  assign limit = section.settings.limit
+  assign products = null
+  if pairs != blank
+    assign products = pairs
+  elsif recommendations.performed?
+    assign products = recommendations.products
+  endif
+-%}
+
+<script src='{{ 'product-recommendations.js' | asset_url }}' type='module' fetchpriority='low'></script>
+
+<product-recommendations-component
+  data-url='{{ routes.product_recommendations_url }}?product_id={{ product.id }}&limit={{ limit }}&section_id={{ section.id }}'
+  {% if pairs != blank or recommendations.performed? %}
+    data-loaded
+  {% endif %}
+>
+  {%- if products.size > 0 -%}
+    {% capture header %}
+      {% content_for 'block', type: '_section-header', id: 'header' %}
+    {% endcapture %}
+    {% render 'section', children: header, inset: true, padding_top: 'lg', padding_bottom: 'sm' %}
+
+    {% capture grid %}
+      <div class='product-recommendations grid-ruled' data-count='{{ products.size }}'>
+        {%- for recommendation in products limit: limit -%}
+          <div data-reveal>
+            {% content_for 'block', type: '_product-card', id: 'product-card', closest.product: recommendation %}
+          </div>
+        {%- endfor -%}
+      </div>
+    {% endcapture %}
+    {% render 'section', section: section, children: grid %}
+  {%- endif -%}
+</product-recommendations-component>
+
+{% stylesheet %}
+  product-recommendations-component {
+    display: block;
+  }
+
+  .product-recommendations {
+    --grid-columns: 2;
+  }
+
+  @media (width >= 990px) {
+    .product-recommendations {
+      --grid-columns: 4;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.product_recommendations",
+  "tag": "section",
+  "class": "product-recommendations-section",
+  "enabled_on": { "templates": ["product"] },
+  "blocks": [{ "type": "_section-header" }, { "type": "_product-card" }],
+  "settings": [
+    { "type": "paragraph", "content": "t:info.product_recommendations" },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "t:settings.product_limit",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.product_recommendations",
+      "blocks": {
+        "header": {
+          "type": "_section-header",
+          "static": true,
+          "blocks": {
+            "badge": { "type": "badge", "settings": { "label": "You might also like" } },
+            "heading": {
+              "type": "heading",
+              "settings": { "heading": "Pairs well.", "heading_aside": "Pieces made to be worn with it." }
+            }
+          },
+          "block_order": ["badge", "heading"]
+        },
+        "product-card": { "type": "_product-card", "static": true }
+      }
+    }
+  ]
+}
+{% endschema %}

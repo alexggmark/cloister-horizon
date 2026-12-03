@@ -1,0 +1,60 @@
+{% doc %}
+  A list marked with ringed ticks or the page's + mark.
+
+  @param {string} children - The list's <li> items.
+  @param {string} [style] - plus (default) or check.
+  @param {string} [attributes] - Extra attributes, e.g. a block's shopify_attributes.
+{% enddoc %}
+
+<ul class='icon-list icon-list--{{ style | default: 'plus' }} list-unstyled' {{ attributes }}>
+  {{ children }}
+</ul>
+
+{% stylesheet %}
+  .icon-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    max-width: 52ch;
+    color: var(--color-foreground-muted);
+  }
+
+  .icon-list li {
+    display: flex;
+    gap: var(--gap-sm);
+    align-items: flex-start;
+  }
+
+  .icon-list li::before {
+    content: '';
+    flex: none;
+    background-color: var(--color-foreground);
+  }
+
+  .icon-list--plus {
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+  }
+
+  /* The page's + mark, centred on the first line */
+  .icon-list--plus li::before {
+    width: 9px;
+    height: 9px;
+    margin-block-start: calc((var(--line-height--sm) - 9px) / 2);
+    background-color: currentcolor;
+    mask:
+      linear-gradient(currentcolor, currentcolor) center / 100% 1px no-repeat,
+      linear-gradient(currentcolor, currentcolor) center / 1px 100% no-repeat;
+  }
+
+  /* A ringed tick, centred on the first line */
+  .icon-list--check li::before {
+    width: 20px;
+    height: 20px;
+    margin-block-start: calc((var(--line-height--md) - 20px) / 2);
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8.25l2.25 2.25L11.5 5.75'/%3E%3C/svg%3E")
+        center / 16px no-repeat,
+      radial-gradient(circle, transparent 9px, currentcolor 9px);
+  }
+{% endstylesheet %}

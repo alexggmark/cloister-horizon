@@ -1,0 +1,111 @@
+{%- capture rows -%}
+  {% content_for 'blocks' %}
+{%- endcapture -%}
+
+{%- if rows != blank -%}
+  <div class='accordion' {{ block.shopify_attributes }}>
+    {{ rows }}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .accordion {
+    interpolate-size: allow-keywords;
+  }
+
+  .accordion__row + .accordion__row {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .accordion__summary {
+    display: flex;
+    gap: var(--gap-md);
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(var(--gap-md) + var(--gap-2xs)) var(--content-inset);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .accordion__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .accordion__summary:hover {
+    color: var(--color-foreground-muted);
+  }
+
+  /* The page's + mark, turning into × when open */
+  .accordion__summary::after {
+    content: '';
+    flex: none;
+    width: 11px;
+    height: 11px;
+    background-color: currentcolor;
+    mask:
+      linear-gradient(currentcolor, currentcolor) center / 100% 1px no-repeat,
+      linear-gradient(currentcolor, currentcolor) center / 1px 100% no-repeat;
+    transition: rotate var(--animation-speed-medium) ease;
+  }
+
+  .accordion__row[open] .accordion__summary::after {
+    rotate: 45deg;
+  }
+
+  .accordion__row::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.35s var(--ease-out),
+      content-visibility 0.35s allow-discrete;
+  }
+
+  .accordion__row[open]::details-content {
+    block-size: auto;
+  }
+
+  .accordion__content {
+    padding: 0 var(--content-inset) var(--gap-lg);
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+    color: var(--color-foreground-muted);
+  }
+
+  .accordion__content > * + * {
+    margin-block-start: var(--gap-sm);
+  }
+
+  .accordion__content ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding-inline-start: var(--gap-md);
+    list-style: disc;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .accordion__summary::after,
+    .accordion__row::details-content {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.accordion",
+  "tag": null,
+  "blocks": [{ "type": "_accordion-row" }],
+  "presets": [
+    {
+      "name": "t:names.accordion",
+      "blocks": [
+        { "type": "_accordion-row", "settings": { "heading": "Details", "source": "details" } },
+        { "type": "_accordion-row", "settings": { "heading": "Materials & care", "source": "materials" } },
+        { "type": "_accordion-row", "settings": { "heading": "Delivery & returns", "source": "page" } },
+        { "type": "_accordion-row", "settings": { "heading": "Repairs", "source": "page" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
