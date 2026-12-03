@@ -87,6 +87,16 @@
     height: 46px;
   }
 
+  @media (scripting: none) {
+    .quantity-selector button {
+      display: none;
+    }
+
+    .quantity-selector__input {
+      width: 3rem;
+    }
+  }
+
   .quantity-selector button:disabled {
     opacity: 0.3;
     cursor: default;

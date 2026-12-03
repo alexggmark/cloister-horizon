@@ -9,7 +9,7 @@
 {% enddoc %}
 
 {%- liquid
-  assign max = scale | default: 5
+  assign max = scale | default: 5 | round
   assign value = rating | round: 1
   assign percent = rating | times: 100.0 | divided_by: max | round: 1
   assign text = show_text | default: true, allow_false: true

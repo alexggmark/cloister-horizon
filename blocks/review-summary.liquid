@@ -2,11 +2,12 @@
   assign rating = closest.product.metafields.reviews.rating.value
   assign count = closest.product.metafields.reviews.rating_count.value | default: 0
   assign value = rating.rating | round: 1
+  assign max = rating.scale_max | round
 -%}
 
 {%- if rating != blank -%}
   <h2 class='heading h2 heading--normal' data-reveal {{ block.shopify_attributes }}>
-    {{- 'product.reviews.summary' | t: rating: value, max: rating.scale_max }}
+    {{- 'product.reviews.summary' | t: rating: value, max: max }}
     {% if block.settings.aside != blank -%}
       <span class='heading__aside'>{{ block.settings.aside | replace: '[count]', count }}</span>
     {%- endif -%}

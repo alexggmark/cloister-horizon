@@ -7,28 +7,8 @@
 
 <product-form-component class='buy-buttons' on:submit='/submit' {{ block.shopify_attributes }}>
   {%- form 'product', product, id: form_id, class: 'buy-buttons__form', ref: 'form', novalidate: 'novalidate' -%}
-    <div class='buy-buttons__row'>
-      {%- if block.settings.show_quantity -%}
-        {% render 'quantity-selector', title: product.title, variant: variant, size: 'large', id: quantity_id %}
-      {%- endif -%}
-
-      <div class='buy-buttons__submit' data-variant-region='{{ block.id }}'>
-        <input type='hidden' name='id' value='{{ variant.id }}'>
-        <button
-          class='button overline'
-          type='submit'
-          ref='submit'
-          {% unless variant.available %}
-            disabled
-          {% endunless %}
-        >
-          {%- if variant.available -%}
-            {{ 'actions.add_to_cart' | t }}
-          {%- else -%}
-            {{ 'product.sold_out' | t }}
-          {%- endif -%}
-        </button>
-      </div>
+    <div data-variant-region='{{ block.id }}-id' hidden>
+      <input type='hidden' name='id' value='{{ variant.id }}'>
     </div>
 
     {%- unless product.has_only_default_variant -%}
@@ -53,6 +33,29 @@
         </label>
       </noscript>
     {%- endunless -%}
+
+    <div class='buy-buttons__row'>
+      {%- if block.settings.show_quantity -%}
+        {% render 'quantity-selector', title: product.title, variant: variant, size: 'large', id: quantity_id %}
+      {%- endif -%}
+
+      <div class='buy-buttons__submit' data-variant-region='{{ block.id }}'>
+        <button
+          class='button overline'
+          type='submit'
+          ref='submit'
+          {% unless variant.available %}
+            disabled
+          {% endunless %}
+        >
+          {%- if variant.available -%}
+            {{ 'actions.add_to_cart' | t }}
+          {%- else -%}
+            {{ 'product.sold_out' | t }}
+          {%- endif -%}
+        </button>
+      </div>
+    </div>
 
     {%- if block.settings.show_dynamic_checkout -%}
       {{ form | payment_button }}

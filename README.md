@@ -22,15 +22,16 @@ npm run dev
 
 ## Scripts
 
-| Script                 | What it does                                                                 |
-| ---------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`          | Local preview on the dev store                                               |
-| `npm run check`        | Shopify Theme Check                                                          |
-| `npm run format`       | Format every file with Prettier (incl. Liquid)                               |
-| `npm run format:check` | Check formatting without changing files                                      |
-| `npm run lint`         | ESLint (JavaScript) and Stylelint (CSS)                                      |
-| `npm run typecheck`    | Type-check the theme's JavaScript from its JSDoc annotations (no build step) |
-| `npm test`             | All of the above except `dev`. CI runs the same checks on every push.        |
+| Script                  | What it does                                                                 |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`           | Local preview on the dev store                                               |
+| `npm run check`         | Shopify Theme Check                                                          |
+| `npm run format`        | Format every file with Prettier (incl. Liquid)                               |
+| `npm run format:check`  | Check formatting without changing files                                      |
+| `npm run lint`          | ESLint (JavaScript) and Stylelint (CSS)                                      |
+| `npm run typecheck`     | Type-check the theme's JavaScript from its JSDoc annotations (no build step) |
+| `npm test`              | All of the above except `dev`. CI runs the same checks on every push.        |
+| `npm run setup:content` | Sets up metafields and a sample product on a development store (see below)   |
 
 ## Structure
 
@@ -60,6 +61,28 @@ Conventions in short:
 The product page uses one template. Product-specific content (highlights, size charts, features,
 care guides, featured reviews) comes from metafields and metaobjects. A setup guide listing every
 definition will be added here before launch.
+
+### Sample content (development stores only)
+
+`npm run setup:content` (`tools/setup-content.js`) sets up the store in `.env.public` so the
+product page can be tested with every metafield filled:
+
+- every metafield and metaobject definition the theme reads;
+- Shopify's standard Color metaobject, with the theme's four colours (swatches);
+- a sample **Field Jacket**:
+  - Colour × Size, linked to the colours so it gets native swatches;
+  - on sale, with XXL sold out;
+  - tagged `best-seller`, with every metafield filled.
+
+It's safe to run again: it updates what's already there rather than duplicating it. It isn't part
+of the theme, and `shopify theme` commands never upload it. Log in once first (opens a browser),
+using the scopes listed at the top of the script:
+
+```sh
+npx shopify store auth --store <store>.myshopify.com --scopes <scopes>
+```
+
+Don't run it against a live store: it creates a published product.
 
 ### Menus
 

@@ -34,9 +34,9 @@
     color: var(--color-foreground-muted);
   }
 
-  .breadcrumbs li + li::before {
+  .breadcrumbs li:not(:last-child)::after {
     content: '/' / '';
-    margin-inline-end: var(--gap-xs);
+    margin-inline-start: var(--gap-xs);
   }
 
   .breadcrumbs a:hover,
