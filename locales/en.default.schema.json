@@ -3,8 +3,11 @@
     "badge": "Badge",
     "button": "Button",
     "buttons": "Buttons",
+    "cart_bubble": "Cart count",
+    "cart_drawer": "Cart drawer",
     "footer": "Footer",
     "footer_group": "Footer",
+    "footer_menu": "Menu",
     "group": "Group",
     "header": "Header",
     "header_group": "Header",
@@ -20,12 +23,15 @@
     "main_password": "Password",
     "main_product": "Product",
     "main_search": "Search results",
+    "predictive_search": "Search results",
     "section": "Section",
     "text": "Text"
   },
   "settings_groups": {
+    "cart": "Cart",
     "colors": "Colours",
     "layout": "Layout",
+    "logo": "Logo",
     "motion": "Animation",
     "typography": "Typography"
   },
@@ -33,6 +39,7 @@
     "alignment": "Alignment",
     "body_font": "Body font",
     "body_weight": "Body weight",
+    "cart_type": "Cart type",
     "color_background": "Background",
     "color_border": "Lines",
     "color_button_hover": "Button hover",
@@ -52,7 +59,10 @@
     "heading_tag": "HTML tag",
     "image": "Image",
     "label": "Label",
+    "legal_menu": "Legal menu",
     "link": "Link",
+    "logo": "Logo",
+    "logo_width": "Logo width",
     "menu": "Menu",
     "padding_bottom": "Bottom padding",
     "padding_top": "Top padding",
@@ -71,6 +81,7 @@
     "color_input_border": "Outlines on buttons, quantity selectors and size options",
     "color_pattern": "Colour of the + marks used behind panels and for missing images",
     "enable_reveal_animations": "Content fades in as visitors scroll. Always off for visitors who prefer reduced motion.",
+    "header_menu": "Items with sub-links open a mega menu: second-level links list on the left, third-level links show on the right.",
     "heading_aside": "Shown after the heading in a muted colour",
     "heading_tag": "Only one H1 per page, usually the page title"
   },
@@ -87,6 +98,10 @@
     "button_style": {
       "primary": "Primary",
       "secondary": "Secondary"
+    },
+    "cart_type": {
+      "drawer": "Drawer",
+      "page": "Page"
     },
     "direction": {
       "column": "Vertical",

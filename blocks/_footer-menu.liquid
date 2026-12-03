@@ -1,0 +1,43 @@
+{%- assign menu = block.settings.menu -%}
+
+{%- if menu.links.size > 0 -%}
+  <nav class='footer-menu' aria-label='{{ menu.title | escape }}' {{ block.shopify_attributes }}>
+    <h2 class='footer-menu__heading overline'>{{ menu.title }}</h2>
+    <ul class='list-unstyled'>
+      {%- for link in menu.links -%}
+        <li>
+          <a href='{{ link.url }}'>{{ link.title }}</a>
+        </li>
+      {%- endfor -%}
+    </ul>
+  </nav>
+{%- elsif request.design_mode -%}
+  <p class='footer-menu footer-menu--empty' {{ block.shopify_attributes }}>{{ 'footer.choose_menu' | t }}</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .footer-menu__heading {
+    margin-block-end: var(--gap-sm);
+    color: var(--color-foreground-muted);
+  }
+
+  .footer-menu li {
+    line-height: 2;
+  }
+
+  .footer-menu a:hover {
+    color: var(--color-foreground-muted);
+  }
+
+  .footer-menu--empty {
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.footer_menu",
+  "tag": null,
+  "settings": [{ "type": "link_list", "id": "menu", "label": "t:settings.menu" }]
+}
+{% endschema %}

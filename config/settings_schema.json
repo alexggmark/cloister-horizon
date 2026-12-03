@@ -8,6 +8,26 @@
     "theme_support_url": "https://help.shopify.com/"
   },
   {
+    "name": "t:settings_groups.logo",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "t:settings.logo"
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "label": "t:settings.logo_width",
+        "min": 60,
+        "max": 240,
+        "step": 4,
+        "unit": "px",
+        "default": 120
+      }
+    ]
+  },
+  {
     "name": "t:settings_groups.colors",
     "settings": [
       {
@@ -82,8 +102,14 @@
         "id": "type_body_weight",
         "label": "t:settings.body_weight",
         "options": [
-          { "value": "400", "label": "t:options.weight.regular" },
-          { "value": "500", "label": "t:options.weight.medium" }
+          {
+            "value": "400",
+            "label": "t:options.weight.regular"
+          },
+          {
+            "value": "500",
+            "label": "t:options.weight.medium"
+          }
         ],
         "default": "500"
       },
@@ -92,9 +118,18 @@
         "id": "type_display_weight",
         "label": "t:settings.display_weight",
         "options": [
-          { "value": "500", "label": "t:options.weight.medium" },
-          { "value": "600", "label": "t:options.weight.semibold" },
-          { "value": "700", "label": "t:options.weight.bold" }
+          {
+            "value": "500",
+            "label": "t:options.weight.medium"
+          },
+          {
+            "value": "600",
+            "label": "t:options.weight.semibold"
+          },
+          {
+            "value": "700",
+            "label": "t:options.weight.bold"
+          }
         ],
         "default": "600"
       }
@@ -108,9 +143,18 @@
         "id": "page_width",
         "label": "t:settings.page_width",
         "options": [
-          { "value": "narrow", "label": "t:options.page_width.narrow" },
-          { "value": "normal", "label": "t:options.page_width.normal" },
-          { "value": "wide", "label": "t:options.page_width.wide" }
+          {
+            "value": "narrow",
+            "label": "t:options.page_width.narrow"
+          },
+          {
+            "value": "normal",
+            "label": "t:options.page_width.normal"
+          },
+          {
+            "value": "wide",
+            "label": "t:options.page_width.wide"
+          }
         ],
         "default": "normal"
       },
@@ -135,6 +179,27 @@
         "label": "t:settings.enable_reveal_animations",
         "info": "t:info.enable_reveal_animations",
         "default": true
+      }
+    ]
+  },
+  {
+    "name": "t:settings_groups.cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "t:settings.cart_type",
+        "options": [
+          {
+            "value": "drawer",
+            "label": "t:options.cart_type.drawer"
+          },
+          {
+            "value": "page",
+            "label": "t:options.cart_type.page"
+          }
+        ],
+        "default": "drawer"
       }
     ]
   }

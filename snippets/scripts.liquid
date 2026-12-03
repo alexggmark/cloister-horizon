@@ -1,7 +1,11 @@
 <script type='importmap'>
   {
     "imports": {
+      "@theme/cart": "{{ 'cart.js' | asset_url }}",
       "@theme/component": "{{ 'component.js' | asset_url }}",
+      "@theme/dialog": "{{ 'dialog.js' | asset_url }}",
+      "@theme/events": "{{ 'events.js' | asset_url }}",
+      "@theme/section-renderer": "{{ 'section-renderer.js' | asset_url }}",
       "@theme/utilities": "{{ 'utilities.js' | asset_url }}"
     }
   }
@@ -14,9 +18,14 @@
   <script src='{{ 'reveal.js' | asset_url }}' type='module'></script>
 {% endif %}
 
-<link rel='modulepreload' href='{{ 'utilities.js' | asset_url }}'>
 <link rel='modulepreload' href='{{ 'component.js' | asset_url }}'>
+<link rel='modulepreload' href='{{ 'utilities.js' | asset_url }}'>
+<link rel='modulepreload' href='{{ 'events.js' | asset_url }}'>
 <script src='{{ 'button-hover.js' | asset_url }}' type='module'></script>
+
+{% if request.design_mode %}
+  <script src='{{ 'theme-editor.js' | asset_url }}' type='module'></script>
+{% endif %}
 
 <script>
   window.Theme = {

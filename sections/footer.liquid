@@ -1,50 +1,83 @@
-{% capture children %}
-  <footer class="footer">
-    <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
+{% capture columns %}
+  <div class="footer">
+    <a class="footer__logo overline" href="{{ routes.root_url }}">{{ shop.name }}</a>
+    {% content_for 'blocks' %}
+  </div>
+{% endcapture %}
+{% render 'section', section: section, children: columns, inset: true %}
 
-    {% if section.settings.menu.links.size > 0 %}
-      <nav aria-label="{{ section.settings.menu.title | escape }}">
-        <ul class="footer__menu list-unstyled">
-          {% for link in section.settings.menu.links %}
-            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
-          {% endfor %}
+{% capture legal %}
+  <div class="footer__legal">
+    <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</span>
+
+    {%- if section.settings.legal_menu.links.size > 0 -%}
+      <nav aria-label="{{ section.settings.legal_menu.title | escape }}">
+        <ul class="list-unstyled">
+          {%- for link in section.settings.legal_menu.links -%}
+            <li>
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            </li>
+          {%- endfor -%}
         </ul>
       </nav>
-    {% endif %}
+    {%- endif -%}
 
-    {% if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 %}
-      <ul class="footer__payment list-unstyled">
-        {% for type in shop.enabled_payment_types %}
+    {%- if section.settings.show_payment_icons and shop.enabled_payment_types.size > 0 -%}
+      <ul class="footer__payment list-unstyled" aria-label="{{ 'footer.payment_methods' | t }}">
+        {%- for type in shop.enabled_payment_types -%}
           <li>{{ type | payment_type_svg_tag }}</li>
-        {% endfor %}
+        {%- endfor -%}
       </ul>
-    {% endif %}
-  </footer>
+    {%- endif -%}
+  </div>
 {% endcapture %}
-
-{% render 'section',
-  section: section,
-  children: children,
-  class: 'footer-section',
-  inset: true,
-  padding_top: 'sm',
-  padding_bottom: 'sm'
-%}
+{% render 'section', children: legal, inset: true %}
 
 {% stylesheet %}
   .footer {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem 2rem;
-    align-items: center;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr);
+    gap: var(--gap-xl);
+    padding-block: clamp(3rem, 6vw, 5rem);
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
   }
 
-  .footer__menu,
-  .footer__payment {
+  .footer__logo {
+    align-self: start;
+    font-weight: 700;
+  }
+
+  @media (width < 750px) {
+    .footer {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .footer__logo {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .footer__legal {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
+    gap: var(--gap-md);
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 1.25rem;
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    color: var(--color-foreground-muted);
+  }
+
+  .footer__legal ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-lg);
+  }
+
+  .footer__legal a:hover {
+    color: var(--color-foreground);
   }
 
   .footer__payment svg {
@@ -55,20 +88,18 @@
 {% schema %}
 {
   "name": "t:names.footer",
-  "tag": "div",
+  "tag": "footer",
   "enabled_on": { "groups": ["footer"] },
+  "blocks": [{ "type": "_footer-menu" }],
+  "max_blocks": 4,
   "settings": [
+    { "type": "link_list", "id": "legal_menu", "label": "t:settings.legal_menu", "default": "footer" },
+    { "type": "checkbox", "id": "show_payment_icons", "label": "t:settings.show_payment_icons", "default": false }
+  ],
+  "presets": [
     {
-      "type": "link_list",
-      "id": "menu",
-      "label": "t:settings.menu",
-      "default": "footer"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_payment_icons",
-      "label": "t:settings.show_payment_icons",
-      "default": true
+      "name": "t:names.footer",
+      "blocks": [{ "type": "_footer-menu" }, { "type": "_footer-menu" }, { "type": "_footer-menu" }]
     }
   ]
 }

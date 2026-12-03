@@ -1,0 +1,211 @@
+<script src='{{ 'cart-drawer.js' | asset_url }}' type='module' fetchpriority='low'></script>
+
+<cart-drawer-component
+  id='CartDrawer'
+  class='cart-drawer'
+  data-updated-message='{{ 'cart.updated' | t }}'
+>
+  <dialog class='cart-drawer__dialog' ref='dialog' aria-labelledby='CartDrawerTitle'>
+    <div class='cart-drawer__inner' ref='content'>
+      <div class='cart-drawer__header'>
+        <h2 id='CartDrawerTitle' class='cart-drawer__title overline'>
+          {{ 'cart.title' | t }}
+          {%- if cart.item_count > 0 %}
+            <span class='cart-drawer__count'>({{ cart.item_count }})</span>
+          {%- endif -%}
+        </h2>
+        <button
+          id='CartDrawerClose'
+          class='cart-drawer__close button-unstyled'
+          type='button'
+          aria-label='{{ 'accessibility.close_cart' | t }}'
+          on:click='/close'
+        ></button>
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <ul class='cart-drawer__lines list-unstyled'>
+          {%- for item in cart.items -%}
+            {% render 'cart-line', item: item %}
+          {%- endfor -%}
+        </ul>
+
+        <form class='cart-drawer__footer' action='{{ routes.cart_url }}' method='post'>
+          <p class='cart-drawer__total'>
+            <span>{{ 'cart.subtotal' | t }}</span>
+            <span>{{ cart.total_price | money_with_currency }}</span>
+          </p>
+          <p class='cart-drawer__note'>{{ 'cart.taxes_note' | t }}</p>
+          <button class='button overline' type='submit' name='checkout'>{{ 'actions.checkout' | t }}</button>
+        </form>
+      {%- else -%}
+        <div class='cart-drawer__empty'>
+          <p>{{ 'cart.empty' | t }}</p>
+          <a class='button-secondary overline' href='{{ routes.all_products_collection_url }}'>
+            {{- 'actions.continue_shopping' | t -}}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+    <p class='visually-hidden' role='status' ref='status'></p>
+  </dialog>
+</cart-drawer-component>
+
+{% stylesheet %}
+  html:has(.cart-drawer__dialog[open]) {
+    overflow: hidden;
+  }
+
+  .cart-drawer__dialog {
+    --drawer-padding: 1.5rem;
+
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(440px, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--color-border);
+    background-color: var(--color-background);
+    color: inherit;
+    translate: 100% 0;
+    transition:
+      translate 0.45s var(--ease-out),
+      overlay 0.45s allow-discrete,
+      display 0.45s allow-discrete;
+  }
+
+  .cart-drawer__dialog[open] {
+    translate: 0;
+  }
+
+  .cart-drawer__dialog::backdrop {
+    background-color: rgb(0 0 0 / 55%);
+    opacity: 0;
+    transition:
+      opacity var(--animation-speed-medium) ease,
+      overlay var(--animation-speed-medium) allow-discrete,
+      display var(--animation-speed-medium) allow-discrete;
+  }
+
+  .cart-drawer__dialog[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .cart-drawer__dialog[open] {
+      translate: 100% 0;
+    }
+
+    .cart-drawer__dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (width < 750px) {
+    .cart-drawer__dialog {
+      --drawer-padding: 1.25rem;
+    }
+  }
+
+  .cart-drawer__inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .cart-drawer__inner[aria-busy='true'] {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .cart-drawer__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-height, 73px);
+    padding-inline: var(--drawer-padding);
+    border-block-end: 1px solid var(--color-border);
+  }
+
+  .cart-drawer__close {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    margin-inline-end: -10px;
+  }
+
+  .cart-drawer__close::before,
+  .cart-drawer__close::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 1px;
+    background-color: currentcolor;
+    rotate: 45deg;
+  }
+
+  .cart-drawer__close::after {
+    rotate: -45deg;
+  }
+
+  .cart-drawer__close:hover {
+    color: var(--color-foreground-muted);
+  }
+
+  .cart-drawer__lines {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .cart-drawer__footer {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--gap-sm);
+    padding: var(--drawer-padding);
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .cart-drawer__total {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size--lg);
+    line-height: var(--line-height--lg);
+  }
+
+  .cart-drawer__note {
+    font-size: var(--font-size--xs);
+    line-height: var(--line-height--xs);
+    color: var(--color-foreground-muted);
+  }
+
+  .cart-drawer__empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    align-items: flex-start;
+    padding: var(--gap-xl) var(--drawer-padding);
+    color: var(--color-foreground-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cart-drawer__dialog,
+    .cart-drawer__dialog::backdrop {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.cart_drawer"
+}
+{% endschema %}

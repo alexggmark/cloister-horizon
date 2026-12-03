@@ -6,7 +6,12 @@
       "other": "Cart, {{ count }} items"
     },
     "pagination": "Pagination",
-    "skip_to_content": "Skip to content"
+    "skip_to_content": "Skip to content",
+    "close_cart": "Close cart",
+    "close_menu": "Close menu",
+    "main_navigation": "Main",
+    "menu": "Menu",
+    "open_menu": "Open menu"
   },
   "actions": {
     "add_to_cart": "Add to cart",
@@ -14,7 +19,8 @@
     "continue_shopping": "Continue shopping",
     "remove": "Remove",
     "search": "Search",
-    "update": "Update"
+    "update": "Update",
+    "back": "Back"
   },
   "blog": {
     "comment": "Comment",
@@ -30,11 +36,21 @@
     "empty": "Your cart is empty.",
     "quantity": "Quantity",
     "subtotal": "Subtotal",
-    "title": "Your cart"
+    "title": "Cart",
+    "decrease": "Decrease quantity of {{ title }}",
+    "increase": "Increase quantity of {{ title }}",
+    "quantity_for": "Quantity of {{ title }}",
+    "remove_item": "Remove {{ title }}",
+    "taxes_note": "Shipping and taxes calculated at checkout.",
+    "updated": "Cart updated"
   },
   "collections": {
     "empty": "There are no products in this collection yet.",
     "title": "Collections"
+  },
+  "footer": {
+    "choose_menu": "Choose a menu for this column",
+    "payment_methods": "Payment methods"
   },
   "general": {
     "page_number": "Page {{ number }}"
@@ -45,6 +61,11 @@
     "expires_on": "Expires on {{ date }}",
     "title": "Your {{ shop }} gift card",
     "use_at_checkout": "Use this code at checkout:"
+  },
+  "header": {
+    "featured": "Featured",
+    "shop": "Shop",
+    "view_all": "View all {{ title }}"
   },
   "not_found": {
     "text": "We couldn't find the page you were looking for.",
@@ -65,6 +86,9 @@
       "one": "{{ count }} result for “{{ terms }}”",
       "other": "{{ count }} results for “{{ terms }}”"
     },
-    "title": "Search"
+    "title": "Search",
+    "label": "Search products",
+    "no_results": "No products found for “{{ terms }}”",
+    "placeholder": "Search products"
   }
 }

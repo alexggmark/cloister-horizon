@@ -1,0 +1,269 @@
+{% doc %}
+  The phone menu. Mirrors the header's menu; categories with links drill into sub-panels.
+
+  @param {object} menu - The header's link list.
+  @param {boolean} placeholder - Adds the placeholder "Shop" group built from collections.
+  @param {object[]} [promos] - mega_menu_promo metaobjects.
+{% enddoc %}
+
+<header-drawer-component id='HeaderDrawer' class='header-drawer desktop:hidden' inert>
+  <nav class='section section--page-width' aria-label='{{ 'accessibility.menu' | t }}' on:click='/followLink'>
+    <div class='section__content header-drawer__frame'>
+      <div class='header-drawer__panel' ref='main'>
+        {%- if placeholder -%}
+          <div class='header-drawer__group'>
+            <h2 class='header-drawer__label overline'>{{ 'header.shop' | t }}</h2>
+            <ul class='list-unstyled'>
+              {%- for collection in collections limit: 8 -%}
+                <li>
+                  <button
+                    class='header-drawer__row button-unstyled'
+                    type='button'
+                    aria-controls='HeaderDrawer-shop-{{ forloop.index }}'
+                    on:click='/showSubpanel'
+                  >
+                    {{ collection.title }}
+                    <span class='header-drawer__arrow' aria-hidden='true'>→</span>
+                  </button>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- for link in menu.links -%}
+          {%- if link.links.size > 0 -%}
+            {%- assign group = forloop.index -%}
+            <div class='header-drawer__group'>
+              <h2 class='header-drawer__label overline'>{{ link.title }}</h2>
+              <ul class='list-unstyled'>
+                {%- for child in link.links -%}
+                  <li>
+                    {%- if child.links.size > 0 -%}
+                      <button
+                        class='header-drawer__row button-unstyled'
+                        type='button'
+                        aria-controls='HeaderDrawer-{{ group }}-{{ forloop.index }}'
+                        on:click='/showSubpanel'
+                      >
+                        {{ child.title }}
+                        <span class='header-drawer__arrow' aria-hidden='true'>→</span>
+                      </button>
+                    {%- else -%}
+                      <a class='header-drawer__row' href='{{ child.url }}'>{{ child.title }}</a>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+
+        <div class='header-drawer__group'>
+          <ul class='list-unstyled'>
+            {%- for link in menu.links -%}
+              {%- if link.links.size == 0 -%}
+                <li>
+                  <a
+                    class='header-drawer__row'
+                    href='{{ link.url }}'
+                    {% if link.current %}
+                      aria-current='page'
+                    {% endif %}
+                  >
+                    {{- link.title -}}
+                  </a>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+
+        {%- if promos != blank -%}
+          <div class='header-drawer__group'>
+            <h2 class='header-drawer__label overline'>{{ 'header.featured' | t }}</h2>
+            <div class='header-drawer__carousel'>
+              {%- for promo in promos -%}
+                {% render 'mega-menu-promo', promo: promo %}
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        <div class='header-drawer__footer grid-ruled'>
+          <button class='button-unstyled overline' type='button' on:click='/openSearch'>
+            {{- 'actions.search' | t -}}
+          </button>
+          {%- if shop.customer_accounts_enabled -%}
+            <a class='overline' href='{{ routes.account_url }}'>{{ 'accessibility.account' | t }}</a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- if placeholder -%}
+        {%- for collection in collections limit: 8 -%}
+          {% render 'header-drawer-subpanel',
+            id: 'HeaderDrawer-shop',
+            index: forloop.index,
+            parent: collection,
+            children: collection.products
+          %}
+        {%- endfor -%}
+      {%- endif -%}
+
+      {%- for link in menu.links -%}
+        {%- assign group = forloop.index -%}
+        {%- for child in link.links -%}
+          {%- if child.links.size > 0 -%}
+            {% assign subpanel_id = 'HeaderDrawer-' | append: group %}
+            {% render 'header-drawer-subpanel',
+              id: subpanel_id,
+              index: forloop.index,
+              parent: child,
+              children: child.links
+            %}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endfor -%}
+    </div>
+  </nav>
+</header-drawer-component>
+
+{% stylesheet %}
+  .header-drawer {
+    position: fixed;
+    inset: var(--header-height, 73px) 0 0;
+    z-index: var(--layer-header);
+    background-color: var(--color-background);
+    translate: -100% 0;
+    visibility: hidden;
+    transition:
+      translate 0.45s var(--ease-out),
+      visibility 0s 0.45s;
+  }
+
+  .header-drawer[data-open] {
+    translate: 0;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .header-drawer > .section {
+    height: 100%;
+    border: 0;
+  }
+
+  .header-drawer__frame {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-drawer__panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--color-background);
+    transition:
+      translate 0.4s var(--ease-out),
+      visibility 0s;
+  }
+
+  .header-drawer__panel[data-behind] {
+    translate: -100% 0;
+    visibility: hidden;
+    transition:
+      translate 0.4s var(--ease-out),
+      visibility 0s 0.4s;
+  }
+
+  .header-drawer__subpanel {
+    translate: 100% 0;
+    visibility: hidden;
+    transition:
+      translate 0.4s var(--ease-out),
+      visibility 0s 0.4s;
+  }
+
+  .header-drawer__subpanel[data-active] {
+    translate: 0;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .header-drawer__group {
+    padding-block: var(--gap-xs);
+  }
+
+  .header-drawer__group + .header-drawer__group {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .header-drawer__label {
+    display: block;
+    padding: var(--gap-md) var(--content-inset) var(--gap-xs);
+    color: var(--color-foreground-muted);
+  }
+
+  .header-drawer__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--gap-sm) var(--content-inset);
+    font-size: var(--font-size--xl);
+    line-height: var(--line-height--xl);
+    text-align: start;
+  }
+
+  .header-drawer__arrow {
+    color: var(--color-foreground-muted);
+  }
+
+  .header-drawer__carousel {
+    display: grid;
+    grid-auto-columns: 82%;
+    grid-auto-flow: column;
+    gap: var(--panel-inset);
+    padding: var(--gap-2xs) var(--panel-inset) var(--panel-inset);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--panel-inset);
+    scrollbar-width: none;
+  }
+
+  .header-drawer__carousel > * {
+    scroll-snap-align: start;
+  }
+
+  .header-drawer__carousel .inset {
+    padding: 0;
+  }
+
+  .header-drawer__footer {
+    --grid-columns: 2;
+
+    margin-block-start: auto;
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .header-drawer__footer > * {
+    padding: 1.25rem var(--content-inset);
+    background-color: var(--color-background);
+    text-align: start;
+  }
+
+  .header-drawer__footer > :only-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header-drawer,
+    .header-drawer__panel,
+    .header-drawer__subpanel {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

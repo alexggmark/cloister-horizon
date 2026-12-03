@@ -1,0 +1,30 @@
+<cart-bubble-component class='cart-bubble'>
+  <span class='visually-hidden'>{{ 'accessibility.cart_count' | t: count: cart.item_count }}</span>
+  {%- if cart.item_count > 0 -%}
+    <span class='cart-bubble__count' aria-hidden='true'>{{ cart.item_count }}</span>
+  {%- endif -%}
+</cart-bubble-component>
+
+{% stylesheet %}
+  .cart-bubble {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cart-bubble__count {
+    position: absolute;
+    top: 4px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding-inline: 4px;
+    border-radius: var(--style-border-radius-pill);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: 0;
+    text-align: center;
+  }
+{% endstylesheet %}

@@ -1,0 +1,212 @@
+{% doc %}
+  One mega menu panel: categories on the left, the hovered category's links on the right.
+
+  @param {string} id - Prefix for view ids.
+  @param {string} title - The top-level menu item's title.
+  @param {object[]} parents - Second-level links (or collections, for the placeholder menu).
+  @param {object[]} [promos] - mega_menu_promo metaobjects; those whose menu_item matches `title` are shown.
+{% enddoc %}
+
+{%- liquid
+  assign match = title | downcase
+  assign promo_count = 0
+  for promo in promos
+    assign item = promo.menu_item.value | downcase
+    if item == match
+      assign promo_count = promo_count | plus: 1
+    endif
+  endfor
+-%}
+
+{% capture grid %}
+  <mega-menu-component class="mega-menu grid-ruled">
+    <nav class="mega-menu__list" aria-label="{{ title | escape }}">
+      {%- for parent in parents limit: 8 -%}
+        <a
+          class="mega-menu__parent"
+          href="{{ parent.url }}"
+          data-view="{{ id }}-{{ forloop.index }}"
+          aria-current="{% if promo_count == 0 and forloop.first %}true{% else %}false{% endif %}"
+          ref="parents[]"
+        >
+          {{- parent.title -}}
+        </a>
+      {%- endfor -%}
+    </nav>
+
+    <div class="mega-menu__panels">
+      {%- if promo_count > 0 -%}
+        <div class="mega-menu__view" id="{{ id }}-promos" ref="views[]" data-active>
+          {%- assign shown = 0 -%}
+          {%- for promo in promos -%}
+            {%- assign item = promo.menu_item.value | downcase -%}
+            {%- if item == match and shown < 2 -%}
+              {% render 'mega-menu-promo', promo: promo %}
+              {%- assign shown = shown | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- for parent in parents limit: 8 -%}
+        {%- liquid
+          # Real menu links have `links`; the placeholder's collections have `products`.
+          assign children = parent.links | default: parent.products
+          assign split = children.size | at_most: 12 | plus: 1 | divided_by: 2
+          assign active = false
+          if promo_count == 0 and forloop.first
+            assign active = true
+          endif
+        -%}
+        <div
+          class="mega-menu__view"
+          id="{{ id }}-{{ forloop.index }}"
+          ref="views[]"
+          {% if active %}
+            data-active
+          {% else %}
+            inert
+          {% endif %}
+        >
+          <div class="mega-menu__column">
+            <ul class="list-unstyled">
+              {%- for child in children limit: split -%}
+                <li>
+                  <a href="{{ child.url }}">{{ child.title }}</a>
+                </li>
+              {%- endfor -%}
+            </ul>
+            <a class="mega-menu__view-all overline" href="{{ parent.url }}">
+              {{- 'header.view_all' | t: title: parent.title -}}
+            </a>
+          </div>
+          <div class="mega-menu__column">
+            <ul class="list-unstyled">
+              {%- for child in children offset: split limit: split -%}
+                <li>
+                  <a href="{{ child.url }}">{{ child.title }}</a>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </mega-menu-component>
+{% endcapture %}
+
+{% render 'section', children: grid %}
+
+{% stylesheet %}
+  .mega-menu {
+    grid-template-columns: 1fr 2fr;
+  }
+
+  .mega-menu__list {
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--panel-inset);
+  }
+
+  .mega-menu__parent {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--gap-sm) var(--content-inset);
+    font-size: var(--font-size--xl);
+    line-height: var(--line-height--xl);
+    color: var(--color-foreground-muted);
+    transition: color var(--animation-speed-fast);
+  }
+
+  .mega-menu__parent::after {
+    content: '→';
+    opacity: 0;
+    translate: -6px 0;
+    transition:
+      opacity 0.2s,
+      translate 0.2s;
+  }
+
+  .mega-menu__parent:hover,
+  .mega-menu__parent[aria-current='true'] {
+    color: var(--color-foreground);
+  }
+
+  .mega-menu__parent[aria-current='true']::after {
+    opacity: 1;
+    translate: 0;
+  }
+
+  .mega-menu__panels {
+    position: relative;
+    display: grid;
+  }
+
+  /* The divider belongs to the stage, so it stays still while views change */
+  .mega-menu__panels::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: calc((100% - 1px) / 2);
+    width: 1px;
+    background-color: var(--color-border);
+    pointer-events: none;
+  }
+
+  .mega-menu__view {
+    display: grid;
+    grid-area: 1 / 1;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1px;
+    opacity: 0;
+    visibility: hidden;
+    translate: 8px 0;
+    transition:
+      opacity 0.25s ease,
+      translate var(--animation-speed-medium) ease,
+      visibility 0s 0.25s;
+  }
+
+  .mega-menu__view[data-active] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0;
+    transition-delay: 0s;
+  }
+
+  .mega-menu__column {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: calc(var(--panel-inset) + var(--gap-sm)) var(--content-inset) var(--content-inset);
+  }
+
+  .mega-menu__column ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .mega-menu__column li a {
+    font-size: var(--font-size--lg);
+    line-height: var(--line-height--lg);
+    transition: color var(--animation-speed-fast);
+  }
+
+  .mega-menu__view-all {
+    margin-block-start: auto;
+    padding-block-start: var(--gap-md);
+  }
+
+  .mega-menu__column li a:hover,
+  .mega-menu__view-all:hover {
+    color: var(--color-foreground-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mega-menu__view {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

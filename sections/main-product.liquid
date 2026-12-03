@@ -1,3 +1,5 @@
+<script src='{{ 'product-form.js' | asset_url }}' type='module' fetchpriority='low'></script>
+
 {%- assign current_variant = product.selected_or_first_available_variant -%}
 
 {% capture children %}
@@ -17,7 +19,8 @@
   <p>{{ current_variant.price | money }}</p>
   <div class="rte">{{ product.description }}</div>
 
-  {% form 'product', product %}
+  <product-form-component on:submit="/submit">
+  {% form 'product', product, ref: 'form' %}
     {% unless product.has_only_default_variant %}
       <label for="ProductVariant-{{ section.id }}">{{ 'product.option' | t }}</label>
       <select id="ProductVariant-{{ section.id }}" name="id">
@@ -42,7 +45,7 @@
     <label for="ProductQuantity-{{ section.id }}">{{ 'product.quantity' | t }}</label>
     <input id="ProductQuantity-{{ section.id }}" type="number" name="quantity" value="1" min="1">
 
-    <button type="submit" {% unless current_variant.available %}disabled{% endunless %}>
+    <button class="button overline" type="submit" ref="submit" {% unless current_variant.available %}disabled{% endunless %}>
       {%- if current_variant.available -%}
         {{ 'actions.add_to_cart' | t }}
       {%- else -%}
@@ -50,7 +53,9 @@
       {%- endif -%}
     </button>
     {{ form | payment_button }}
+    <p role="alert" ref="error"></p>
   {% endform %}
+  </product-form-component>
 {% endcapture %}
 
 {% render 'section',

@@ -1,0 +1,45 @@
+{% doc %}
+  @param {string} id - Prefix; the panel's id is `{id}-{index}`.
+  @param {number} index
+  @param {object} parent - The second-level link (or collection) being opened.
+  @param {object[]} children - Its links (or products).
+{% enddoc %}
+
+<div class='header-drawer__panel header-drawer__subpanel' id='{{ id }}-{{ index }}' ref='subpanels[]' inert>
+  <button class='header-drawer__back button-unstyled overline' type='button' on:click='/back'>
+    <span aria-hidden='true'>←</span>
+    {{ 'actions.back' | t }}
+  </button>
+  <h2 class='header-drawer__title h2'>{{ parent.title }}</h2>
+  <ul class='header-drawer__links list-unstyled'>
+    {%- for child in children limit: 12 -%}
+      <li>
+        <a class='header-drawer__row' href='{{ child.url }}'>{{ child.title }}</a>
+      </li>
+    {%- endfor -%}
+    <li>
+      <a class='header-drawer__row' href='{{ parent.url }}'>{{ 'header.view_all' | t: title: parent.title }}</a>
+    </li>
+  </ul>
+</div>
+
+{% stylesheet %}
+  .header-drawer__back {
+    display: flex;
+    gap: var(--gap-xs);
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    padding-inline: var(--content-inset);
+    border-block-end: 1px solid var(--color-border);
+    color: var(--color-foreground-muted);
+  }
+
+  .header-drawer__title {
+    padding: var(--gap-lg) var(--content-inset) var(--gap-xs);
+  }
+
+  .header-drawer__links {
+    padding-block: var(--gap-xs);
+  }
+{% endstylesheet %}

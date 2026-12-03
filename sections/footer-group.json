@@ -2,7 +2,16 @@
   "type": "footer",
   "name": "t:names.footer_group",
   "sections": {
-    "footer": { "type": "footer", "settings": { "menu": "footer", "show_payment_icons": true } }
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "shop": { "type": "_footer-menu", "settings": { "menu": "footer-shop" } },
+        "help": { "type": "_footer-menu", "settings": { "menu": "footer-help" } },
+        "company": { "type": "_footer-menu", "settings": { "menu": "footer-company" } }
+      },
+      "block_order": ["shop", "help", "company"],
+      "settings": { "legal_menu": "footer-legal", "show_payment_icons": false }
+    }
   },
   "order": ["footer"]
 }

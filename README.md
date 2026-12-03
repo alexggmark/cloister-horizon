@@ -60,3 +60,34 @@ Conventions in short:
 The product page uses one template. Product-specific content (highlights, size charts, features,
 care guides, featured reviews) comes from metafields and metaobjects. A setup guide listing every
 definition will be added here before launch.
+
+### Menus
+
+Create these under **Content → Menus** (the handles matter; the theme editor can point at others).
+
+**`main-menu`** (header). Up to three levels:
+
+```
+Shop                  level 1: a top-bar item; with sub-links it opens a mega menu
+├─ Jackets            level 2: a category in the menu's left column (up to 8)
+│  ├─ Rain jackets    level 3: links shown when the category is hovered (up to 12,
+│  ├─ Insulated                 in two columns), followed by "View all Jackets"
+│  └─ Shells
+└─ Knitwear
+   └─ …
+Journal               a level-1 item without sub-links is a plain link
+About
+```
+
+- Every level-2 item needs its own URL (usually its collection): "View all" links to it.
+- On phones the same menu becomes the slide-in drawer. Level-2 items with links open a sub-panel.
+- **Placeholder:** until any `main-menu` item has sub-links, the header adds a "Shop" mega menu
+  built from the store's collections and their products. It disappears as soon as a nested menu
+  exists (marked `FIXME` in `sections/header.liquid`).
+
+**Promos** (`mega_menu_promo` metaobjects): an entry whose `menu_item` matches a level-1 title
+(case doesn't matter) shows as an image card when that mega menu opens, up to two per menu. All
+entries also appear in a "Featured" row in the phone drawer.
+
+**Footer:** `footer-shop`, `footer-help` and `footer-company` are the three columns (one level
+each); `footer-legal` holds the small links in the bottom row.

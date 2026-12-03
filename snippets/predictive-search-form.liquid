@@ -1,0 +1,70 @@
+<predictive-search-component class='predictive-search' data-limit='3'>
+  {% capture form %}
+    <form class="predictive-search__form" action="{{ routes.search_url }}" method="get" role="search">
+      <input type="hidden" name="type" value="product">
+      <label class="visually-hidden" for="PredictiveSearchInput">{{ 'search.label' | t }}</label>
+      <input
+        id="PredictiveSearchInput"
+        class="field__input predictive-search__input"
+        type="search"
+        name="q"
+        placeholder="{{ 'search.placeholder' | t }}"
+        autocomplete="off"
+        ref="input"
+        on:input="/search"
+      >
+      <button class="button overline" type="submit">{{ 'actions.search' | t }}</button>
+    </form>
+  {% endcapture %}
+  {% render 'section', children: form, class: 'predictive-search__bar' %}
+
+  {% capture results %}
+    <div class="predictive-search__results grid-ruled" ref="results" hidden></div>
+  {% endcapture %}
+  {% render 'section', children: results, class: 'predictive-search__results-band' %}
+
+  <p class='visually-hidden' role='status' ref='status'></p>
+</predictive-search-component>
+
+{% stylesheet %}
+  .predictive-search__bar .section__content {
+    padding: var(--panel-inset);
+  }
+
+  .predictive-search__form {
+    display: flex;
+    gap: var(--gap-xs);
+  }
+
+  .predictive-search__input {
+    flex: 1;
+    font-size: var(--font-size--md);
+  }
+
+  .predictive-search__results-band:has([ref='results'][hidden]) {
+    display: none;
+  }
+
+  .predictive-search__results {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .predictive-search[aria-busy='true'] .predictive-search__results {
+    opacity: 0.6;
+  }
+
+  @media (width < 750px) {
+    .predictive-search__results {
+      grid-template-columns: none;
+      grid-auto-columns: 82%;
+      grid-auto-flow: column;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .predictive-search__results > * {
+      scroll-snap-align: start;
+    }
+  }
+{% endstylesheet %}
