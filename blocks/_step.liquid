@@ -25,8 +25,7 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    padding: var(--gap-lg) var(--content-inset);
+    padding: var(--gap-lg) var(--content-inset) 0;
     color: var(--color-foreground-muted);
   }
 
@@ -44,6 +43,7 @@
     gap: var(--gap-md);
     font-size: var(--font-size--xl);
     line-height: var(--line-height--xl);
+    margin-block-start: auto;
     text-align: start;
     cursor: pointer;
     transition: color var(--animation-speed-medium) ease;
@@ -59,6 +59,8 @@
   .step__text {
     display: grid;
     grid-template-rows: 0fr;
+    margin-block-end: auto;
+    padding-block-end: var(--gap-lg);
     opacity: 0;
     transition:
       grid-template-rows 0.35s ease,
@@ -82,13 +84,13 @@
     opacity: 1;
   }
 
-  /* Overlaps the line under the step */
+  /* Pinned to the bottom of the step (the auto margins centre the rest), overlapping the line under it */
   .step__progress {
     position: relative;
     z-index: 1;
     display: block;
     height: 1px;
-    margin: var(--gap-lg) calc(-1 * var(--content-inset)) calc(-1 * var(--gap-lg) - 1px);
+    margin: 0 calc(-1 * var(--content-inset)) -1px;
     background-color: var(--color-foreground);
     transform: scaleX(0);
     transform-origin: left;

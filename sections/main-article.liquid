@@ -31,7 +31,7 @@
 {%- endif -%}
 
 {% capture content %}
-  <div class='main-article__content rte'>{{ article.content }}</div>
+  <div class='main-article__content rte list-{{ section.settings.list_style }}'>{{ article.content }}</div>
 
   {%- if article.tags.size > 0 -%}
     <ul class='main-article__tags list-unstyled' aria-label='{{ 'blog.tags' | t }}'>
@@ -52,7 +52,7 @@
       {%- if blog.next_article -%}
         <a class='main-article__pager-link' href='{{ blog.next_article.url }}' rel='prev'>
           <span class='overline'>{{ 'blog.newer_post' | t }}</span>
-          <span class='hover-underline'>{{ blog.next_article.title }}</span>
+          <span><span class='hover-underline'>{{ blog.next_article.title }}</span></span>
         </a>
       {%- else -%}
         <span></span>
@@ -64,7 +64,7 @@
           rel='next'
         >
           <span class='overline'>{{ 'blog.older_post' | t }}</span>
-          <span class='hover-underline'>{{ blog.previous_article.title }}</span>
+          <span><span class='hover-underline'>{{ blog.previous_article.title }}</span></span>
         </a>
       {%- endif -%}
     </nav>
@@ -266,6 +266,17 @@
   "settings": [
     { "type": "checkbox", "id": "show_image", "label": "t:settings.show_image", "default": true },
     { "type": "checkbox", "id": "show_author", "label": "t:settings.show_author", "default": true },
+    {
+      "type": "select",
+      "id": "list_style",
+      "label": "t:settings.list_style",
+      "options": [
+        { "value": "bullets", "label": "t:options.list_style.bullets" },
+        { "value": "check", "label": "t:options.list_style.check" },
+        { "value": "plus", "label": "t:options.list_style.plus" }
+      ],
+      "default": "bullets"
+    },
     { "type": "header", "content": "t:settings_groups.layout" },
     {
       "type": "select",

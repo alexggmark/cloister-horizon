@@ -1,6 +1,11 @@
 {
   "sections": {
-    "main": { "type": "main-article", "settings": {} }
+    "main": {
+      "type": "main-article",
+      "settings": {
+        "list_style": "check"
+      }
+    }
   },
   "order": ["main"]
 }

@@ -10,7 +10,9 @@
     </div>
   </div>
   <span class='mega-menu-promo__body'>
-    <span class='mega-menu-promo__title hover-underline'>{{ promo.title.value }}</span>
+    <span class='mega-menu-promo__title'
+      ><span class='hover-underline'>{{ promo.title.value }}</span></span
+    >
     {%- if promo.text.value != blank -%}
       <span class='mega-menu-promo__text'>{{ promo.text.value }}</span>
     {%- endif -%}

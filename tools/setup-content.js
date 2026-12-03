@@ -433,6 +433,7 @@ function sampleMetaobjects() {
 
 const IMAGE_DIR = new URL('../design/images/gradient-backgrounds/web/', import.meta.url);
 const IMAGE_NUMBERS = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+const LOGO_PATH = new URL('../design/images/cloister-logo-white.svg', import.meta.url);
 const VIEWS = ['front', 'back', 'detail', 'worn'];
 const OUTERWEAR_TYPES = ['Jackets', 'Coats', 'Overshirts', 'Gilets', 'Raincoats'];
 const CATEGORIES = {
@@ -627,73 +628,91 @@ const imagesFor = (first, count) => {
 };
 
 /** Uploads each gradient image to Files once (reused on later runs): number → CDN URL and file id. */
+/**
+ * Uploads an image to Files once (matched by filename) and waits until Shopify has processed it.
+ * @param {URL} path
+ * @param {string} filename
+ * @param {string} mimeType
+ * @returns {Promise<{ url: string, id: string }>}
+ */
+async function uploadImage(path, filename, mimeType) {
+  const { files } = gql(
+    `query ($q: String!) {
+      files(first: 1, query: $q) { nodes { id ... on MediaImage { image { url } } } }
+    }`,
+    { q: `filename:${filename}` },
+  );
+  if (files.nodes[0]?.image?.url) {
+    console.log(`image ${filename}: exists`);
+    return { url: files.nodes[0].image.url, id: files.nodes[0].id };
+  }
+
+  const bytes = readFileSync(path);
+  const { stagedUploadsCreate: staged } = gql(
+    `mutation ($input: [StagedUploadInput!]!) {
+      stagedUploadsCreate(input: $input) {
+        stagedTargets { url resourceUrl parameters { name value } }
+        userErrors { field message }
+      }
+    }`,
+    {
+      input: [
+        {
+          filename,
+          mimeType,
+          resource: 'IMAGE',
+          httpMethod: 'POST',
+          fileSize: String(bytes.length),
+        },
+      ],
+    },
+  );
+  check(staged, `upload ${filename}`);
+  const target = staged.stagedTargets[0];
+  const form = new FormData();
+  for (const { name, value } of target.parameters) form.append(name, value);
+  form.append('file', new Blob([bytes], { type: mimeType }), filename);
+  const response = await fetch(target.url, { method: 'POST', body: form });
+  if (!response.ok) throw new Error(`upload ${filename}: HTTP ${response.status}`);
+
+  const { fileCreate: created } = gql(
+    `mutation ($files: [FileCreateInput!]!) {
+      fileCreate(files: $files) { files { id } userErrors { field message code } }
+    }`,
+    { files: [{ originalSource: target.resourceUrl, contentType: 'IMAGE', filename }] },
+  );
+  check(created, `file ${filename}`);
+  const id = created.files[0].id;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const { node } = gql(
+      `query ($id: ID!) { node(id: $id) { ... on MediaImage { fileStatus image { url } } } }`,
+      { id },
+    );
+    if (node.fileStatus === 'FAILED') throw new Error(`file ${filename}: processing failed`);
+    if (node.image?.url) {
+      console.log(`image ${filename}: uploaded`);
+      return { url: node.image.url, id };
+    }
+  }
+  throw new Error(`file ${filename}: not ready after 60s`);
+}
+
 async function uploadImages() {
   const urls = {};
   const fileIds = {};
   for (const number of IMAGE_NUMBERS) {
     const filename = `cloister-gradient-${number}.jpg`;
-    const { files } = gql(
-      `query ($q: String!) {
-        files(first: 1, query: $q) { nodes { id ... on MediaImage { image { url } } } }
-      }`,
-      { q: `filename:${filename}` },
+    const { url, id } = await uploadImage(
+      new URL(`${number}.jpg`, IMAGE_DIR),
+      filename,
+      'image/jpeg',
     );
-    if (files.nodes[0]?.image?.url) {
-      urls[number] = files.nodes[0].image.url;
-      fileIds[number] = files.nodes[0].id;
-      console.log(`image ${filename}: exists`);
-      continue;
-    }
-
-    const bytes = readFileSync(new URL(`${number}.jpg`, IMAGE_DIR));
-    const { stagedUploadsCreate: staged } = gql(
-      `mutation ($input: [StagedUploadInput!]!) {
-        stagedUploadsCreate(input: $input) {
-          stagedTargets { url resourceUrl parameters { name value } }
-          userErrors { field message }
-        }
-      }`,
-      {
-        input: [
-          {
-            filename,
-            mimeType: 'image/jpeg',
-            resource: 'IMAGE',
-            httpMethod: 'POST',
-            fileSize: String(bytes.length),
-          },
-        ],
-      },
-    );
-    check(staged, `upload ${filename}`);
-    const target = staged.stagedTargets[0];
-    const form = new FormData();
-    for (const { name, value } of target.parameters) form.append(name, value);
-    form.append('file', new Blob([bytes], { type: 'image/jpeg' }), filename);
-    const response = await fetch(target.url, { method: 'POST', body: form });
-    if (!response.ok) throw new Error(`upload ${filename}: HTTP ${response.status}`);
-
-    const { fileCreate: created } = gql(
-      `mutation ($files: [FileCreateInput!]!) {
-        fileCreate(files: $files) { files { id } userErrors { field message code } }
-      }`,
-      { files: [{ originalSource: target.resourceUrl, contentType: 'IMAGE', filename }] },
-    );
-    check(created, `file ${filename}`);
-    const fileId = created.files[0].id;
-    fileIds[number] = fileId;
-    for (let attempt = 0; attempt < 30 && !urls[number]; attempt++) {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      const { node } = gql(
-        `query ($id: ID!) { node(id: $id) { ... on MediaImage { fileStatus image { url } } } }`,
-        { id: fileId },
-      );
-      if (node.fileStatus === 'FAILED') throw new Error(`file ${filename}: processing failed`);
-      if (node.image?.url) urls[number] = node.image.url;
-    }
-    if (!urls[number]) throw new Error(`file ${filename}: not ready after 60s`);
-    console.log(`image ${filename}: uploaded`);
+    urls[number] = url;
+    fileIds[number] = id;
   }
+  // The header logo; config/settings_data.json points the Logo setting at it.
+  await uploadImage(LOGO_PATH, 'cloister-logo-white.svg', 'image/svg+xml');
   return { urls, fileIds };
 }
 
@@ -1298,64 +1317,127 @@ function megaMenuPromos(fileIds) {
 
 /** Handle, title, tag, date, summary, body: the homepage journal's three posts. */
 const ARTICLES = [
-  [
-    'how-to-rewax-a-jacket',
-    'How to rewax a jacket',
-    'Care',
-    '2026-11-28',
-    'Twenty minutes, one tin of wax, and another five years of wear.',
-    'Warm the wax, work it into the cotton with a cloth, then dry the jacket somewhere warm overnight.',
-  ],
-  [
-    'a-week-in-the-porto-workshop',
-    'A week in the Porto workshop',
-    'Makers',
-    '2026-11-14',
-    'Meet the team that sews every one of our shirts.',
-    'Six people, two floors and a lot of coffee: a week with the family that makes our shirts.',
-  ],
-  [
-    'repairs-now-in-store',
-    'Repairs, now in-store',
-    'News',
-    '2026-11-02',
-    'Bring anything we’ve made to our London shop and we’ll fix it while you wait.',
-    'Our London shop now has a repair bench. Most repairs take under an hour, and they’re free.',
-  ],
+  {
+    handle: 'how-to-rewax-a-jacket',
+    title: 'How to rewax a jacket',
+    tag: 'Care',
+    date: '2026-11-28',
+    summary: 'Twenty minutes, one tin of wax, and another five years of wear.',
+    body: `<p>Waxed cotton keeps out the rain because every thread is coated. Over a year of wear, the wax creases, rubs thin at the elbows and cuffs, and slowly washes out. When the fabric looks pale and dry, or water darkens it instead of beading, it's time to rewax.</p>
+<p>It takes about twenty minutes, and it's the single best thing you can do to make a jacket last.</p>
+<h2>What you'll need</h2>
+<ul>
+<li>A tin of fabric wax (one tin does two or three jackets)</li>
+<li>A soft cloth or an old sponge</li>
+<li>A bowl of hot water to warm the tin</li>
+<li>A hairdryer, for working wax into seams</li>
+<li>Somewhere warm to hang the jacket overnight</li>
+</ul>
+<h2>Step by step</h2>
+<ol>
+<li><strong>Clean it first.</strong> Brush off dried mud and wipe the jacket with a cold, damp cloth. Never use soap or a washing machine: both strip the wax.</li>
+<li><strong>Warm the wax.</strong> Stand the open tin in hot water for ten minutes until the wax is soft, like butter left out on a warm day.</li>
+<li><strong>Work it in.</strong> Rub the wax into the cotton in small circles, one panel at a time. Thin, even coats are better than thick ones.</li>
+<li><strong>Do the seams.</strong> Go over the seams, collar and pocket edges with the hairdryer so the wax sinks in where water gets through first.</li>
+<li><strong>Let it dry.</strong> Hang the jacket somewhere warm overnight, away from direct heat. It'll feel slightly tacky for a day or two.</li>
+</ol>
+<h2>How often</h2>
+<p>Once a year is right for most people. If you wear it every day through a wet winter, or work outdoors in it, rewax in spring and autumn.</p>
+<blockquote>The creases and darker patches are part of it. A well-worn waxed jacket should look like it has been somewhere.</blockquote>
+<h2>Or let us do it</h2>
+<p>Every jacket we make can come back to us for a free rewax, for as long as you own it. Bring it to the London shop or send it to the workshop, and we'll clean, rewax and check the stitching before it comes home.</p>`,
+  },
+  {
+    handle: 'a-week-in-the-porto-workshop',
+    title: 'A week in the Porto workshop',
+    tag: 'Makers',
+    date: '2026-11-14',
+    summary: 'Meet the team that sews every one of our shirts.',
+    body: `<p>Six people, two floors and a lot of coffee. We spent a week with the family that makes every one of our shirts, in a converted textile warehouse twenty minutes from the centre of Porto.</p>
+<h2>Small batches, by hand</h2>
+<p>The workshop was started by Ana's grandmother in 1974. It still works the way it did then: each shirt is cut, sewn and finished by the same small team, in batches of forty or fifty at a time.</p>
+<p>That pace is the point. It means the team can stop a batch when something isn't right, and it means we only make what we expect to sell.</p>
+<h2>What makes a shirt last</h2>
+<ul>
+<li>Single-needle seams, sewn at twelve stitches per inch</li>
+<li>Collars cut and pressed by hand, with a softer interlining</li>
+<li>Corozo buttons, sewn with a shank so they don't pull loose</li>
+<li>Extra fabric left in every seam, so the shirt can be let out or repaired</li>
+</ul>
+<blockquote>We don't make many shirts. We make shirts that people keep for ten years. — Ana, workshop owner</blockquote>
+<h2>The people</h2>
+<p>Ana runs the cutting table. Her brother Rui sets up the machines and does every collar. Marta, Inês and Sofia sew, and Paulo presses, checks and packs every piece before it leaves.</p>
+<p>Between them, they have more than a hundred years of experience. Every shirt you buy from us has passed through each of their hands.</p>
+<h2>Visiting</h2>
+<p>We go back four times a year to plan new fabrics and check the first pieces of each batch. If you're ever in Porto, ask us: the workshop opens its doors on the first Saturday of every month.</p>`,
+  },
+  {
+    handle: 'repairs-now-in-store',
+    title: 'Repairs, now in-store',
+    tag: 'News',
+    date: '2026-11-02',
+    summary: 'Bring anything we’ve made to our London shop and we’ll fix it while you wait.',
+    body: `<p>Our London shop now has a repair bench. Bring in anything we've made, however old, and we'll fix it, usually while you wait. Repairs are free, for as long as you own the piece.</p>
+<h2>What we can fix</h2>
+<ul>
+<li>Broken zips and lost buttons</li>
+<li>Torn pockets, seams and linings</li>
+<li>Worn cuffs and collars</li>
+<li>Small rips and holes in the main fabric</li>
+<li>Rewaxing for waxed cotton jackets</li>
+</ul>
+<p>Bigger jobs, like replacing a whole panel or a lining, still go to the workshop. We'll tell you how long it will take before we start, and post it back to you for free.</p>
+<h2>How it works</h2>
+<ol>
+<li>Bring the piece to the shop. There's no need to book.</li>
+<li>We'll look it over with you and agree what to fix.</li>
+<li>Most repairs take under an hour. Have a coffee next door, or come back later.</li>
+</ol>
+<h2>Why we do it</h2>
+<p>The most sustainable jacket is the one you already own. A repair keeps it out of landfill and saves the water, energy and transport that go into a new one.</p>
+<blockquote>Rips, broken zips, worn cuffs: send it back and we'll fix it, free, for life.</blockquote>
+<p>The repair bench is open Tuesday to Saturday, 10am to 6pm. Can't get to London? Our postal repair service is still free, and still works the same way.</p>`,
+  },
 ];
 
 /** @param {string} blogId */
 function saveArticles(blogId) {
   const { blog } = gql(
-    'query ($id: ID!) { blog(id: $id) { articles(first: 50) { nodes { handle } } } }',
+    'query ($id: ID!) { blog(id: $id) { articles(first: 50) { nodes { id handle } } } }',
     { id: blogId },
   );
-  const existing = new Set(blog.articles.nodes.map((article) => article.handle));
-  for (const [handle, title, tag, date, summary, text] of ARTICLES) {
-    if (existing.has(handle)) {
-      console.log(`article ${handle}: exists`);
-      continue;
+  const existing = new Map(blog.articles.nodes.map((article) => [article.handle, article.id]));
+  for (const { handle, title, tag, date, summary, body } of ARTICLES) {
+    const article = {
+      handle,
+      title,
+      tags: [tag],
+      summary: `<p>${summary}</p>`,
+      body,
+      isPublished: true,
+      publishDate: `${date}T09:00:00Z`,
+      author: { name: 'Cloister Horizon' },
+    };
+    const id = existing.get(handle);
+    if (id) {
+      const { articleUpdate: payload } = gql(
+        `mutation ($id: ID!, $article: ArticleUpdateInput!) {
+          articleUpdate(id: $id, article: $article) { article { id } userErrors { field message code } }
+        }`,
+        { id, article },
+      );
+      check(payload, `article ${handle}`);
+      console.log(`article ${handle}: updated`);
+    } else {
+      const { articleCreate: payload } = gql(
+        `mutation ($article: ArticleCreateInput!) {
+          articleCreate(article: $article) { article { id } userErrors { field message code } }
+        }`,
+        { article: { ...article, blogId } },
+      );
+      check(payload, `article ${handle}`);
+      console.log(`article ${handle}: created`);
     }
-    const { articleCreate: payload } = gql(
-      `mutation ($article: ArticleCreateInput!) {
-        articleCreate(article: $article) { article { id } userErrors { field message code } }
-      }`,
-      {
-        article: {
-          blogId,
-          handle,
-          title,
-          tags: [tag],
-          summary: `<p>${summary}</p>`,
-          body: `<p>${text}</p>`,
-          isPublished: true,
-          publishDate: `${date}T09:00:00Z`,
-          author: { name: 'Cloister Horizon' },
-        },
-      },
-    );
-    check(payload, `article ${handle}`);
-    console.log(`article ${handle}: created`);
   }
 }
 

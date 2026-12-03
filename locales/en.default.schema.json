@@ -181,6 +181,11 @@
       "full": "Full",
       "normal": "Normal",
       "wide": "Wide"
+    },
+    "list_style": {
+      "bullets": "Bullets",
+      "check": "Ticks",
+      "plus": "Plus marks"
     }
   },
   "settings": {
@@ -256,7 +261,8 @@
     "show_author": "Show author",
     "collections_per_page": "Collections per page",
     "show_cart_note": "Show order note",
-    "favicon": "Favicon"
+    "favicon": "Favicon",
+    "list_style": "Bullet lists"
   },
   "settings_groups": {
     "cart": "Cart",

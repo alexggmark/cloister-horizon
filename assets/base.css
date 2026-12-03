@@ -355,6 +355,58 @@ a {
   padding-inline-start: 1.25em;
 }
 
+.rte li + li {
+  margin-block-start: 0.5em;
+}
+
+/* Ringed-tick and + markers, on a list or on every bullet list in rich text */
+:is(ul.list-check, .list-check ul, ul.list-plus, .list-plus ul) {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+:is(ul.list-check, .list-check ul) {
+  --marker-size: 20px;
+}
+
+:is(ul.list-plus, .list-plus ul) {
+  --marker-size: 9px;
+}
+
+:is(ul.list-check, .list-check ul, ul.list-plus, .list-plus ul) > li {
+  position: relative;
+  padding-inline-start: calc(var(--marker-size) + var(--gap-sm));
+}
+
+:is(ul.list-check, .list-check ul, ul.list-plus, .list-plus ul) > li::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc((1lh - var(--marker-size)) / 2);
+  inset-inline-start: 0;
+  width: var(--marker-size);
+  height: var(--marker-size);
+}
+
+:is(ul.list-check, .list-check ul) > li::before {
+  background-color: var(--color-foreground);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8.25l2.25 2.25L11.5 5.75'/%3E%3C/svg%3E")
+      center / 16px no-repeat,
+    radial-gradient(
+      circle closest-side,
+      transparent calc(100% - 1.5px),
+      currentcolor calc(100% - 1.5px) calc(100% - 0.5px),
+      transparent 100%
+    );
+}
+
+:is(ul.list-plus, .list-plus ul) > li::before {
+  background-color: currentcolor;
+  mask:
+    linear-gradient(currentcolor, currentcolor) center / 100% 1px no-repeat,
+    linear-gradient(currentcolor, currentcolor) center / 1px 100% no-repeat;
+}
+
 .rte :is(h2, h3, h4) {
   margin-block-start: 1.75em;
   font-weight: var(--font-body--weight);
@@ -610,8 +662,9 @@ textarea.field__input {
   text-align: center;
 }
 
+/* Must stay inline (wrap it when its parent is flex or grid), so a wrapped title is underlined line by line */
 .hover-underline {
-  width: fit-content;
+  display: inline;
   padding-block-end: 2px;
   background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat;
   transition: background-size 0.5s var(--ease-out);

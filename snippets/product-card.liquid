@@ -65,12 +65,14 @@
     {%- if meta_on and meta != blank -%}
       <span class='product-card__meta'>{{ meta }}</span>
     {%- endif -%}
-    <span class='product-card__title hover-underline'>
-      {%- if product != blank -%}
-        {{- product.title -}}
-      {%- else -%}
-        {{- 'product.card.placeholder_title' | t -}}
-      {%- endif -%}
+    <span class='product-card__title'>
+      <span class='hover-underline'>
+        {%- if product != blank -%}
+          {{- product.title -}}
+        {%- else -%}
+          {{- 'product.card.placeholder_title' | t -}}
+        {%- endif -%}
+      </span>
     </span>
     {%- if product != blank -%}
       <span class='product-card__price'>{% render 'price', product: product %}</span>

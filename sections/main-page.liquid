@@ -1,7 +1,7 @@
 {% render 'page-header', section: section, title: page.title %}
 
 {% capture content %}
-  <div class='main-page__content rte'>{{ page.content }}</div>
+  <div class='main-page__content rte list-{{ section.settings.list_style }}'>{{ page.content }}</div>
 {% endcapture %}
 
 {% render 'section',
@@ -26,6 +26,17 @@
   "tag": "section",
   "class": "main-page-section",
   "settings": [
+    {
+      "type": "select",
+      "id": "list_style",
+      "label": "t:settings.list_style",
+      "options": [
+        { "value": "bullets", "label": "t:options.list_style.bullets" },
+        { "value": "check", "label": "t:options.list_style.check" },
+        { "value": "plus", "label": "t:options.list_style.plus" }
+      ],
+      "default": "bullets"
+    },
     {
       "type": "select",
       "id": "section_width",
