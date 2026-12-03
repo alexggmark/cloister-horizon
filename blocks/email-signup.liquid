@@ -1,0 +1,70 @@
+{%- assign form_id = 'EmailSignup-' | append: block.id -%}
+
+<div class='email-signup' data-reveal {{ block.shopify_attributes }}>
+  {%- form 'customer', id: form_id, class: 'email-signup__form' -%}
+    <input type='hidden' name='contact[tags]' value='newsletter'>
+    {%- if form.posted_successfully? -%}
+      <p class='email-signup__message' role='status'>{{ 'newsletter.success' | t }}</p>
+    {%- else -%}
+      <label class='visually-hidden' for='{{ form_id }}-email'>{{ 'newsletter.label' | t }}</label>
+      <input
+        id='{{ form_id }}-email'
+        class='field__input'
+        type='email'
+        name='contact[email]'
+        autocomplete='email'
+        autocapitalize='off'
+        spellcheck='false'
+        required
+        placeholder='{{ 'newsletter.placeholder' | t }}'
+        {% if form.errors %}
+          aria-invalid='true'
+          aria-describedby='{{ form_id }}-error'
+        {% endif %}
+      >
+      <button class='button overline' type='submit'>{{ block.settings.button_label }}</button>
+      {%- if form.errors -%}
+        <div class='email-signup__message' id='{{ form_id }}-error' role='alert'>
+          {{- form.errors | default_errors -}}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  {%- endform -%}
+</div>
+
+{% stylesheet %}
+  .email-signup {
+    width: 100%;
+  }
+
+  @media (width >= 750px) {
+    .email-signup {
+      flex: 0 1 28rem;
+    }
+  }
+
+  .email-signup__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--gap-xs);
+  }
+
+  .email-signup .field__input {
+    flex: 1 1 12rem;
+  }
+
+  .email-signup__message {
+    flex-basis: 100%;
+    font-size: var(--font-size--sm);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.email_signup",
+  "tag": null,
+  "settings": [{ "type": "text", "id": "button_label", "label": "t:settings.button_label", "default": "Subscribe" }],
+  "presets": [{ "name": "t:names.email_signup" }]
+}
+{% endschema %}

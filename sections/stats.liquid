@@ -1,0 +1,59 @@
+<script src='{{ 'count-up.js' | asset_url }}' type='module' fetchpriority='low'></script>
+
+{% capture children %}
+  <div class='stats grid-ruled'>
+    {% content_for 'blocks' %}
+  </div>
+{% endcapture %}
+
+{% render 'section', section: section, children: children %}
+
+{% stylesheet %}
+  .stats {
+    --grid-columns: 2;
+  }
+
+  @media (width >= 990px) {
+    .stats {
+      --grid-columns: 4;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.stats",
+  "tag": "section",
+  "class": "stats-section",
+  "blocks": [{ "type": "_stat" }],
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.stats",
+      "blocks": {
+        "customers": {
+          "type": "_stat",
+          "settings": { "value": "38,000+", "label": "Customers in 40 countries" }
+        },
+        "fibres": { "type": "_stat", "settings": { "value": "100%", "label": "Natural or recycled fibres" } },
+        "repairs": { "type": "_stat", "settings": { "value": "6,200", "label": "Garments repaired for free" } },
+        "rating": { "type": "_stat", "settings": { "value": "4.9", "label": "Average rating from 2,100 reviews" } }
+      },
+      "block_order": ["customers", "fibres", "repairs", "rating"]
+    }
+  ]
+}
+{% endschema %}

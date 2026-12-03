@@ -91,7 +91,9 @@ design's catalogue, so pages can be built and tested against realistic content:
 - smart collections that fill themselves by type, tag or sale price: Outerwear, New in,
   Knitwear, Shirts & tees, Trousers, Accessories, Sale and Bestsellers;
 - About, Repairs, Delivery & returns and Stockists pages;
-- the design's menus (`main-menu` and the four footer menus below) and its two mega menu promos.
+- the design's menus (`main-menu`, `collection-links` and the four footer menus below) and its two
+  mega menu promos;
+- three journal posts in the News blog, for the homepage.
   Re-running replaces those menus' items.
 
 It's safe to run again: it updates what's already there rather than duplicating it. It isn't part

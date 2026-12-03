@@ -31,7 +31,9 @@
     "email": "Email",
     "leave_comment": "Leave a comment",
     "name": "Name",
-    "post_comment": "Post comment"
+    "post_comment": "Post comment",
+    "read_more": "Read →",
+    "placeholder_title": "Your post title"
   },
   "cart": {
     "empty": "Your cart is empty.",
@@ -171,15 +173,22 @@
     "no_results": "No products found for “{{ terms }}”",
     "placeholder": "Search products"
   },
+  "newsletter": {
+    "label": "Email address",
+    "placeholder": "Your email address",
+    "success": "Thanks for signing up."
+  },
   "content": {
     "hints": {
       "accordion_row": "“{{ heading }}” is hidden: it has nothing to show for this product.",
+      "collection_links": "Collection links: pick a menu (for example, “collection-links”).",
       "product_features": "Product features: add cards to this product’s “Features” metafield.",
       "product_fit_note": "Fit note: fill in this product’s “Fit note” metafield.",
       "product_highlights": "Highlights: fill in this product’s “Highlights” metafield.",
       "product_rating": "Rating: shows when this product has a rating (reviews.rating metafield).",
       "product_reviews": "Reviews: add a rating, “Featured reviews” or a reviews app block.",
-      "size_chart": "Size & fit: pick a size chart in this product’s “Size chart” metafield."
+      "size_chart": "Size & fit: pick a size chart in this product’s “Size chart” metafield.",
+      "testimonial": "Testimonial: pick a review or write a quote."
     }
   }
 }

@@ -1,0 +1,75 @@
+{% capture children %}
+  <div class='inset'>
+    <div class='cta-banner panel pattern-plus'>
+      {% content_for 'blocks' %}
+    </div>
+  </div>
+{% endcapture %}
+
+{% render 'section', section: section, children: children %}
+
+{% stylesheet %}
+  .cta-banner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    align-items: center;
+    justify-content: center;
+    min-height: clamp(360px, 50vh, 520px);
+    padding: var(--content-inset);
+    text-align: center;
+  }
+
+  .cta-banner :is(h1, h2, h3) {
+    max-width: 16ch;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.cta_banner",
+  "tag": "section",
+  "class": "cta-banner-section",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.cta_banner",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": { "heading": "Made to last. Made to be worn.", "size": "h1", "width": "full" }
+        },
+        "buttons": {
+          "type": "group",
+          "settings": { "direction": "row", "alignment": "center", "gap": "xs", "stack_on_mobile": true },
+          "blocks": {
+            "secondary": {
+              "type": "button",
+              "settings": { "label": "Our story", "style": "button-secondary" }
+            },
+            "primary": {
+              "type": "button",
+              "settings": { "label": "Shop all", "link": "shopify://collections/all", "style": "button" }
+            }
+          },
+          "block_order": ["secondary", "primary"]
+        }
+      },
+      "block_order": ["heading", "buttons"]
+    }
+  ]
+}
+{% endschema %}

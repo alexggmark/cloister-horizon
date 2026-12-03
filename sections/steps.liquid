@@ -1,0 +1,131 @@
+<script src='{{ 'steps.js' | asset_url }}' type='module' fetchpriority='low'></script>
+
+{% capture header %}
+  {% content_for 'block', type: '_section-header', id: 'header' %}
+{% endcapture %}
+{% render 'section', children: header, inset: true, padding_top: 'lg', padding_bottom: 'sm' %}
+
+{% capture children %}
+  <steps-component class='steps grid-ruled' style='--step-duration: {{ section.settings.duration }}s;'>
+    <div class='steps__list'>
+      {% content_for 'blocks' %}
+    </div>
+    <div class='steps__media'></div>
+  </steps-component>
+{% endcapture %}
+
+{% render 'section', section: section, children: children %}
+
+{% stylesheet %}
+  .steps {
+    position: relative;
+  }
+
+  .steps__list {
+    display: flex;
+    flex-direction: column;
+    counter-reset: step;
+  }
+
+  /* Each step's image is placed over this cell */
+  .steps__media {
+    aspect-ratio: 4 / 3;
+  }
+
+  @media (width >= 750px) {
+    .steps {
+      --grid-columns: 2;
+    }
+
+    .steps__media {
+      min-height: clamp(360px, 40vw, 560px);
+      aspect-ratio: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.steps",
+  "tag": "section",
+  "class": "steps-section",
+  "blocks": [{ "type": "_section-header" }, { "type": "_step" }],
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "range",
+      "id": "duration",
+      "label": "t:settings.step_duration",
+      "info": "t:info.step_duration",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.steps",
+      "blocks": {
+        "header": {
+          "type": "_section-header",
+          "static": true,
+          "blocks": {
+            "badge": { "type": "badge", "settings": { "label": "How it's made" } },
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "From field to wardrobe.",
+                "heading_aside": "Every step out in the open, from the fibre to the final stitch."
+              }
+            }
+          },
+          "block_order": ["badge", "heading"]
+        },
+        "sourced": {
+          "type": "_step",
+          "settings": {
+            "title": "Sourced",
+            "text": "<p>Organic cotton, British wool and recycled nylon, from mills we've visited ourselves.</p>"
+          }
+        },
+        "made": {
+          "type": "_step",
+          "settings": {
+            "title": "Made",
+            "text": "<p>Cut and sewn in small batches by family-run workshops in Portugal and Scotland.</p>"
+          }
+        },
+        "worn": {
+          "type": "_step",
+          "settings": {
+            "title": "Worn",
+            "text": "<p>Built to soften, fade and fit better with every wear, never to fall apart.</p>"
+          }
+        },
+        "repaired": {
+          "type": "_step",
+          "settings": {
+            "title": "Repaired",
+            "text": "<p>Rips, broken zips, worn cuffs: send it back and we'll fix it, free, for life.</p>"
+          }
+        }
+      },
+      "block_order": ["sourced", "made", "worn", "repaired"]
+    }
+  ]
+}
+{% endschema %}

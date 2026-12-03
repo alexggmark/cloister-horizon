@@ -1,0 +1,52 @@
+{% capture children %}
+  <div class='spacer spacer--{{ section.settings.size }}'></div>
+{% endcapture %}
+
+{% render 'section', section: section, children: children %}
+
+{% stylesheet %}
+  .spacer--sm {
+    height: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .spacer--md {
+    height: clamp(3rem, 8vw, 6rem);
+  }
+
+  .spacer--lg {
+    height: clamp(4rem, 10vw, 7rem);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.spacer",
+  "tag": "section",
+  "class": "spacer-section",
+  "settings": [
+    {
+      "type": "select",
+      "id": "size",
+      "label": "t:settings.size",
+      "options": [
+        { "value": "sm", "label": "t:options.size.sm" },
+        { "value": "md", "label": "t:options.size.md" },
+        { "value": "lg", "label": "t:options.size.lg" }
+      ],
+      "default": "md"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [{ "name": "t:names.spacer" }]
+}
+{% endschema %}

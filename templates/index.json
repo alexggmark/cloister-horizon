@@ -1,7 +1,7 @@
 {
   "sections": {
-    "intro": {
-      "type": "section",
+    "hero": {
+      "type": "hero",
       "blocks": {
         "badge": {
           "type": "badge",
@@ -33,11 +33,11 @@
           "settings": {
             "direction": "row",
             "alignment": "start",
-            "gap": "md",
+            "gap": "xs",
             "stack_on_mobile": true
           },
           "blocks": {
-            "shop": {
+            "primary": {
               "type": "button",
               "settings": {
                 "label": "Shop now",
@@ -45,25 +45,34 @@
                 "style": "button"
               }
             },
-            "learn": {
+            "secondary": {
               "type": "button",
               "settings": {
                 "label": "Learn more",
-                "link": "",
+                "link": "shopify://pages/about",
                 "style": "button-secondary"
               }
             }
           },
-          "block_order": ["shop", "learn"]
+          "block_order": ["primary", "secondary"]
         }
       },
       "block_order": ["badge", "heading", "text", "buttons"],
       "settings": {
-        "alignment": "start",
-        "section_width": "page-width",
-        "padding_top": "lg",
-        "padding_bottom": "lg",
-        "divider": true
+        "image": "shopify://shop_images/cloister-gradient-11.jpg",
+        "media_position": "end"
+      }
+    },
+    "collection-links": {
+      "type": "collection-links",
+      "settings": {
+        "menu": "collection-links"
+      }
+    },
+    "spacer-1": {
+      "type": "spacer",
+      "settings": {
+        "size": "md"
       }
     },
     "mission": {
@@ -85,21 +94,55 @@
             "width": "wide",
             "tag": "h2"
           }
-        },
-        "image": {
-          "type": "image",
-          "settings": {
-            "ratio": "16 / 9"
-          }
         }
       },
-      "block_order": ["badge", "heading", "image"],
+      "block_order": ["badge", "heading"],
       "settings": {
         "alignment": "start",
         "section_width": "page-width",
         "padding_top": "lg",
         "padding_bottom": "lg",
         "divider": true
+      }
+    },
+    "stats": {
+      "type": "stats",
+      "blocks": {
+        "customers": {
+          "type": "_stat",
+          "settings": {
+            "value": "38,000+",
+            "label": "Customers in 40 countries"
+          }
+        },
+        "fibres": {
+          "type": "_stat",
+          "settings": {
+            "value": "100%",
+            "label": "Natural or recycled fibres"
+          }
+        },
+        "repairs": {
+          "type": "_stat",
+          "settings": {
+            "value": "6,200",
+            "label": "Garments repaired for free"
+          }
+        },
+        "rating": {
+          "type": "_stat",
+          "settings": {
+            "value": "4.9",
+            "label": "Average rating from 2,100 reviews"
+          }
+        }
+      },
+      "block_order": ["customers", "fibres", "repairs", "rating"]
+    },
+    "spacer-2": {
+      "type": "spacer",
+      "settings": {
+        "size": "md"
       }
     },
     "new-arrivals": {
@@ -129,7 +172,7 @@
             "button": {
               "type": "button",
               "settings": {
-                "label": "View all \u2192",
+                "label": "View all →",
                 "link": "shopify://collections/all",
                 "style": "button-secondary"
               }
@@ -154,7 +197,359 @@
         "section_width": "page-width",
         "divider": true
       }
+    },
+    "spotlight": {
+      "type": "media-with-content",
+      "blocks": {
+        "badge": {
+          "type": "badge",
+          "settings": {
+            "label": "Bestseller",
+            "style": "subtle"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "The Field Jacket.",
+            "heading_aside": "Waxed cotton, built to soften with every wear.",
+            "size": "h2",
+            "width": "normal",
+            "tag": "h2"
+          }
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Shop the jacket",
+            "link": "shopify://products/field-jacket",
+            "style": "button"
+          }
+        }
+      },
+      "block_order": ["badge", "heading", "price", "button"],
+      "settings": {
+        "image": "shopify://shop_images/cloister-gradient-17.jpg",
+        "product": "field-jacket",
+        "media_position": "end"
+      }
+    },
+    "spacer-3": {
+      "type": "spacer",
+      "settings": {
+        "size": "md"
+      }
+    },
+    "steps": {
+      "type": "steps",
+      "blocks": {
+        "header": {
+          "type": "_section-header",
+          "static": true,
+          "blocks": {
+            "badge": {
+              "type": "badge",
+              "settings": {
+                "label": "How it's made",
+                "style": "subtle"
+              }
+            },
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "From field to wardrobe.",
+                "heading_aside": "Every step out in the open, from the fibre to the final stitch.",
+                "size": "h2",
+                "width": "normal",
+                "tag": "h2"
+              }
+            }
+          },
+          "block_order": ["badge", "heading"]
+        },
+        "sourced": {
+          "type": "_step",
+          "settings": {
+            "title": "Sourced",
+            "text": "<p>Organic cotton, British wool and recycled nylon, from mills we've visited ourselves.</p>",
+            "image": "shopify://shop_images/cloister-gradient-13.jpg"
+          }
+        },
+        "made": {
+          "type": "_step",
+          "settings": {
+            "title": "Made",
+            "text": "<p>Cut and sewn in small batches by family-run workshops in Portugal and Scotland.</p>",
+            "image": "shopify://shop_images/cloister-gradient-18.jpg"
+          }
+        },
+        "worn": {
+          "type": "_step",
+          "settings": {
+            "title": "Worn",
+            "text": "<p>Built to soften, fade and fit better with every wear, never to fall apart.</p>",
+            "image": "shopify://shop_images/cloister-gradient-19.jpg"
+          }
+        },
+        "repaired": {
+          "type": "_step",
+          "settings": {
+            "title": "Repaired",
+            "text": "<p>Rips, broken zips, worn cuffs: send it back and we'll fix it, free, for life.</p>",
+            "image": "shopify://shop_images/cloister-gradient-14.jpg"
+          }
+        }
+      },
+      "block_order": ["sourced", "made", "worn", "repaired"],
+      "settings": {
+        "duration": 6
+      }
+    },
+    "testimonial": {
+      "type": "section",
+      "blocks": {
+        "quote": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The first jacket I've owned that looks better after three winters than it did out of the box.",
+            "author": "Sam R.",
+            "role": "Verified buyer · Field Jacket",
+            "rating": 5
+          }
+        }
+      },
+      "block_order": ["quote"],
+      "settings": {
+        "alignment": "start",
+        "section_width": "page-width",
+        "padding_top": "lg",
+        "padding_bottom": "lg",
+        "divider": true
+      }
+    },
+    "about": {
+      "type": "media-with-content",
+      "blocks": {
+        "badge": {
+          "type": "badge",
+          "settings": {
+            "label": "About us",
+            "style": "subtle"
+          }
+        },
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Started in a shed.",
+            "heading_aside": "Still run by the two people who sewed the first jacket.",
+            "size": "h2",
+            "width": "normal",
+            "tag": "h2"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Cloister Horizon began in 2019 with one waxed jacket and a promise to fix anything we make. We're still small, still independent, and we still answer every email ourselves.</p>",
+            "style": "lead",
+            "width": "normal"
+          }
+        },
+        "points": {
+          "type": "feature-list",
+          "blocks": {
+            "independent": {
+              "type": "_feature-list-item",
+              "settings": {
+                "title": "Independent",
+                "text": "No investors, no shortcuts."
+              }
+            },
+            "shipping": {
+              "type": "_feature-list-item",
+              "settings": {
+                "title": "Carbon-neutral shipping",
+                "text": "On every order, offset and tracked."
+              }
+            }
+          },
+          "block_order": ["independent", "shipping"]
+        },
+        "button": {
+          "type": "button",
+          "settings": {
+            "label": "Read our story",
+            "link": "shopify://pages/about",
+            "style": "button-secondary"
+          }
+        }
+      },
+      "block_order": ["badge", "heading", "text", "points", "button"],
+      "settings": {
+        "image": "shopify://shop_images/cloister-gradient-15.jpg",
+        "media_position": "start"
+      }
+    },
+    "spacer-4": {
+      "type": "spacer",
+      "settings": {
+        "size": "md"
+      }
+    },
+    "journal": {
+      "type": "featured-blog-posts",
+      "blocks": {
+        "header": {
+          "type": "_section-header",
+          "static": true,
+          "blocks": {
+            "badge": {
+              "type": "badge",
+              "settings": {
+                "label": "Journal",
+                "style": "subtle"
+              }
+            },
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "Notes from the workshop.",
+                "heading_aside": "Care guides, maker stories and what's coming next.",
+                "size": "h2",
+                "width": "normal",
+                "tag": "h2"
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Read the journal →",
+                "link": "shopify://blogs/news",
+                "style": "button-secondary"
+              }
+            }
+          },
+          "block_order": ["badge", "heading", "button"]
+        }
+      },
+      "settings": {
+        "blog": "news",
+        "limit": 3
+      }
+    },
+    "newsletter": {
+      "type": "section",
+      "blocks": {
+        "row": {
+          "type": "group",
+          "settings": {
+            "direction": "row",
+            "alignment": "space-between",
+            "gap": "xl",
+            "stack_on_mobile": true
+          },
+          "blocks": {
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "Be first in line.",
+                "heading_aside": "New drops and restocks, in your inbox.",
+                "size": "h3",
+                "width": "normal",
+                "tag": "h2"
+              }
+            },
+            "signup": {
+              "type": "email-signup",
+              "settings": {
+                "button_label": "Subscribe"
+              }
+            }
+          },
+          "block_order": ["heading", "signup"]
+        }
+      },
+      "block_order": ["row"],
+      "settings": {
+        "alignment": "start",
+        "section_width": "page-width",
+        "padding_top": "md",
+        "padding_bottom": "md",
+        "divider": true
+      }
+    },
+    "spacer-5": {
+      "type": "spacer",
+      "settings": {
+        "size": "md"
+      }
+    },
+    "cta": {
+      "type": "cta-banner",
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "settings": {
+            "heading": "Made to last. Made to be worn.",
+            "heading_aside": "",
+            "size": "h1",
+            "width": "full",
+            "tag": "h2"
+          }
+        },
+        "buttons": {
+          "type": "group",
+          "settings": {
+            "direction": "row",
+            "alignment": "center",
+            "gap": "xs",
+            "stack_on_mobile": true
+          },
+          "blocks": {
+            "secondary": {
+              "type": "button",
+              "settings": {
+                "label": "Our story",
+                "link": "shopify://pages/about",
+                "style": "button-secondary"
+              }
+            },
+            "primary": {
+              "type": "button",
+              "settings": {
+                "label": "Shop all",
+                "link": "shopify://collections/all",
+                "style": "button"
+              }
+            }
+          },
+          "block_order": ["secondary", "primary"]
+        }
+      },
+      "block_order": ["heading", "buttons"]
     }
   },
-  "order": ["intro", "mission", "new-arrivals"]
+  "order": [
+    "hero",
+    "collection-links",
+    "spacer-1",
+    "mission",
+    "stats",
+    "spacer-2",
+    "new-arrivals",
+    "spotlight",
+    "spacer-3",
+    "steps",
+    "testimonial",
+    "about",
+    "spacer-4",
+    "journal",
+    "newsletter",
+    "spacer-5",
+    "cta"
+  ]
 }

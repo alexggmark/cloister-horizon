@@ -1,0 +1,141 @@
+{% capture children %}
+  <div class='hero hero--media-{{ section.settings.media_position }} grid-ruled'>
+    <div class='hero__content'>
+      {% content_for 'blocks' %}
+    </div>
+    <div class='hero__media inset'>
+      <div class='panel'>
+        {% render 'image',
+          image: section.settings.image,
+          sizes: '(width >= 750px) 50vw, 100vw',
+          loading: 'eager',
+          fetchpriority: 'high'
+        %}
+      </div>
+    </div>
+  </div>
+{% endcapture %}
+
+{% render 'section', section: section, children: children %}
+
+{% stylesheet %}
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-md);
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: clamp(2.5rem, 10vw, 3.5rem) var(--content-inset) var(--content-inset);
+  }
+
+  .hero__content .paragraph--lead {
+    max-width: 40ch;
+  }
+
+  .hero__media {
+    display: flex;
+  }
+
+  .hero__media .panel {
+    flex: 1;
+    aspect-ratio: 4 / 3;
+  }
+
+  .hero__media :is(img, .placeholder) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (width >= 750px) {
+    .hero {
+      --grid-columns: 2;
+
+      min-height: clamp(480px, 72vh, 760px);
+    }
+
+    .hero__content {
+      padding: var(--content-inset);
+    }
+
+    .hero--media-start .hero__media {
+      order: -1;
+    }
+
+    .hero__media .panel {
+      min-height: 320px;
+      aspect-ratio: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.hero",
+  "tag": "section",
+  "class": "hero-section",
+  "blocks": [{ "type": "@theme" }, { "type": "@app" }],
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "t:settings.image" },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "t:settings.media_position",
+      "options": [
+        { "value": "start", "label": "t:options.media_position.start" },
+        { "value": "end", "label": "t:options.media_position.end" }
+      ],
+      "default": "end"
+    },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [
+    {
+      "name": "t:names.hero",
+      "blocks": {
+        "badge": { "type": "badge", "settings": { "label": "New season" } },
+        "heading": {
+          "type": "heading",
+          "settings": { "heading": "Made to last. Made to be worn.", "size": "display", "tag": "h1" }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": "<p>Outerwear in honest materials, made in small batches and repaired for free for as long as you own it.</p>",
+            "style": "lead"
+          }
+        },
+        "buttons": {
+          "type": "group",
+          "settings": { "direction": "row", "alignment": "start", "gap": "xs", "stack_on_mobile": true },
+          "blocks": {
+            "primary": {
+              "type": "button",
+              "settings": { "label": "Shop now", "link": "shopify://collections/all", "style": "button" }
+            },
+            "secondary": {
+              "type": "button",
+              "settings": { "label": "Learn more", "style": "button-secondary" }
+            }
+          },
+          "block_order": ["primary", "secondary"]
+        }
+      },
+      "block_order": ["badge", "heading", "text", "buttons"]
+    }
+  ]
+}
+{% endschema %}

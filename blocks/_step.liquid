@@ -1,0 +1,187 @@
+<div class='step' {{ block.shopify_attributes }}>
+  <button
+    class='step__button button-unstyled'
+    type='button'
+    aria-expanded='false'
+    aria-controls='StepText-{{ block.id }}'
+    ref='buttons[]'
+    on:click='/select'
+  >
+    {{- block.settings.title -}}
+  </button>
+  <div class='step__text' id='StepText-{{ block.id }}'>
+    <div class='rte'>{{ block.settings.text }}</div>
+  </div>
+  <span class='step__progress' aria-hidden='true'></span>
+  <div class='step__media inset'>
+    <div class='panel'>
+      {% render 'image', image: block.settings.image, sizes: '(width >= 750px) 50vw, 100vw' %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--gap-lg) var(--content-inset);
+    color: var(--color-foreground-muted);
+  }
+
+  .step + .step {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .step:hover,
+  .step:has([aria-expanded='true']) {
+    color: var(--color-foreground);
+  }
+
+  .step__button {
+    display: flex;
+    gap: var(--gap-md);
+    font-size: var(--font-size--xl);
+    line-height: var(--line-height--xl);
+    text-align: start;
+    cursor: pointer;
+    transition: color var(--animation-speed-medium) ease;
+  }
+
+  .step__button::before {
+    content: counter(step, decimal-leading-zero) / '';
+    color: var(--color-foreground-muted);
+    font-variant-numeric: tabular-nums;
+    counter-increment: step;
+  }
+
+  .step__text {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.35s ease,
+      opacity 0.35s ease;
+  }
+
+  .step__text > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .step__text p {
+    max-width: 40ch;
+    padding-block-start: var(--gap-xs);
+    padding-inline-start: 2.25rem;
+    color: var(--color-foreground-muted);
+  }
+
+  .step:has([aria-expanded='true']) .step__text {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  /* Overlaps the line under the step */
+  .step__progress {
+    position: relative;
+    z-index: 1;
+    display: block;
+    height: 1px;
+    margin: var(--gap-lg) calc(-1 * var(--content-inset)) calc(-1 * var(--gap-lg) - 1px);
+    background-color: var(--color-foreground);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  /* Paused off screen, on hover and while a step has keyboard focus */
+  steps-component:not([data-in-view]) .step__progress,
+  steps-component:hover .step__progress,
+  steps-component:has(:focus-visible) .step__progress {
+    animation-play-state: paused;
+  }
+
+  /* Longhands, so the pause above still applies */
+  .step:has([aria-expanded='true']) .step__progress {
+    animation-name: step-progress;
+    animation-duration: var(--step-duration, 6s);
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  @keyframes step-progress {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* The image sits over the section's media cell: right half on desktop, the cell below on phones */
+  .step__media {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    aspect-ratio: 4 / 3;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+
+  .step__media .panel {
+    flex: 1;
+  }
+
+  .step__media :is(img, .placeholder) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .step:has([aria-expanded='true']) .step__media {
+    opacity: 1;
+  }
+
+  @media (width >= 750px) {
+    .step__media {
+      inset: 0 0 0 50%;
+      aspect-ratio: auto;
+    }
+  }
+
+  @media (scripting: none) {
+    .step__text {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step__button,
+    .step__text,
+    .step__media {
+      transition: none;
+    }
+
+    .step__progress {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.step",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "title", "label": "t:settings.heading", "default": "Made" },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:settings.text",
+      "default": "<p>Cut and sewn in small batches by family-run workshops.</p>"
+    },
+    { "type": "image_picker", "id": "image", "label": "t:settings.image" }
+  ]
+}
+{% endschema %}

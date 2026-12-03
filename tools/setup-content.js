@@ -1208,6 +1208,15 @@ function menus(to) {
         item('Instagram', url('https://www.instagram.com/')),
       ],
     ],
+    'collection-links': [
+      'Collection links',
+      [
+        item('Shop all', { type: 'CATALOG' }),
+        item('New in', collection('new-in')),
+        item('Bestsellers', collection('bestsellers')),
+        item('Sale', collection('sale')),
+      ],
+    ],
     'footer-legal': [
       'Legal',
       [
@@ -1287,6 +1296,69 @@ function megaMenuPromos(fileIds) {
   }
 }
 
+/** Handle, title, tag, date, summary, body: the homepage journal's three posts. */
+const ARTICLES = [
+  [
+    'how-to-rewax-a-jacket',
+    'How to rewax a jacket',
+    'Care',
+    '2026-11-28',
+    'Twenty minutes, one tin of wax, and another five years of wear.',
+    'Warm the wax, work it into the cotton with a cloth, then dry the jacket somewhere warm overnight.',
+  ],
+  [
+    'a-week-in-the-porto-workshop',
+    'A week in the Porto workshop',
+    'Makers',
+    '2026-11-14',
+    'Meet the team that sews every one of our shirts.',
+    'Six people, two floors and a lot of coffee: a week with the family that makes our shirts.',
+  ],
+  [
+    'repairs-now-in-store',
+    'Repairs, now in-store',
+    'News',
+    '2026-11-02',
+    'Bring anything we’ve made to our London shop and we’ll fix it while you wait.',
+    'Our London shop now has a repair bench. Most repairs take under an hour, and they’re free.',
+  ],
+];
+
+/** @param {string} blogId */
+function saveArticles(blogId) {
+  const { blog } = gql(
+    'query ($id: ID!) { blog(id: $id) { articles(first: 50) { nodes { handle } } } }',
+    { id: blogId },
+  );
+  const existing = new Set(blog.articles.nodes.map((article) => article.handle));
+  for (const [handle, title, tag, date, summary, text] of ARTICLES) {
+    if (existing.has(handle)) {
+      console.log(`article ${handle}: exists`);
+      continue;
+    }
+    const { articleCreate: payload } = gql(
+      `mutation ($article: ArticleCreateInput!) {
+        articleCreate(article: $article) { article { id } userErrors { field message code } }
+      }`,
+      {
+        article: {
+          blogId,
+          handle,
+          title,
+          tags: [tag],
+          summary: `<p>${summary}</p>`,
+          body: `<p>${text}</p>`,
+          isPublished: true,
+          publishDate: `${date}T09:00:00Z`,
+          author: { name: 'Cloister Horizon' },
+        },
+      },
+    );
+    check(payload, `article ${handle}`);
+    console.log(`article ${handle}: created`);
+  }
+}
+
 const ids = metaobjectDefinitions();
 metafieldDefinitions(ids);
 const refs = sampleMetaobjects();
@@ -1307,4 +1379,5 @@ const { products: catalogue } = gql('{ products(first: 100) { nodes { id handle 
 const products = Object.fromEntries(catalogue.nodes.map((node) => [node.handle, node.id]));
 saveMenus(menus({ collections, pages, products, blog: blogs.nodes[0]?.id }));
 megaMenuPromos(fileIds);
+if (blogs.nodes[0]) saveArticles(blogs.nodes[0].id);
 console.log(`Done: https://${store}`);

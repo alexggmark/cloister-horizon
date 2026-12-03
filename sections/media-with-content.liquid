@@ -1,4 +1,5 @@
 {%- liquid
+  assign product = section.settings.product | default: product
   assign source = section.settings.media_source
   assign size_chart = product.metafields.custom.size_chart.value
   assign show = true
@@ -22,7 +23,7 @@
         {%- endif -%}
       </div>
       <div class='media-with-content__content'>
-        {% content_for 'blocks' %}
+        {% content_for 'blocks', closest.product: product %}
       </div>
     </div>
   {% endcapture %}
@@ -104,6 +105,12 @@
       "id": "image",
       "label": "t:settings.image",
       "visible_if": "{{ section.settings.media_source == 'image' }}"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:settings.product",
+      "info": "t:info.media_with_content_product"
     },
     {
       "type": "select",

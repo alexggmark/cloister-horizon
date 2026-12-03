@@ -1,0 +1,87 @@
+{%- assign menu = section.settings.menu -%}
+
+{%- if menu.links.size > 0 -%}
+  {% capture children %}
+    <nav aria-label='{{ menu.title | escape }}'>
+      <ul class='collection-links grid-ruled list-unstyled' style='--links: {{ menu.links.size }};'>
+        {%- for link in menu.links -%}
+          <li>
+            <a
+              class='collection-links__link'
+              href='{{ link.url }}'
+              {% if link.current %}
+                aria-current='page'
+              {% endif %}
+            >
+              {{- link.title -}}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+  {% endcapture %}
+  {% render 'section', section: section, children: children %}
+{%- elsif request.design_mode -%}
+  {% capture hint %}
+    {%- assign hint_text = 'content.hints.collection_links' | t -%}
+    {% render 'editor-hint', text: hint_text %}
+  {% endcapture %}
+  {% render 'section', section: section, children: hint, inset: true, padding_top: 'sm', padding_bottom: 'sm' %}
+{%- endif -%}
+
+{% stylesheet %}
+  .collection-links {
+    --grid-columns: 2;
+  }
+
+  @media (width >= 750px) {
+    .collection-links {
+      --grid-columns: var(--links);
+    }
+  }
+
+  .collection-links__link {
+    display: grid;
+    place-items: center;
+    height: 72px;
+    padding-inline: var(--gap-md);
+    color: var(--color-foreground-muted);
+    text-align: center;
+    transition: color var(--animation-speed-fast) ease;
+  }
+
+  .collection-links__link:hover,
+  .collection-links__link[aria-current] {
+    color: var(--color-foreground);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .collection-links__link {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.collection_links",
+  "tag": "section",
+  "class": "collection-links-section",
+  "settings": [
+    { "type": "link_list", "id": "menu", "label": "t:settings.menu", "info": "t:info.collection_links_menu" },
+    { "type": "header", "content": "t:settings_groups.layout" },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "t:settings.section_width",
+      "options": [
+        { "value": "page-width", "label": "t:options.section_width.page" },
+        { "value": "full-width", "label": "t:options.section_width.full" }
+      ],
+      "default": "page-width"
+    },
+    { "type": "checkbox", "id": "divider", "label": "t:settings.divider", "default": true }
+  ],
+  "presets": [{ "name": "t:names.collection_links" }]
+}
+{% endschema %}

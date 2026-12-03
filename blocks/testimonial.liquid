@@ -1,0 +1,144 @@
+{%- liquid
+  assign review = block.settings.review
+  if review != blank
+    assign quote = review.body
+    assign author = review.author
+    assign rating = review.rating.value.rating
+    assign scale = review.rating.value.scale_max
+    assign reviewed = review.product.value
+    if review.verified.value
+      assign role = 'product.reviews.verified' | t
+      if reviewed != blank
+        assign role = role | append: ' · ' | append: reviewed.title
+      endif
+    elsif reviewed != blank
+      assign role = reviewed.title
+    endif
+  else
+    assign quote = block.settings.quote
+    assign author = block.settings.author
+    assign role = block.settings.role
+    assign rating = block.settings.rating
+    assign scale = 5
+  endif
+-%}
+
+{%- if quote != blank -%}
+  <figure class='testimonial' data-reveal {{ block.shopify_attributes }}>
+    {%- if rating > 0 -%}
+      {% render 'rating', rating: rating, scale: scale, show_text: false %}
+    {%- endif -%}
+    <blockquote class='testimonial__quote'>{{ quote | newline_to_br }}</blockquote>
+    <figcaption class='testimonial__author'>
+      <span class='testimonial__avatar' aria-hidden='true'></span>
+      <span>
+        {{- author -}}
+        {%- if role != blank -%}
+          <span class='testimonial__role'>{{ role }}</span>
+        {%- endif -%}
+      </span>
+    </figcaption>
+  </figure>
+{%- else -%}
+  <div {{ block.shopify_attributes }}>
+    {%- assign hint = 'content.hints.testimonial' | t -%}
+    {% render 'editor-hint', text: hint %}
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .testimonial {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xl);
+    align-items: flex-start;
+    margin: 0;
+  }
+
+  .testimonial__quote {
+    max-width: 30ch;
+    margin: 0;
+    font-size: var(--font-size--h3);
+    font-weight: 500;
+    line-height: var(--line-height--h3);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  @media (width >= 990px) {
+    .testimonial__quote {
+      font-size: var(--font-size--h2);
+      line-height: var(--line-height--h2);
+    }
+  }
+
+  .testimonial__author {
+    display: flex;
+    gap: var(--gap-sm);
+    align-items: center;
+  }
+
+  .testimonial__avatar {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: var(--color-surface);
+  }
+
+  .testimonial__role {
+    display: block;
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.testimonial",
+  "tag": null,
+  "settings": [
+    {
+      "type": "metaobject",
+      "id": "review",
+      "label": "t:settings.review",
+      "metaobject_type": "customer_review",
+      "info": "t:info.testimonial_review"
+    },
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "t:settings.quote",
+      "default": "The first jacket I've owned that looks better after three winters than it did out of the box.",
+      "visible_if": "{{ block.settings.review == blank }}"
+    },
+    {
+      "type": "text",
+      "id": "author",
+      "label": "t:settings.author",
+      "default": "Sam R.",
+      "visible_if": "{{ block.settings.review == blank }}"
+    },
+    {
+      "type": "text",
+      "id": "role",
+      "label": "t:settings.role",
+      "default": "Verified buyer · Field Jacket",
+      "visible_if": "{{ block.settings.review == blank }}"
+    },
+    {
+      "type": "range",
+      "id": "rating",
+      "label": "t:settings.rating",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 5,
+      "info": "t:info.testimonial_rating",
+      "visible_if": "{{ block.settings.review == blank }}"
+    }
+  ],
+  "presets": [{ "name": "t:names.testimonial" }]
+}
+{% endschema %}

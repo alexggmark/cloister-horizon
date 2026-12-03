@@ -1,0 +1,50 @@
+<div class='stat' data-reveal {{ block.shopify_attributes }}>
+  <count-up-component class='stat__value'>
+    <span aria-hidden='true' ref='display'>{{ block.settings.value }}</span>
+    <span class='visually-hidden'>{{ block.settings.value }}</span>
+  </count-up-component>
+  <span class='stat__label'>{{ block.settings.label }}</span>
+</div>
+
+{% stylesheet %}
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-xs);
+    padding: clamp(2rem, 4vw, 3rem) var(--content-inset);
+  }
+
+  .stat__value {
+    font-size: var(--font-size--h2);
+    font-weight: 600;
+    line-height: var(--line-height--h2);
+    letter-spacing: -0.02em;
+
+    /* Digits keep their width while counting */
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (width >= 990px) {
+    .stat__value {
+      font-size: var(--font-size--h1);
+      line-height: var(--line-height--h1);
+    }
+  }
+
+  .stat__label {
+    font-size: var(--font-size--sm);
+    line-height: var(--line-height--sm);
+    color: var(--color-foreground-muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:names.stat",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "value", "label": "t:settings.value", "info": "t:info.stat_value", "default": "100%" },
+    { "type": "text", "id": "label", "label": "t:settings.label", "default": "Natural or recycled fibres" }
+  ]
+}
+{% endschema %}
